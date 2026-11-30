@@ -77,6 +77,45 @@ export interface Commitment {
   // still be an activity shift. Absent/null on plans not re-run since.
   possibleGoal?: boolean | null;
   possibleGoalReason?: string | null;
+  // Climate-target marker from classifyCommitmentHistoric's separate call,
+  // replacing possibleGoal (which is only still set on older runs): true
+  // only for a greenhouse-gas outcome -- an emissions level/reduction, net
+  // zero, climate neutrality or a complete fossil-free end state. The other
+  // fields describe it (same shape as Garbo's company goals) and are null
+  // when climateTarget is false. Informational only. Absent/null on plans
+  // not re-run since.
+  climateTarget?: boolean | null;
+  // True when the plan commits to enabling the outcome ("skapa
+  // förutsättningar för att ...") rather than reaching it directly.
+  enablingTarget?: boolean | null;
+  climateTargetReason?: string | null;
+  climateTargetType?:
+    | "ABSOLUTE"
+    | "INTENSITY"
+    | "NET_ZERO"
+    | "CLIMATE_NEUTRAL"
+    | "FOSSIL_FREE"
+    | null;
+  targetDirection?: "REDUCE_BY" | "REACH_LEVEL" | null;
+  targetValue?: number | null;
+  targetUnit?: string | null;
+  intensityMetric?: string | null;
+  climateTargetYear?: number | null;
+  baseYear?: number | null;
+  baseYearSource?:
+    | "STATED_FOR_TARGET"
+    | "PLAN_BASE_YEAR"
+    | "PLAN_YEAR"
+    | "NOT_STATED"
+    | null;
+  emissionsBoundary?:
+    | "TERRITORIAL"
+    | "CONSUMPTION"
+    | "MUNICIPAL_ORGANISATION"
+    | "NOT_STATED"
+    | null;
+  targetSector?: string | null;
+  targetHorizon?: "NEAR_TERM" | "LONG_TERM" | null;
 }
 
 export interface TransitionElementMatch {

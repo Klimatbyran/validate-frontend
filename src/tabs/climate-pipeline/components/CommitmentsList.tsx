@@ -152,6 +152,73 @@ function PossibleGoalFlag({ reason }: { reason: string | null | undefined }) {
   );
 }
 
+const TARGET_TYPE_LABELS: Record<string, string> = {
+  ABSOLUTE: "Emissions",
+  INTENSITY: "Emissions per unit",
+  NET_ZERO: "Net zero",
+  CLIMATE_NEUTRAL: "Climate neutral",
+  FOSSIL_FREE: "Fossil free",
+};
+
+const BOUNDARY_LABELS: Record<string, string> = {
+  TERRITORIAL: "territorial",
+  CONSUMPTION: "consumption-based",
+  MUNICIPAL_ORGANISATION: "municipal organisation",
+};
+
+/** Compact one-line summary of a climate target, e.g. "Emissions −50 % by
+ * 2030 vs 1990 · territorial". */
+function climateTargetSummary(c: Commitment): string {
+  const parts: string[] = [
+    TARGET_TYPE_LABELS[c.climateTargetType ?? ""] ?? "Climate target",
+  ];
+  if (c.targetValue != null) {
+    const sign = c.targetDirection === "REDUCE_BY" ? "−" : "≤ ";
+    const unit =
+      c.targetUnit === "%" ? " %" : c.targetUnit ? ` ${c.targetUnit}` : "";
+    const per = c.intensityMetric ? ` ${c.intensityMetric}` : "";
+    parts.push(`${sign}${c.targetValue}${unit}${per}`);
+  }
+  const year = c.climateTargetYear ?? c.targetYear;
+  if (year) parts.push(`by ${year}`);
+  if (c.baseYear) parts.push(`vs ${c.baseYear}`);
+  let summary = parts.join(" ");
+  if (c.enablingTarget) summary += " (enabling)";
+  const scope = [
+    BOUNDARY_LABELS[c.emissionsBoundary ?? ""],
+    c.targetSector,
+  ].filter(Boolean);
+  if (scope.length) summary += ` · ${scope.join(", ")}`;
+  return summary;
+}
+
+/** Informational climate-target marker: a greenhouse-gas outcome (emissions
+ * level/reduction, net zero, climate neutral, fossil free). Purely a label:
+ * nothing filters or matches on it. */
+function ClimateTargetFlag({ commitment }: { commitment: Commitment }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-03/40 bg-amber-03/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-03"
+      title={commitment.climateTargetReason ?? "Climate target"}
+    >
+      <Target className="h-3 w-3" aria-hidden />
+      <span>{climateTargetSummary(commitment)}</span>
+    </span>
+  );
+}
+
+/** The climate-target flag, or on runs from before it existed, the older
+ * and broader "Possible goal" flag. */
+function GoalMarker({ commitment }: { commitment: Commitment }) {
+  if (commitment.climateTarget) {
+    return <ClimateTargetFlag commitment={commitment} />;
+  }
+  if (commitment.climateTarget == null && commitment.possibleGoal) {
+    return <PossibleGoalFlag reason={commitment.possibleGoalReason} />;
+  }
+  return null;
+}
+
 const ORIGIN_LABELS: Record<string, string> = {
   region: "region",
   national: "national",
@@ -433,7 +500,7 @@ export function CommitmentsList({
   // (extract/climate/actionable) list further down, not the grouped
   // similar/themes views.
   const [flagFilter, setFlagFilter] = useState<
-    "all" | "not-in-markdown" | "not-in-pdf" | "possible-goal"
+    "all" | "not-in-markdown" | "not-in-pdf" | "climate-target"
   >("all");
 
   if (commitments.length === 0) {
@@ -492,9 +559,7 @@ export function CommitmentsList({
                 historicReason={c.historicReason}
               />
             )}
-            {c.possibleGoal && (
-              <PossibleGoalFlag reason={c.possibleGoalReason} />
-            )}
+            <GoalMarker commitment={c} />
             <OriginFlag originatesFrom={c.originatesFrom} />
           </div>
           <p className="text-sm text-gray-01 break-words">{c.text}</p>
@@ -629,9 +694,7 @@ export function CommitmentsList({
                 historicReason={c.historicReason}
               />
             )}
-            {c.possibleGoal && (
-              <PossibleGoalFlag reason={c.possibleGoalReason} />
-            )}
+            <GoalMarker commitment={c} />
             <OriginFlag originatesFrom={c.originatesFrom} />
           </div>
           <p className="text-sm text-gray-01 break-words">{c.text}</p>
@@ -707,7 +770,7 @@ export function CommitmentsList({
   const filteredCommitments = commitments.filter((c) => {
     if (flagFilter === "not-in-markdown") return c.unverified;
     if (flagFilter === "not-in-pdf") return pdfMissingPhrases.has(c.text);
-    if (flagFilter === "possible-goal") return Boolean(c.possibleGoal);
+    if (flagFilter === "climate-target") return Boolean(c.climateTarget);
     return true;
   });
 
@@ -764,7 +827,7 @@ export function CommitmentsList({
               historicReason={c.historicReason}
             />
           )}
-          {c.possibleGoal && <PossibleGoalFlag reason={c.possibleGoalReason} />}
+          <GoalMarker commitment={c} />
           <OriginFlag originatesFrom={c.originatesFrom} />
           {!c.unverified && (
             <button
@@ -801,6 +864,13 @@ export function CommitmentsList({
               <YesNo value={c.historic} />
             </MetaChip>
           )}
+          {/* The climate-target marker is set in the same step as historic,
+              so its verdict is shown here like the step's own. */}
+          {columns === "historic" && c.climateTarget != null && (
+            <MetaChip label="Climate target">
+              <YesNo value={c.climateTarget} />
+            </MetaChip>
+          )}
         </div>
         <p className="text-sm text-gray-01 break-words whitespace-pre-wrap">
           {c.text}
@@ -833,6 +903,11 @@ export function CommitmentsList({
         )}
         {columns === "historic" && c.historicReason && (
           <p className="text-xs text-gray-02 break-words">{c.historicReason}</p>
+        )}
+        {columns === "historic" && c.climateTargetReason && (
+          <p className="text-xs text-gray-02 break-words">
+            Climate target: {c.climateTargetReason}
+          </p>
         )}
         {!readOnly && (
           <QaFooter>
@@ -894,7 +969,7 @@ export function CommitmentsList({
       {!focusSingle &&
         (commitments.some((c) => c.unverified) ||
           pdfMissingPhrases.size > 0 ||
-          commitments.some((c) => c.possibleGoal)) && (
+          commitments.some((c) => c.climateTarget)) && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={() => setFlagFilter("all")}
@@ -935,19 +1010,19 @@ export function CommitmentsList({
             >
               Not in PDF text ({missingInView})
             </button>
-            {commitments.some((c) => c.possibleGoal) && (
+            {commitments.some((c) => c.climateTarget) && (
               <button
-                onClick={() => setFlagFilter("possible-goal")}
-                title="Commitments that might be goals (an overarching outcome rather than a concrete action). Informational only."
+                onClick={() => setFlagFilter("climate-target")}
+                title="Climate targets: emissions reductions or levels, net zero, climate neutrality or fossil free. Informational only."
                 className={cn(
                   "rounded-md border px-2.5 py-1 text-xs font-medium",
-                  flagFilter === "possible-goal"
+                  flagFilter === "climate-target"
                     ? "border-amber-03/50 bg-amber-03/15 text-amber-03"
                     : "border-gray-03 bg-gray-03/20 text-gray-02 hover:bg-gray-03/40",
                 )}
               >
-                Possible goals (
-                {commitments.filter((c) => c.possibleGoal).length})
+                Climate targets (
+                {commitments.filter((c) => c.climateTarget).length})
               </button>
             )}
           </div>
