@@ -98,6 +98,8 @@ export function ExploreDataView({
           onLayoutChange={params.setShiftsLayout}
           selectedName={params.selectedName}
           onSelectName={params.setSelectedName}
+          balanceScope={params.shiftsScope}
+          onBalanceScopeChange={params.setShiftsScope}
         />
       ) : null}
       {params.view === "tef-framework" ? (

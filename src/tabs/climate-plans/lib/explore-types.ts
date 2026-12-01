@@ -186,4 +186,6 @@ export type GoalsGroupById =
   | "deadline"
   | "boundary"
   | "type";
-export type ShiftsLayoutId = "compare" | "shifts" | "types";
+export type ShiftsLayoutId = "compare" | "shifts" | "types" | "balance";
+/** Scope for activity-shift type hexagon (mirrors TEF framework scope). */
+export type ShiftsBalanceScope = "all" | "municipality" | "region";
