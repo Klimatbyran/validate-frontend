@@ -106,6 +106,39 @@ describe("exploreApiPlanToRecord", () => {
     expect(record.dataSources).toContain("pipeline-measures");
   });
 
+  it("maps climateTargets into goals and KPI counts", () => {
+    const record = exploreApiPlanToRecord(
+      samplePlan({
+        climateTargetCount: 1,
+        quantifiedClimateTargetCount: 1,
+        climateTargets: [
+          {
+            id: "ct1",
+            text: "Reduce emissions 50% by 2030 vs 1990",
+            historic: false,
+            enablingTarget: false,
+            climateTargetType: "ABSOLUTE",
+            targetDirection: "REDUCE_BY",
+            targetValue: 50,
+            targetUnit: "%",
+            intensityMetric: null,
+            climateTargetYear: 2030,
+            baseYear: 1990,
+            baseYearSource: "STATED_FOR_TARGET",
+            emissionsBoundary: "TERRITORIAL",
+            targetSector: null,
+            targetHorizon: "NEAR_TERM",
+          },
+        ],
+      }),
+    );
+    expect(record.climateTargetCount).toBe(1);
+    expect(record.quantifiedClimateTargetCount).toBe(1);
+    expect(record.goals).toHaveLength(1);
+    expect(record.goals[0]?.reductionPercent).toBe(50);
+    expect(record.goals[0]?.scope).toBe("TERRITORIAL");
+  });
+
   it("nulls climate commitment KPIs for measures-as-proxy and proxies count", () => {
     const record = exploreApiPlanToRecord(
       samplePlan({

@@ -16,8 +16,74 @@ import type { Measure } from "./measures-types";
 import type {
   ExploreDataSource,
   ExploreMunicipalityRecord,
+  QuantifiedGoal,
 } from "./explore-types";
 import { collectTefHits } from "./explore-aggregates";
+
+/** Slim climate-target row from GET /explore/plans (pipeline ≥ climate-target explore). */
+export interface ExploreApiClimateTarget {
+  id: string;
+  text: string;
+  historic: boolean | null;
+  enablingTarget: boolean | null;
+  climateTargetType:
+    | "ABSOLUTE"
+    | "INTENSITY"
+    | "NET_ZERO"
+    | "CLIMATE_NEUTRAL"
+    | "FOSSIL_FREE"
+    | null;
+  targetDirection: "REDUCE_BY" | "REACH_LEVEL" | null;
+  targetValue: number | null;
+  targetUnit: string | null;
+  intensityMetric: string | null;
+  climateTargetYear: number | null;
+  baseYear: number | null;
+  baseYearSource: string | null;
+  emissionsBoundary:
+    | "TERRITORIAL"
+    | "CONSUMPTION"
+    | "MUNICIPAL_ORGANISATION"
+    | "NOT_STATED"
+    | null;
+  targetSector: string | null;
+  targetHorizon: "NEAR_TERM" | "LONG_TERM" | null;
+}
+
+/** Map a pipeline climate target into the Explore Goal tracking shape. */
+export function climateTargetToGoal(
+  target: ExploreApiClimateTarget,
+): QuantifiedGoal {
+  const reductionPercent =
+    target.climateTargetType === "NET_ZERO" ||
+    target.climateTargetType === "CLIMATE_NEUTRAL" ||
+    target.climateTargetType === "FOSSIL_FREE"
+      ? 100
+      : target.targetDirection === "REDUCE_BY" &&
+          target.targetValue != null &&
+          (target.targetUnit == null || target.targetUnit === "%")
+        ? target.targetValue
+        : null;
+
+  return {
+    id: target.id,
+    description: target.text,
+    reductionPercent,
+    baselineYear: target.baseYear,
+    targetYear: target.climateTargetYear,
+    scope: target.emissionsBoundary ?? "NOT_STATED",
+    sector: target.targetSector?.trim() ?? "",
+    targetType: target.climateTargetType ?? "",
+    targetDirection: target.targetDirection,
+    targetValue: target.targetValue,
+    targetUnit: target.targetUnit,
+    intensityMetric: target.intensityMetric,
+    enablingTarget: target.enablingTarget === true,
+    historic: target.historic === true,
+    horizon: target.targetHorizon,
+    sourceQuote: target.text,
+  };
+}
 
 /** Must be ≤ climate-plans-pipeline EXPLORE_DETAIL_BATCH_MAX (10). */
 export const EXPLORE_DETAIL_BATCH_SIZE = 10;
@@ -60,6 +126,11 @@ export interface ExploreApiPlanRow {
   climateCommitmentGroupCount: number | null;
   adaptationCommitmentCount: number | null;
   ownCommitmentCount: number | null;
+  /** Null when commitments were never climate-target classified. */
+  climateTargetCount?: number | null;
+  quantifiedClimateTargetCount?: number | null;
+  /** Present on newer API builds; empty array when none. */
+  climateTargets?: ExploreApiClimateTarget[];
   /** Deprecated — API no longer returns commitment bodies. */
   commitments?: Array<{
     text: string;
@@ -300,6 +371,22 @@ export function exploreApiPlanToRecord(
         ? new Set(measures.map((m) => m.measure_text)).size
         : 0;
 
+  const climateTargets = Array.isArray(plan.climateTargets)
+    ? plan.climateTargets
+    : [];
+  const goals = climateTargets.map(climateTargetToGoal);
+  // Prefer explicit API counts. Older explore payloads omit these → null.
+  const climateTargetCount = proxyOnly
+    ? null
+    : typeof plan.climateTargetCount === "number"
+      ? plan.climateTargetCount
+      : null;
+  const quantifiedClimateTargetCount = proxyOnly
+    ? null
+    : typeof plan.quantifiedClimateTargetCount === "number"
+      ? plan.quantifiedClimateTargetCount
+      : null;
+
   return {
     id: plan.id,
     name: plan.name,
@@ -319,8 +406,11 @@ export function exploreApiPlanToRecord(
       : plan.adaptationCommitmentCount,
     ownCommitmentCount: proxyOnly ? null : plan.ownCommitmentCount,
     companionReferenceCount: plan.companionReferenceCount,
+    climateTargetCount,
+    quantifiedClimateTargetCount,
     markdownChars: plan.markdownChars,
     tefHits: collectTefHits(measures),
+    goals,
     documentTitle: plan.documentTitle,
     adoptedYear: plan.adoptedYear,
     sourceUrl: plan.sourceUrl,

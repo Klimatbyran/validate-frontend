@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router-dom";
 import type {
   ClimatePlansTabId,
   ExploreViewId,
+  GoalsGroupById,
+  GoalsLayoutId,
   MapGeoLevel,
   MapKpiId,
   ShiftsLayoutId,
@@ -18,12 +20,22 @@ import type { TefSourceFilter } from "../lib/tef-hit-source";
 const TABS: ClimatePlansTabId[] = ["explore", "measures", "taxonomy"];
 const VIEWS: ExploreViewId[] = [
   "map",
+  "goals",
   "shifts",
   "tef-framework",
   "anatomy",
   "website",
   "website-v2",
 ];
+const GOALS_LAYOUTS: GoalsLayoutId[] = ["list", "atlas"];
+const GOALS_GROUP_BY: GoalsGroupById[] = [
+  "reduction",
+  "status",
+  "deadline",
+  "boundary",
+  "type",
+];
+const GOALS_ATLAS_SCOPES = ["selected", "all"] as const;
 const TEF_SOURCES: TefSourceFilter[] = [
   "all",
   "official",
@@ -91,6 +103,21 @@ export function useClimatePlansExploreParams() {
   );
   const tefSource = pick(searchParams.get("tefSource"), TEF_SOURCES, "all");
   const demo = searchParams.get("demo") === "1";
+  const goalsLayout = pick(
+    searchParams.get("goalsLayout"),
+    GOALS_LAYOUTS,
+    "list",
+  );
+  const goalsGroupBy = pick(
+    searchParams.get("goalsGroupBy"),
+    GOALS_GROUP_BY,
+    "reduction",
+  );
+  const goalsAtlasScope = pick(
+    searchParams.get("goalsAtlasScope"),
+    GOALS_ATLAS_SCOPES,
+    "all",
+  );
 
   const patch = useCallback(
     (updates: Record<string, string | null>) => {
@@ -128,6 +155,9 @@ export function useClimatePlansExploreParams() {
     tefImplied,
     tefSource,
     demo,
+    goalsLayout,
+    goalsGroupBy,
+    goalsAtlasScope,
     setTab: (value: ClimatePlansTabId) => patch({ tab: value }),
     setView: (value: ExploreViewId) => patch({ view: value }),
     setKpi: (value: MapKpiId) => patch({ kpi: value }),
@@ -146,6 +176,10 @@ export function useClimatePlansExploreParams() {
     setSelectedTefId: (value: string) => patch({ tefId: value }),
     setTefImplied: (value: TefImpliedFilter) => patch({ tefImplied: value }),
     setTefSource: (value: TefSourceFilter) => patch({ tefSource: value }),
+    setGoalsLayout: (value: GoalsLayoutId) => patch({ goalsLayout: value }),
+    setGoalsGroupBy: (value: GoalsGroupById) => patch({ goalsGroupBy: value }),
+    setGoalsAtlasScope: (value: "selected" | "all") =>
+      patch({ goalsAtlasScope: value }),
   };
 }
 
@@ -162,5 +196,8 @@ function isDefault(key: string, value: string): boolean {
   if (key === "shiftsLayout" && value === "compare") return true;
   if (key === "tefImplied" && value === "all") return true;
   if (key === "tefSource" && value === "all") return true;
+  if (key === "goalsLayout" && value === "list") return true;
+  if (key === "goalsGroupBy" && value === "reduction") return true;
+  if (key === "goalsAtlasScope" && value === "all") return true;
   return false;
 }

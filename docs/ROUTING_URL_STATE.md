@@ -98,9 +98,10 @@ Invalid `source` values fall back to Live. Switching to Live **removes** the `so
   - `/climate-plans` — Explore data (default; omit `tab` or `?tab=explore`)
   - `/climate-plans?tab=measures` — By measure
   - `/climate-plans?tab=taxonomy` — By taxonomy
-  - Explore subviews: `view=map|shifts|tef-framework|anatomy|website|website-v2` (default `map`)
+  - Explore subviews: `view=map|goals|shifts|tef-framework|anatomy|website|website-v2` (default `map`)
   - Explore data: prefers climate-plans-pipeline `GET /api/explore/plans` — `fields=index` then batched `ids=` detail calls (newest non-rejected plan per municipality = current DB nested tables / latest in-place rerun); falls back to legacy N+1 `GET /plans` + `/plans/:id` if unavailable
-  - Map: `kpi=uniqueCommitments` (also measure/intervention/TEF/adaptation/own/shadow/companion/`emissionFocusGap` KPIs), `geo=municipality|region`, `tefGroup=…`, `muni=Nässjö`
+  - Map: `kpi=uniqueCommitments` (also climate-target / measure / intervention / TEF / adaptation / own / shadow / companion / `emissionFocusGap` KPIs), `geo=municipality|region`, `tefGroup=…`, `muni=Nässjö`
+  - Goal tracking: `view=goals`, `goalsLayout=list|atlas` (default `list`), `goalsGroupBy=reduction|status|deadline|boundary|type`, `goalsAtlasScope=selected|all`, `muni=…` — climateTarget commitments vs Unearth/SMHI territorial totals
   - Note: `/climate-plans/` (trailing slash) must hit the SPA — geo assets live under `/geo/sweden/`, not under `/climate-plans/`
   - Shifts & interventions: `shiftsLayout=compare|shifts|types` (default `compare`; legacy `flows` maps to `shifts`)
   - TEF framework: `tefScope=all|region|municipality`, `tefMetric=hits|strength|municipalities`, `tefLayout=3d|grid` (default `3d`), `tefHeight=share|tonnes` (3d pillar height; default `share`), `tefEmissions=1` (optional header emission shares on catalogue), `tefSource=all|official|proposed|runtime-shadow` (default `all`), `tefId=…`, `muni=…`
