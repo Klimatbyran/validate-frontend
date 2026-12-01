@@ -234,8 +234,7 @@ export function clusterGoalAtlas(
     .map(([key, typeItems], index, all) => ({
       key: key || "unknown",
       label: TYPE_META[key]?.label ?? key.replace(/_/g, " "),
-      accent:
-        TYPE_META[key]?.accent ?? 1 - index / Math.max(all.length, 1),
+      accent: TYPE_META[key]?.accent ?? 1 - index / Math.max(all.length, 1),
       items: typeItems,
     }));
 }

@@ -127,7 +127,11 @@ describe("goal atlas grouping", () => {
         id: "a",
         municipalityId: "1",
         municipalityName: "A",
-        row: trackGoal(goal({ id: "a", scope: "TERRITORIAL" }), emissions, 2020),
+        row: trackGoal(
+          goal({ id: "a", scope: "TERRITORIAL" }),
+          emissions,
+          2020,
+        ),
       },
       {
         id: "b",
