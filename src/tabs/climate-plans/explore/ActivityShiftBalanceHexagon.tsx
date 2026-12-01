@@ -40,7 +40,7 @@ function HexagonSvg({ model }: { model: ActivityShiftBalanceModel }) {
 
   return (
     <svg
-      viewBox="-10 -10 120 120"
+      viewBox="-14 -12 128 124"
       className="w-full max-w-[340px] mx-auto aspect-square"
       role="img"
       aria-label="Six-axis activity-shift type balance hexagon"

@@ -73,7 +73,7 @@ const TYPE_META: Record<
     hint: "Same result with less work (e.g. building retrofit).",
   },
   "Resource Efficiency Shift": {
-    shortLabel: "Resource eff.",
+    shortLabel: "Res. eff.",
     hint: "Same result with less of a resource (e.g. efficient heat pump).",
   },
   "Carbon Shift": {
