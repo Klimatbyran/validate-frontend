@@ -40,8 +40,8 @@ function HexagonSvg({ model }: { model: ActivityShiftBalanceModel }) {
 
   return (
     <svg
-      viewBox="-14 -12 128 124"
-      className="w-full max-w-[340px] mx-auto aspect-square"
+      viewBox="-20 -18 140 136"
+      className="w-full max-w-[480px] mx-auto aspect-square"
       role="img"
       aria-label="Six-axis activity-shift type balance hexagon"
     >
@@ -94,12 +94,12 @@ function HexagonSvg({ model }: { model: ActivityShiftBalanceModel }) {
             x={anchor.x}
             y={anchor.y}
             textAnchor={anchor.anchor}
-            className={cn("fill-current text-[3.4px]", AXIS_COLORS[i])}
+            className={cn("fill-current text-[3.8px]", AXIS_COLORS[i])}
           >
             <tspan x={anchor.x} dy="0" className="font-medium">
               {axis.shortLabel}
             </tspan>
-            <tspan x={anchor.x} dy="4.2" className="fill-gray-02 text-[3px]">
+            <tspan x={anchor.x} dy="4.6" className="fill-gray-02 text-[3.2px]">
               {axis.count}
             </tspan>
           </text>
@@ -218,28 +218,28 @@ export function ActivityShiftBalanceHexagon({
           No typed activity shifts in this scope yet.
         </p>
       ) : (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,320px)_1fr] items-center">
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] items-center">
           <HexagonSvg model={model} />
-          <ul className="space-y-2.5">
+          <ul className="space-y-1.5">
             {model.axes.map((axis, i) => (
               <li
                 key={axis.id}
-                className="rounded-2xl border border-gray-03/40 bg-gray-04/40 px-3.5 py-2.5"
+                className="rounded-xl border border-gray-03/40 bg-gray-04/40 px-3 py-1.5"
               >
-                <div className="flex items-baseline justify-between gap-3">
+                <div className="flex items-baseline justify-between gap-2">
                   <span
                     className={cn(
-                      "text-sm font-medium",
+                      "text-xs font-medium",
                       AXIS_COLORS[i] ?? "text-gray-01",
                     )}
                   >
                     {axis.label}
                   </span>
-                  <span className="text-sm tabular-nums text-gray-01">
+                  <span className="text-xs tabular-nums text-gray-01">
                     {axis.display}
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 rounded-full bg-gray-03/50 overflow-hidden">
+                <div className="mt-1 h-1 rounded-full bg-gray-03/50 overflow-hidden">
                   <div
                     className={cn(
                       "h-full rounded-full",
@@ -251,7 +251,9 @@ export function ActivityShiftBalanceHexagon({
                     }}
                   />
                 </div>
-                <p className="text-[11px] text-gray-02 mt-1.5">{axis.hint}</p>
+                <p className="text-[10px] text-gray-02 mt-1 leading-snug">
+                  {axis.hint}
+                </p>
               </li>
             ))}
           </ul>

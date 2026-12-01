@@ -73,7 +73,7 @@ const TYPE_META: Record<
     hint: "Same result with less work (e.g. building retrofit).",
   },
   "Resource Efficiency Shift": {
-    shortLabel: "Res. eff.",
+    shortLabel: "Resource eff.",
     hint: "Same result with less of a resource (e.g. efficient heat pump).",
   },
   "Carbon Shift": {
@@ -206,10 +206,13 @@ export function buildActivityShiftBalanceModel(
   };
 }
 
-/** Regular hexagon vertices, pointy-top, viewBox 0–100. */
+/**
+ * Regular hexagon vertices, pointy-top, in a 0–100 box.
+ * Radius stays modest so labels can sit outside the shape inside a padded viewBox.
+ */
 export const HEXAGON_VERTICES = (() => {
   const center = { x: 50, y: 50 };
-  const radius = 38;
+  const radius = 33;
   return ACTIVITY_SHIFT_TYPES.map((_, i) => {
     // Start at top (−90°), go clockwise.
     const angle = -Math.PI / 2 + (i * Math.PI) / 3;
@@ -256,13 +259,14 @@ export function hexGuideRingPoints(fraction: number): string {
 export const HEXAGON_LABEL_ANCHORS = HEXAGON_VERTICES.map((v, i) => {
   const dx = v.x - HEXAGON_CENTER.x;
   const dy = v.y - HEXAGON_CENTER.y;
-  const scale = 1.22;
+  // Pull labels further out from the smaller hex so full words fit.
+  const scale = 1.48;
   const x = HEXAGON_CENTER.x + dx * scale;
   const y = HEXAGON_CENTER.y + dy * scale;
   let anchor: "start" | "middle" | "end" = "middle";
   if (i === 1 || i === 2) anchor = "start";
   if (i === 4 || i === 5) anchor = "end";
-  // Nudge top/bottom labels so multi-line text stays inside the padded box.
-  const yNudge = i === 0 ? -1.5 : i === 3 ? 2.5 : 0;
+  // Nudge top/bottom labels so multi-line text clears the shape.
+  const yNudge = i === 0 ? -2 : i === 3 ? 3 : 0;
   return { x, y: y + yNudge, anchor };
 });
