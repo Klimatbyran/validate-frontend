@@ -136,7 +136,7 @@ export function GoalTrackingView({
                 {row.name} (
                 {row.climateTargetCount == null
                   ? "unclassified"
-                  : `${row.goals.length} targets`}
+                  : `${row.goals.length} target${row.goals.length === 1 ? "" : "s"}`}
                 )
               </option>
             ))}
