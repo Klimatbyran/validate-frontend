@@ -4,6 +4,7 @@ import { ViewModePills } from "@/ui/view-mode-pills";
 import { MethodologyPanel } from "./MethodologyPanel";
 import type {
   ExploreMunicipalityRecord,
+  ShiftsBalanceScope,
   ShiftsLayoutId,
 } from "../lib/explore-types";
 import { namesMatch } from "../lib/municipality-names";
@@ -16,6 +17,7 @@ import {
   tefHitInterventionCoverage,
   type MeasureShiftInterventionPoint,
 } from "../lib/explore-shifts";
+import { ActivityShiftBalanceHexagon } from "./ActivityShiftBalanceHexagon";
 
 const LAYOUTS: { id: ShiftsLayoutId; label: string; hint: string }[] = [
   {
@@ -33,6 +35,11 @@ const LAYOUTS: { id: ShiftsLayoutId; label: string; hint: string }[] = [
     label: "Intervention types",
     hint: "direct / indirect / enabling / none mix and score",
   },
+  {
+    id: "balance",
+    label: "Type balance",
+    hint: "Hexagon of the six activity-shift categories (Type / Resource / Utilisation / efficiencies / Carbon) at all / region / kommun scope",
+  },
 ];
 
 export function ShiftsInterventionsView({
@@ -41,12 +48,16 @@ export function ShiftsInterventionsView({
   onLayoutChange,
   selectedName,
   onSelectName,
+  balanceScope,
+  onBalanceScopeChange,
 }: {
   records: ExploreMunicipalityRecord[];
   layout: ShiftsLayoutId;
   onLayoutChange: (layout: ShiftsLayoutId) => void;
   selectedName: string | null;
   onSelectName: (name: string) => void;
+  balanceScope: ShiftsBalanceScope;
+  onBalanceScopeChange: (scope: ShiftsBalanceScope) => void;
 }) {
   const summaries = useMemo(() => summarizeMunicipalities(records), [records]);
   const points = useMemo(() => collectMeasurePoints(records), [records]);
@@ -80,8 +91,8 @@ export function ShiftsInterventionsView({
   return (
     <div className="space-y-4">
       <MethodologyPanel
-        data="Per measure: activity_shift_score + activity_shifts[] (from/to/need + TEF matches) versus intervention_who/when/what/how + intervention_score + intervention_type. TEF framework hits are produced from activity shifts — interventions are a separate specificity axis."
-        calculation="Present = score > 1. Municipality averages are mean scores across measures. Activity-shift groups count identical shift_from values (empty/unspecified from omitted; destinations listed per group). Type buckets group intervention_type (none/direct/indirect/enabling)."
+        data="Per measure: activity_shift_score + activity_shifts[] (from/to/need + type + TEF matches) versus intervention_who/when/what/how + intervention_score + intervention_type. TEF framework hits are produced from activity shifts — interventions are a separate specificity axis."
+        calculation="Present = score > 1. Municipality averages are mean scores across measures. Activity-shift groups count identical shift_from values (empty/unspecified from omitted; destinations listed per group). Intervention type buckets group intervention_type (none/direct/indirect/enabling). Type balance hexagon counts typed activity_shifts[] by ScoreShiftType; spoke length = count / max in scope."
         extra={layoutMeta.hint}
       />
 
@@ -98,23 +109,25 @@ export function ShiftsInterventionsView({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <StatCard
-          label="Avg activity-shift score"
-          value={formatAvg(points.map((p) => p.activityShiftScore))}
-          hint="Clarity of from→to in the measure text"
-        />
-        <StatCard
-          label="Avg intervention score"
-          value={formatAvg(points.map((p) => p.interventionScore))}
-          hint="Specificity of who / when / what / how"
-        />
-        <StatCard
-          label="TEF hits naming who / what"
-          value={`who ${tefCoverage.withInterventionWho} · what ${tefCoverage.withInterventionWhat}`}
-          hint={`of ${tefCoverage.total} TEF-linked measure hits`}
-        />
-      </div>
+      {layout !== "balance" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <StatCard
+            label="Avg activity-shift score"
+            value={formatAvg(points.map((p) => p.activityShiftScore))}
+            hint="Clarity of from→to in the measure text"
+          />
+          <StatCard
+            label="Avg intervention score"
+            value={formatAvg(points.map((p) => p.interventionScore))}
+            hint="Specificity of who / when / what / how"
+          />
+          <StatCard
+            label="TEF hits naming who / what"
+            value={`who ${tefCoverage.withInterventionWho} · what ${tefCoverage.withInterventionWhat}`}
+            hint={`of ${tefCoverage.total} TEF-linked measure hits`}
+          />
+        </div>
+      ) : null}
 
       {layout === "compare" ? (
         <CompareLayout
@@ -129,6 +142,15 @@ export function ShiftsInterventionsView({
       ) : null}
       {layout === "types" ? (
         <TypesLayout types={types} points={points} />
+      ) : null}
+      {layout === "balance" ? (
+        <ActivityShiftBalanceHexagon
+          records={records}
+          scope={balanceScope}
+          onScopeChange={onBalanceScopeChange}
+          placeName={selectedName}
+          onPlaceNameChange={onSelectName}
+        />
       ) : null}
     </div>
   );

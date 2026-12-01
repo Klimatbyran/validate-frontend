@@ -7,6 +7,7 @@ import type {
   GoalsLayoutId,
   MapGeoLevel,
   MapKpiId,
+  ShiftsBalanceScope,
   ShiftsLayoutId,
   TefFrameworkHeightMode,
   TefFrameworkLayout,
@@ -51,7 +52,17 @@ const TEF_METRICS: TefFrameworkMetric[] = [
 ];
 const TEF_LAYOUTS: TefFrameworkLayout[] = ["3d", "grid"];
 const TEF_HEIGHT_MODES: TefFrameworkHeightMode[] = ["share", "tonnes"];
-const SHIFTS_LAYOUTS: ShiftsLayoutId[] = ["compare", "shifts", "types"];
+const SHIFTS_LAYOUTS: ShiftsLayoutId[] = [
+  "compare",
+  "shifts",
+  "types",
+  "balance",
+];
+const SHIFTS_BALANCE_SCOPES: ShiftsBalanceScope[] = [
+  "all",
+  "municipality",
+  "region",
+];
 const TEF_IMPLIED_FILTERS: TefImpliedFilter[] = [
   "all",
   "implied",
@@ -94,6 +105,11 @@ export function useClimatePlansExploreParams() {
     shiftsLayoutRaw === "flows" ? "shifts" : shiftsLayoutRaw,
     SHIFTS_LAYOUTS,
     "compare",
+  );
+  const shiftsScope = pick(
+    searchParams.get("shiftsScope"),
+    SHIFTS_BALANCE_SCOPES,
+    "all",
   );
   const selectedTefId = searchParams.get("tefId");
   const tefImplied = pick(
@@ -151,6 +167,7 @@ export function useClimatePlansExploreParams() {
     tefLayout,
     tefHeight,
     shiftsLayout,
+    shiftsScope,
     selectedTefId,
     tefImplied,
     tefSource,
@@ -173,6 +190,8 @@ export function useClimatePlansExploreParams() {
     setTefHeight: (value: TefFrameworkHeightMode) =>
       patch({ tefHeight: value }),
     setShiftsLayout: (value: ShiftsLayoutId) => patch({ shiftsLayout: value }),
+    setShiftsScope: (value: ShiftsBalanceScope) =>
+      patch({ shiftsScope: value }),
     setSelectedTefId: (value: string) => patch({ tefId: value }),
     setTefImplied: (value: TefImpliedFilter) => patch({ tefImplied: value }),
     setTefSource: (value: TefSourceFilter) => patch({ tefSource: value }),
@@ -194,6 +213,7 @@ function isDefault(key: string, value: string): boolean {
   if (key === "tefLayout" && value === "3d") return true;
   if (key === "tefHeight" && value === "share") return true;
   if (key === "shiftsLayout" && value === "compare") return true;
+  if (key === "shiftsScope" && value === "all") return true;
   if (key === "tefImplied" && value === "all") return true;
   if (key === "tefSource" && value === "all") return true;
   if (key === "goalsLayout" && value === "list") return true;
