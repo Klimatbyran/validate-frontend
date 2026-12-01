@@ -33,6 +33,8 @@ export const MAP_KPI_FAMILY: Record<MapKpiId, MapKpiFamily> = {
   uniqueCommitments: "commitments",
   climateRelevantCommitments: "commitments",
   climateCommitmentGroups: "commitments",
+  climateTargetCount: "commitments",
+  quantifiedClimateTargetCount: "commitments",
   climateRelevantShare: "commitments",
   adaptationShare: "commitments",
   ownCommitmentShare: "commitments",
@@ -353,6 +355,29 @@ function commitmentRows(
       delta: deltaOf(
         primary.climateCommitmentGroupCount,
         compare?.climateCommitmentGroupCount,
+      ),
+      higherIsBetter: true,
+      unit: "count",
+    }),
+    row({
+      id: "climateTargets",
+      label: "Climate targets",
+      primary: formatCount(primary.climateTargetCount),
+      compareValue: compare ? formatCount(compare.climateTargetCount) : null,
+      delta: deltaOf(primary.climateTargetCount, compare?.climateTargetCount),
+      higherIsBetter: true,
+      unit: "count",
+    }),
+    row({
+      id: "quantifiedClimateTargets",
+      label: "Quantified climate targets",
+      primary: formatCount(primary.quantifiedClimateTargetCount),
+      compareValue: compare
+        ? formatCount(compare.quantifiedClimateTargetCount)
+        : null,
+      delta: deltaOf(
+        primary.quantifiedClimateTargetCount,
+        compare?.quantifiedClimateTargetCount,
       ),
       higherIsBetter: true,
       unit: "count",

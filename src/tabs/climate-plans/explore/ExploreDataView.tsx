@@ -3,6 +3,7 @@ import { ViewModePills } from "@/ui/view-mode-pills";
 import { useExploreDataset } from "../hooks/useExploreDataset";
 import type { ExploreViewId } from "../lib/explore-types";
 import { MapKpiView } from "./MapKpiView";
+import { GoalTrackingView } from "./GoalTrackingView";
 import { ShiftsInterventionsView } from "./ShiftsInterventionsView";
 import { TefFrameworkView } from "./TefFrameworkView";
 import { PlanAnatomyView } from "./PlanAnatomyView";
@@ -12,6 +13,7 @@ import type { useClimatePlansExploreParams } from "../hooks/useClimatePlansExplo
 
 const VIEW_OPTIONS: { value: ExploreViewId; label: string }[] = [
   { value: "map", label: "KPI map" },
+  { value: "goals", label: "Goal tracking" },
   { value: "shifts", label: "Shifts & interventions" },
   { value: "tef-framework", label: "TEF framework" },
   { value: "anatomy", label: "Plan anatomy" },
@@ -74,6 +76,19 @@ export function ExploreDataView({
           tefImplied={params.tefImplied}
           onTefImpliedChange={params.setTefImplied}
           sectorEmissions={data.sectorEmissions}
+        />
+      ) : null}
+      {params.view === "goals" ? (
+        <GoalTrackingView
+          dataset={data}
+          selectedName={params.selectedName}
+          onSelectName={params.setSelectedName}
+          layout={params.goalsLayout}
+          onLayoutChange={params.setGoalsLayout}
+          groupBy={params.goalsGroupBy}
+          onGroupByChange={params.setGoalsGroupBy}
+          atlasScope={params.goalsAtlasScope}
+          onAtlasScopeChange={params.setGoalsAtlasScope}
         />
       ) : null}
       {params.view === "shifts" ? (

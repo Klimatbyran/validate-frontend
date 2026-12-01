@@ -21,6 +21,10 @@ import {
   countOwnCommitments,
 } from "./explore-aggregates";
 import {
+  climateTargetToGoal,
+  type ExploreApiClimateTarget,
+} from "./explore-plans-api";
+import {
   foldPlaceName,
   lookupByFoldedName,
   namesMatch,
@@ -53,8 +57,11 @@ function emptyRecord(id: string, name: string): ExploreMunicipalityRecord {
     adaptationCommitmentCount: null,
     ownCommitmentCount: null,
     companionReferenceCount: null,
+    climateTargetCount: null,
+    quantifiedClimateTargetCount: null,
     markdownChars: null,
     tefHits: [],
+    goals: [],
     documentTitle: null,
     adoptedYear: null,
     sourceUrl: null,
@@ -98,12 +105,27 @@ interface PipelinePlanListItem {
     relationship: string;
   }>;
   commitments?: Array<{
+    id?: string;
     text: string;
     climateRelevant: boolean | null;
     actionable?: boolean | null;
     similarGroupId?: string | null;
     adaptation?: boolean | null;
     originatesFrom?: string[] | null;
+    historic?: boolean | null;
+    climateTarget?: boolean | null;
+    enablingTarget?: boolean | null;
+    climateTargetType?: ExploreApiClimateTarget["climateTargetType"];
+    targetDirection?: ExploreApiClimateTarget["targetDirection"];
+    targetValue?: number | null;
+    targetUnit?: string | null;
+    intensityMetric?: string | null;
+    climateTargetYear?: number | null;
+    baseYear?: number | null;
+    baseYearSource?: string | null;
+    emissionsBoundary?: ExploreApiClimateTarget["emissionsBoundary"];
+    targetSector?: string | null;
+    targetHorizon?: ExploreApiClimateTarget["targetHorizon"];
   }>;
 }
 
@@ -356,6 +378,36 @@ async function loadExploreDatasetLegacy(): Promise<ExploreDataset> {
       record.adaptationCommitmentCount =
         countAdaptationCommitments(pipelineCommitments);
       record.ownCommitmentCount = countOwnCommitments(pipelineCommitments);
+      const climateTargetRows = extra.commitments.filter(
+        (c) => c.climateTarget === true,
+      );
+      const classified = extra.commitments.some((c) => c.climateTarget != null);
+      if (classified) {
+        const apiTargets: ExploreApiClimateTarget[] = climateTargetRows.map(
+          (c, index) => ({
+            id: c.id ?? `${extra.id}-target-${index}`,
+            text: c.text,
+            historic: c.historic ?? null,
+            enablingTarget: c.enablingTarget ?? null,
+            climateTargetType: c.climateTargetType ?? null,
+            targetDirection: c.targetDirection ?? null,
+            targetValue: c.targetValue ?? null,
+            targetUnit: c.targetUnit ?? null,
+            intensityMetric: c.intensityMetric ?? null,
+            climateTargetYear: c.climateTargetYear ?? null,
+            baseYear: c.baseYear ?? null,
+            baseYearSource: c.baseYearSource ?? null,
+            emissionsBoundary: c.emissionsBoundary ?? null,
+            targetSector: c.targetSector ?? null,
+            targetHorizon: c.targetHorizon ?? null,
+          }),
+        );
+        record.goals = apiTargets.map(climateTargetToGoal);
+        record.climateTargetCount = apiTargets.length;
+        record.quantifiedClimateTargetCount = record.goals.filter(
+          (g) => g.reductionPercent != null && g.targetYear != null,
+        ).length;
+      }
       addSource(record, "pipeline-commitments");
     }
   }

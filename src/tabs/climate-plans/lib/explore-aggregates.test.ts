@@ -84,8 +84,11 @@ function record(
     adaptationCommitmentCount: 1,
     ownCommitmentCount: 3,
     companionReferenceCount: 1,
+    climateTargetCount: null,
+    quantifiedClimateTargetCount: null,
     markdownChars: 12000,
     tefHits: [],
+    goals: [],
     documentTitle: "Strategi",
     adoptedYear: 2024,
     sourceUrl: "https://example.test",
@@ -440,5 +443,52 @@ describe("map KPIs", () => {
       "Jönköping",
     );
     expect(merged.companionReferenceCount).toBe(3);
+  });
+
+  it("exposes climate-target map KPIs and merges region counts", () => {
+    const primary = record({
+      climateTargetCount: 2,
+      quantifiedClimateTargetCount: 1,
+      goals: [
+        {
+          id: "g1",
+          description: "−50% by 2030",
+          reductionPercent: 50,
+          baselineYear: 1990,
+          targetYear: 2030,
+          scope: "TERRITORIAL",
+          sector: "",
+          targetType: "ABSOLUTE",
+          targetDirection: "REDUCE_BY",
+          targetValue: 50,
+          targetUnit: "%",
+          intensityMetric: null,
+          enablingTarget: false,
+          historic: false,
+          horizon: "NEAR_TERM",
+          sourceQuote: "−50% by 2030",
+        },
+      ],
+    });
+    expect(mapKpiValue(primary, "climateTargetCount", null).numeric).toBe(2);
+    expect(
+      mapKpiValue(primary, "quantifiedClimateTargetCount", null).numeric,
+    ).toBe(1);
+
+    const merged = mergeRegionRecords(
+      [
+        primary,
+        record({
+          name: "B",
+          climateTargetCount: 3,
+          quantifiedClimateTargetCount: 2,
+          goals: [],
+        }),
+      ],
+      "Jönköping",
+    );
+    expect(merged.climateTargetCount).toBe(5);
+    expect(merged.quantifiedClimateTargetCount).toBe(3);
+    expect(merged.goals).toHaveLength(1);
   });
 });

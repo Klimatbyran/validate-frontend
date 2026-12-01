@@ -42,6 +42,31 @@ export interface TefHit {
   interventionScore: number;
 }
 
+/**
+ * Pipeline climate-target commitment shaped for Explore Goal tracking.
+ * Mapped from GET /explore/plans climateTargets[] (Commitment.climateTarget).
+ */
+export interface QuantifiedGoal {
+  id: string;
+  description: string;
+  /** Derived REDUCE_BY % or 100 for net-zero-like types; null when not scor able as %. */
+  reductionPercent: number | null;
+  baselineYear: number | null;
+  targetYear: number | null;
+  /** EmissionsBoundary enum string, or NOT_STATED. */
+  scope: string;
+  sector: string;
+  targetType: string;
+  targetDirection: "REDUCE_BY" | "REACH_LEVEL" | null;
+  targetValue: number | null;
+  targetUnit: string | null;
+  intensityMetric: string | null;
+  enablingTarget: boolean;
+  historic: boolean;
+  horizon: "NEAR_TERM" | "LONG_TERM" | null;
+  sourceQuote: string;
+}
+
 export interface ExploreMunicipalityRecord {
   id: string;
   name: string;
@@ -58,8 +83,17 @@ export interface ExploreMunicipalityRecord {
   ownCommitmentCount: number | null;
   /** Deduped companion DocumentReference groups. Null when plan extras not loaded. */
   companionReferenceCount: number | null;
+  /**
+   * Commitments with climateTarget === true. Null when the plan has not been
+   * climate-target classified yet (older runs / missing API fields).
+   */
+  climateTargetCount: number | null;
+  /** Subset of climate targets Explore can score as a % reduction path. */
+  quantifiedClimateTargetCount: number | null;
   markdownChars: number | null;
   tefHits: TefHit[];
+  /** Live climate targets from the pipeline (empty when none / unclassified). */
+  goals: QuantifiedGoal[];
   documentTitle: string | null;
   adoptedYear: number | null;
   sourceUrl: string | null;
@@ -104,6 +138,8 @@ export type MapKpiId =
   | "uniqueCommitments"
   | "climateRelevantCommitments"
   | "climateCommitmentGroups"
+  | "climateTargetCount"
+  | "quantifiedClimateTargetCount"
   | "distinctTefs"
   | "distinctTefGroups"
   | "tefGroupStrength"
@@ -128,6 +164,7 @@ export type MapKpiId =
 
 export type ExploreViewId =
   | "map"
+  | "goals"
   | "shifts"
   | "tef-framework"
   | "anatomy"
@@ -141,4 +178,12 @@ export type TefFrameworkMetric = "hits" | "strength" | "municipalities";
 export type TefFrameworkLayout = "3d" | "grid";
 /** How 3d pillar height is scaled. */
 export type TefFrameworkHeightMode = "share" | "tonnes";
+export type GoalsLayoutId = "list" | "atlas";
+/** Atlas clustering axis for goal grouping. */
+export type GoalsGroupById =
+  | "reduction"
+  | "status"
+  | "deadline"
+  | "boundary"
+  | "type";
 export type ShiftsLayoutId = "compare" | "shifts" | "types";

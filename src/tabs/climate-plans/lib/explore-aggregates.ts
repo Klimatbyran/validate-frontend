@@ -335,6 +335,20 @@ export function mapKpiValue(
         kind: "numeric",
         unit: "groups",
       };
+    case "climateTargetCount":
+      return {
+        numeric: record.climateTargetCount,
+        booleanValue: null,
+        kind: "numeric",
+        unit: "targets",
+      };
+    case "quantifiedClimateTargetCount":
+      return {
+        numeric: record.quantifiedClimateTargetCount,
+        booleanValue: null,
+        kind: "numeric",
+        unit: "targets",
+      };
     case "distinctTefs":
       return {
         numeric: new Set(hits.map((h) => h.stableId)).size,
@@ -558,6 +572,14 @@ export function mergeRegionRecords(
   const companions = records.every((r) => r.companionReferenceCount == null)
     ? null
     : records.reduce((s, r) => s + (r.companionReferenceCount ?? 0), 0);
+  const climateTargets = records.every((r) => r.climateTargetCount == null)
+    ? null
+    : records.reduce((s, r) => s + (r.climateTargetCount ?? 0), 0);
+  const quantifiedTargets = records.every(
+    (r) => r.quantifiedClimateTargetCount == null,
+  )
+    ? null
+    : records.reduce((s, r) => s + (r.quantifiedClimateTargetCount ?? 0), 0);
   return {
     id: `region:${regionName}`,
     name: regionName,
@@ -574,8 +596,11 @@ export function mergeRegionRecords(
     adaptationCommitmentCount: adaptation,
     ownCommitmentCount: own,
     companionReferenceCount: companions,
+    climateTargetCount: climateTargets,
+    quantifiedClimateTargetCount: quantifiedTargets,
     markdownChars,
     tefHits,
+    goals: records.flatMap((r) => r.goals),
     documentTitle: null,
     adoptedYear: null,
     sourceUrl: null,
@@ -605,6 +630,18 @@ export const MAP_KPI_META: Record<
     data: "Pipeline groupCommitmentsSimilar, after filterCommitmentsClimate and filterCommitmentsActionable. Uses similarGroupId on climate-relevant + actionable rows.",
     calculation:
       "Count distinct similarGroupId values, plus each climate+actionable commitment that has no group id (a singleton). That is the unique-commitment set the later measure steps see.",
+  },
+  climateTargetCount: {
+    label: "Climate targets",
+    data: "Pipeline Commitment.climateTarget === true from classifyCommitmentHistoric (GHG outcome targets: absolute/intensity reductions, net zero, climate neutral, fossil free).",
+    calculation:
+      "Count of climate-target commitments on the latest plan. Grey = plan not re-run since the climate-target marker shipped.",
+  },
+  quantifiedClimateTargetCount: {
+    label: "Quantified climate targets",
+    data: "Climate targets with a % reduction path Explore can score (REDUCE_BY + % / net-zero-like types) and a climateTargetYear.",
+    calculation:
+      "Subset of climate targets. REACH_LEVEL / absolute-tonne goals are listed in Goal tracking but not counted here.",
   },
   distinctTefs: {
     label: "Distinct TEFs",

@@ -58,6 +58,8 @@ function record(
     adaptationCommitmentCount: 1,
     ownCommitmentCount: 2,
     companionReferenceCount: 0,
+    climateTargetCount: null,
+    quantifiedClimateTargetCount: null,
     markdownChars: 9000,
     tefHits: [
       {
@@ -80,6 +82,7 @@ function record(
         interventionScore: 6,
       },
     ],
+    goals: [],
     documentTitle: "Klimatplan",
     adoptedYear: 2024,
     sourceUrl: "https://example.com/plan.pdf",
