@@ -31,7 +31,34 @@ import {
   markMunicipalitySourceRun,
   type MunicipalitySource,
   type MunicipalitySourceEdit,
+  type MunicipalitySourceRunState,
 } from "@/tabs/climate-pipeline/hooks/useMunicipalitySources";
+
+// Run states "Needs attention" covers: has a url but hasn't produced a
+// finished run -- never started, couldn't start, started but no plan
+// arrived, or a step failed.
+const ATTENTION_STATES: MunicipalitySourceRunState[] = [
+  "not_run",
+  "start_failed",
+  "started_no_plan",
+  "failed",
+];
+const RUN_STATE_FILTERS: MunicipalitySourceRunState[] = [
+  "not_run",
+  "start_failed",
+  "started_no_plan",
+  "running",
+  "failed",
+  "done",
+];
+const RUN_STATE_BADGE: Partial<Record<MunicipalitySourceRunState, string>> = {
+  not_run: "border-gray-03 bg-gray-04/40 text-gray-02",
+  start_failed: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  started_no_plan: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  running: "border-blue-03/40 bg-blue-03/10 text-blue-03",
+  failed: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  done: "border-green-03/40 bg-green-03/10 text-green-03",
+};
 
 // Stable regardless of what's currently loaded/filtered, so the dropdown
 // always offers every county — including ones with zero rows matching
@@ -409,21 +436,29 @@ function MunicipalityRow({
         />
       </td>
       <td className="px-3 py-2 text-xs text-gray-02 align-top whitespace-nowrap">
-        {source.lastRunAt ? (
-          <span className="flex items-center gap-1.5">
-            {new Date(source.lastRunAt).toLocaleString()}
-            {source.lastRunStatus === "failed" && (
+        <span className="flex items-center gap-1.5">
+          {source.lastRunAt
+            ? new Date(source.lastRunAt).toLocaleString()
+            : "—"}
+          {source.runState && RUN_STATE_BADGE[source.runState] ? (
+            <span
+              className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${RUN_STATE_BADGE[source.runState]}`}
+              title={t(`municipalitySources.runStateHint.${source.runState}`)}
+            >
+              {t(`municipalitySources.runState.${source.runState}`)}
+            </span>
+          ) : (
+            !source.runState &&
+            source.lastRunStatus === "failed" && (
               <span
                 className="inline-flex items-center rounded-full border border-orange-03/40 bg-orange-03/10 px-1.5 py-0.5 text-[10px] font-medium text-orange-03"
                 title="A run was attempted but did not take -- not the same as never run"
               >
                 failed
               </span>
-            )}
-          </span>
-        ) : (
-          "—"
-        )}
+            )
+          )}
+        </span>
       </td>
       <td className="px-3 py-2 align-top">
         <div className="flex justify-center items-center gap-1">
@@ -673,6 +708,10 @@ export function MunicipalitySourcesTab() {
   );
   const [created, setCreated] = useState<MunicipalitySource[]>([]);
   const [needsUrlOnly, setNeedsUrlOnly] = useState(false);
+  // "" = all, "attention" = ATTENTION_STATES, else one run state.
+  const [runStateFilter, setRunStateFilter] = useState<
+    "" | "attention" | MunicipalitySourceRunState
+  >("");
   // A stable set of ids, not a live re-check against current url/source —
   // filling in a row's url while this filter is on would otherwise yank
   // the row out of the list mid-edit, which reads as the edit having
@@ -706,6 +745,13 @@ export function MunicipalitySourcesTab() {
   let rows = merged.map((s) => overrides.get(s.id) ?? s);
   if (needsUrlSnapshot) {
     rows = rows.filter((r) => needsUrlSnapshot.has(r.id));
+  }
+  if (runStateFilter) {
+    rows = rows.filter((r) =>
+      runStateFilter === "attention"
+        ? !!r.runState && ATTENTION_STATES.includes(r.runState)
+        : r.runState === runStateFilter,
+    );
   }
   const foundCount = rows.filter((r) => r.url).length;
   // Companion documents almost never have a url yet (someone has to go
@@ -880,6 +926,28 @@ export function MunicipalitySourcesTab() {
             {COUNTIES.map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-gray-02 flex items-center gap-2">
+          {t("municipalitySources.filterRunState")}
+          <select
+            className="h-9 max-w-[16rem] rounded-md border border-gray-03 bg-gray-04/40 px-2 text-sm text-gray-01"
+            value={runStateFilter}
+            onChange={(e) =>
+              setRunStateFilter(
+                e.target.value as "" | "attention" | MunicipalitySourceRunState,
+              )
+            }
+          >
+            <option value="">{t("municipalitySources.runStateAll")}</option>
+            <option value="attention">
+              {t("municipalitySources.runStateAttention")}
+            </option>
+            {RUN_STATE_FILTERS.map((s) => (
+              <option key={s} value={s}>
+                {t(`municipalitySources.runState.${s}`)}
               </option>
             ))}
           </select>

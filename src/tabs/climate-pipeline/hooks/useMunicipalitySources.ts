@@ -11,6 +11,17 @@ export type MunicipalitySourceOrigin = "seed" | "companion" | "manual";
 
 export type MunicipalitySourceRunStatus = "started" | "failed";
 
+/** How far the document has got through the pipeline (computed by the
+ * pipeline API from the url's plan and its latest step rows). */
+export type MunicipalitySourceRunState =
+  | "no_url"
+  | "not_run"
+  | "start_failed"
+  | "started_no_plan"
+  | "running"
+  | "failed"
+  | "done";
+
 export interface MunicipalitySource {
   id: string;
   municipality: string;
@@ -38,6 +49,10 @@ export interface MunicipalitySource {
   sha256?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Absent from an older pipeline API. */
+  runState?: MunicipalitySourceRunState;
+  /** The plan created from this url, when one exists. */
+  planId?: string | null;
 }
 
 export type MunicipalitySourceEdit = Partial<
