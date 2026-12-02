@@ -42,6 +42,7 @@ const ATTENTION_STATES: MunicipalitySourceRunState[] = [
   "start_failed",
   "started_no_plan",
   "failed",
+  "incomplete",
 ];
 const RUN_STATE_FILTERS: MunicipalitySourceRunState[] = [
   "not_run",
@@ -49,6 +50,7 @@ const RUN_STATE_FILTERS: MunicipalitySourceRunState[] = [
   "started_no_plan",
   "running",
   "failed",
+  "incomplete",
   "done",
 ];
 const RUN_STATE_BADGE: Partial<Record<MunicipalitySourceRunState, string>> = {
@@ -57,6 +59,7 @@ const RUN_STATE_BADGE: Partial<Record<MunicipalitySourceRunState, string>> = {
   started_no_plan: "border-orange-03/40 bg-orange-03/10 text-orange-03",
   running: "border-blue-03/40 bg-blue-03/10 text-blue-03",
   failed: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  incomplete: "border-orange-03/40 bg-orange-03/10 text-orange-03",
   done: "border-green-03/40 bg-green-03/10 text-green-03",
 };
 
@@ -437,9 +440,7 @@ function MunicipalityRow({
       </td>
       <td className="px-3 py-2 text-xs text-gray-02 align-top whitespace-nowrap">
         <span className="flex items-center gap-1.5">
-          {source.lastRunAt
-            ? new Date(source.lastRunAt).toLocaleString()
-            : "—"}
+          {source.lastRunAt ? new Date(source.lastRunAt).toLocaleString() : "—"}
           {source.runState && RUN_STATE_BADGE[source.runState] ? (
             <span
               className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${RUN_STATE_BADGE[source.runState]}`}
