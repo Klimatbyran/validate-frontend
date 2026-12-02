@@ -145,11 +145,15 @@ export function ApproveButton({
   planId,
   extractedName,
   approvedName,
+  municipalityNameOverride,
   onApproved,
 }: {
   planId: string;
   extractedName: string | null;
   approvedName: string | null;
+  /** When the extractMunicipality editor draft differs from the stored
+   * extraction, pass it here so Approve uses the corrected name. */
+  municipalityNameOverride?: string;
   onApproved: () => void;
 }) {
   const [isApproving, setIsApproving] = useState(false);
@@ -163,10 +167,17 @@ export function ApproveButton({
     );
   }
 
+  const nameToApprove =
+    municipalityNameOverride?.trim() || extractedName?.trim() || null;
+
   const handleApprove = async () => {
+    if (!nameToApprove) return;
     setIsApproving(true);
     try {
-      const result = await approvePlan(planId);
+      const result = await approvePlan(
+        planId,
+        municipalityNameOverride?.trim() || undefined,
+      );
       toast.success(`Approved — linked to ${result.municipalityName}`);
       onApproved();
     } catch (err) {
@@ -181,13 +192,13 @@ export function ApproveButton({
       type="button"
       variant="outline"
       size="sm"
-      disabled={!extractedName || isApproving}
+      disabled={!nameToApprove || isApproving}
       onClick={() => void handleApprove()}
       className="h-6 px-2 text-xs border-green-03/40 text-green-03 hover:bg-green-03/10 hover:border-green-03"
       title={
-        extractedName
-          ? `Link this plan to the "${extractedName}" municipality`
-          : "No extracted name to approve yet"
+        nameToApprove
+          ? `Link this plan to the "${nameToApprove}" municipality`
+          : "No municipality name to approve yet — edit the name below first"
       }
     >
       {isApproving ? (
