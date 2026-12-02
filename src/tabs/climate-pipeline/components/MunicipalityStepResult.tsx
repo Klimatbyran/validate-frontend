@@ -74,7 +74,9 @@ export function MunicipalityStepResult({
     setIsSaving(true);
     try {
       const result = await updatePlanMunicipality(planId, trimmed);
-      toast.success(`Saved municipality — linked to ${result.municipalityName}`);
+      toast.success(
+        `Saved municipality — linked to ${result.municipalityName}`,
+      );
       setDraft(result.municipalityName);
       onSaved();
     } catch (err) {

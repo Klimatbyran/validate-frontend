@@ -369,7 +369,13 @@ export function StepResultDialog({
 
   function renderCommitmentsList(
     commitments: Commitment[],
-    columns: "extract" | "climate" | "actionable" | "historic" | "similar" | "themes",
+    columns:
+      | "extract"
+      | "climate"
+      | "actionable"
+      | "historic"
+      | "similar"
+      | "themes",
     documentReferences?: DocumentReference[],
     readOnly?: boolean,
   ) {
