@@ -440,9 +440,7 @@ function MunicipalityRow({
       </td>
       <td className="px-3 py-2 text-xs text-gray-02 align-top whitespace-nowrap">
         <span className="flex items-center gap-1.5">
-          {source.lastRunAt
-            ? new Date(source.lastRunAt).toLocaleString()
-            : "—"}
+          {source.lastRunAt ? new Date(source.lastRunAt).toLocaleString() : "—"}
           {source.runState && RUN_STATE_BADGE[source.runState] ? (
             <span
               className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${RUN_STATE_BADGE[source.runState]}`}
