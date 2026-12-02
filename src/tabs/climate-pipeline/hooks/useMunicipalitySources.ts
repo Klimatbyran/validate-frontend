@@ -20,6 +20,7 @@ export type MunicipalitySourceRunState =
   | "started_no_plan"
   | "running"
   | "failed"
+  | "incomplete"
   | "done";
 
 export interface MunicipalitySource {
