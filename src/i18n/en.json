@@ -157,8 +157,8 @@
       "started_no_plan": "A run started but no plan arrived (PDF parsing may have failed or is still running)",
       "running": "A pipeline step is running",
       "failed": "A pipeline step failed in its latest run",
-      "incomplete": "Has a plan, but scoring or the TEF match never completed (stopped, queued or never started)",
-      "done": "Scoring and the TEF match completed, nothing failed or running"
+      "incomplete": "Has a plan, but at least one pipeline step never completed (stopped, queued or never started)",
+      "done": "Every pipeline step completed, nothing failed or running"
     }
   },
   "shadowTaxonomy": {

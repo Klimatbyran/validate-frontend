@@ -157,8 +157,8 @@
       "started_no_plan": "En körning startade men ingen plan kom fram (PDF-tolkningen kan ha misslyckats eller pågår)",
       "running": "Ett pipeline-steg körs",
       "failed": "Ett pipeline-steg misslyckades i sin senaste körning",
-      "incomplete": "Har en plan, men poängsättning eller TEF-matchning blev aldrig klar (stannade, köad eller aldrig startad)",
-      "done": "Poängsättning och TEF-matchning klara, inget misslyckat eller pågående"
+      "incomplete": "Har en plan, men minst ett pipeline-steg blev aldrig klart (stannade, köat eller aldrig startat)",
+      "done": "Alla pipeline-steg klara, inget misslyckat eller pågående"
     }
   },
   "shadowTaxonomy": {
