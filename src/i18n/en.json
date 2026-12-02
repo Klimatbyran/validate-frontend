@@ -136,7 +136,28 @@
     "instructionsTip1": "Put the public plan link in url (PDF or municipal page). Google Drive links are allowed if that is what the municipality publishes, but prefer a stable municipal or PDF URL when you have one.",
     "instructionsTip2": "Set adopted year accurately — it drives automatic website selection when no override is set.",
     "instructionsTip3": "Use Website override only when the highest year is wrong (e.g. a newer companion should not be the public plan). Checking it clears the override on other rows for that municipality.",
-    "instructionsTip4": "planName is stored for later use; the site currently shows “Antagen {year}” or “Saknar plan”, not the comment field."
+    "instructionsTip4": "planName is stored for later use; the site currently shows “Antagen {year}” or “Saknar plan”, not the comment field.",
+    "filterRunState": "Run status",
+    "runStateAll": "All",
+    "runStateAttention": "Needs attention",
+    "runState": {
+      "no_url": "no url",
+      "not_run": "not run",
+      "start_failed": "couldn't start",
+      "started_no_plan": "started, no plan",
+      "running": "running",
+      "failed": "step failed",
+      "done": "done"
+    },
+    "runStateHint": {
+      "no_url": "No url yet",
+      "not_run": "Has a url but has never been run",
+      "start_failed": "A run was attempted but did not start",
+      "started_no_plan": "A run started but no plan arrived (PDF parsing may have failed or is still running)",
+      "running": "A pipeline step is running",
+      "failed": "A pipeline step failed in its latest run",
+      "done": "Every step's latest run completed"
+    }
   },
   "shadowTaxonomy": {
     "title": "Shadow taxonomy",

@@ -136,7 +136,28 @@
     "instructionsTip1": "Lägg den publika planlänken i url (PDF eller kommunsida). Google Drive går bra om kommunen publicerar så, men föredra en stabil kommun- eller PDF-URL när det finns.",
     "instructionsTip2": "Sätt antaget år korrekt — det styr automatiskt webbval när ingen överstyrning finns.",
     "instructionsTip3": "Använd Webb-överstyrning bara när högsta året är fel (t.ex. nyare följedokument ska inte vara den publika planen). Att kryssa i den rensar överstyrning på andra rader för samma kommun.",
-    "instructionsTip4": "planName sparas för senare bruk; sajten visar just nu “Antagen {år}” eller “Saknar plan”, inte kommentarsfältet."
+    "instructionsTip4": "planName sparas för senare bruk; sajten visar just nu “Antagen {år}” eller “Saknar plan”, inte kommentarsfältet.",
+    "filterRunState": "Körstatus",
+    "runStateAll": "Alla",
+    "runStateAttention": "Behöver åtgärd",
+    "runState": {
+      "no_url": "ingen url",
+      "not_run": "ej körd",
+      "start_failed": "kunde inte starta",
+      "started_no_plan": "startad, ingen plan",
+      "running": "körs",
+      "failed": "steg misslyckades",
+      "done": "klar"
+    },
+    "runStateHint": {
+      "no_url": "Ingen url ännu",
+      "not_run": "Har en url men har aldrig körts",
+      "start_failed": "En körning försöktes men startade inte",
+      "started_no_plan": "En körning startade men ingen plan kom fram (PDF-tolkningen kan ha misslyckats eller pågår)",
+      "running": "Ett pipeline-steg körs",
+      "failed": "Ett pipeline-steg misslyckades i sin senaste körning",
+      "done": "Alla stegs senaste körning blev klar"
+    }
   },
   "shadowTaxonomy": {
     "title": "Skuggtaxonomi",
