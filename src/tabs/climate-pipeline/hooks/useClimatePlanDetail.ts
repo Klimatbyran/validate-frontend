@@ -331,6 +331,10 @@ export interface ApprovedPlan {
   status: string;
 }
 
+export interface UpdatedPlanMunicipality extends ApprovedPlan {
+  extractedMunicipalityName: string;
+}
+
 /** Confirms (or corrects, via municipalityName) extractMunicipality's
  * guess — upserts a real Municipality row by that name (reusing one that
  * already exists for it) and links this plan to it. This is what lets
@@ -341,12 +345,13 @@ export async function approvePlan(
   planId: string,
   municipalityName?: string,
 ): Promise<ApprovedPlan> {
+  const trimmed = municipalityName?.trim();
   const res = await authenticatedFetch(
     `${getClimatePlansPipelineApiUrl()}/plans/${planId}/approve`,
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(municipalityName ? { municipalityName } : {}),
+      body: JSON.stringify(trimmed ? { municipalityName: trimmed } : {}),
     },
   );
   if (!res.ok) {
@@ -354,6 +359,33 @@ export async function approvePlan(
     throw new Error(text || `${res.status} ${res.statusText}`);
   }
   return (await res.json()) as ApprovedPlan;
+}
+
+/** Writes a corrected (or previously-null) municipality name onto the plan,
+ * upserts/links the Municipality row, and marks the plan APPROVED. Used
+ * from the extractMunicipality step editor — QA SUGGESTED_FIX reviews are
+ * overlay-only and do not mutate ClimatePlan on their own. */
+export async function updatePlanMunicipality(
+  planId: string,
+  municipalityName: string,
+): Promise<UpdatedPlanMunicipality> {
+  const trimmed = municipalityName.trim();
+  if (!trimmed) {
+    throw new Error("Municipality name cannot be empty");
+  }
+  const res = await authenticatedFetch(
+    `${getClimatePlansPipelineApiUrl()}/plans/${planId}/municipality`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ municipalityName: trimmed }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `${res.status} ${res.statusText}`);
+  }
+  return (await res.json()) as UpdatedPlanMunicipality;
 }
 
 export function useClimatePlanDetail(planId: string | null) {

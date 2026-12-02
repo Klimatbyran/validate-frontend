@@ -36,6 +36,14 @@ Stored in climate-plans-pipeline Postgres:
 3. Use exports offline for evals / prompt iteration.
 4. **Phase 2 (not built):** Apply / Dismiss with warn-on-drift (compare live entity to `reviewedSnapshot`, confirm before applying). Additive schema: `applyStatus`, `appliedAt`, `appliedBy`.
 
+### Municipality exception
+
+`extractMunicipality` can write through to live data: the step dialog has a
+municipality name field with **Save & approve** / **Save name**, plus
+**Apply suggestion** when a `SUGGESTED_FIX` exists. Those call
+`PATCH /api/plans/:id/municipality` (and Approve may pass a corrected name
+to `PATCH /api/plans/:id/approve`). Other step suggestions stay overlay-only.
+
 ## Migrate locally
 
 In `climate-plans-pipeline`:

@@ -42,6 +42,10 @@ export type TeMatchAddSuggestion = {
   isSuggestedNew?: boolean;
 };
 
+export type MunicipalitySuggestion = {
+  municipalityName: string;
+};
+
 function isExtractCommitmentSuggestion(
   value: unknown,
 ): value is ExtractCommitmentSuggestion {
@@ -103,6 +107,30 @@ function isTeMatchAddSuggestion(value: unknown): value is TeMatchAddSuggestion {
 }
 
 export { isTeMatchAddSuggestion };
+
+export function isMunicipalitySuggestion(
+  value: unknown,
+): value is MunicipalitySuggestion {
+  return (
+    !!value &&
+    typeof value === "object" &&
+    typeof (value as MunicipalitySuggestion).municipalityName === "string"
+  );
+}
+
+/** Pull a municipality name out of a review suggestion (structured or
+ * legacy free-form shapes reviewers may have saved as JSON). */
+export function municipalityNameFromSuggestion(value: unknown): string | null {
+  if (isMunicipalitySuggestion(value)) {
+    const trimmed = value.municipalityName.trim();
+    return trimmed || null;
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    return trimmed || null;
+  }
+  return null;
+}
 
 function YesNoSelect({
   label,
@@ -611,6 +639,55 @@ export function teMatchAddEditor(args: {
             </label>
           )}
         </div>
+      );
+    },
+  };
+}
+
+export function municipalitySuggestEditor(
+  currentName: string | null,
+): SuggestEditorConfig {
+  const fallback = currentName?.trim() ?? "";
+  return {
+    title: "Suggested municipality name",
+    getInitialDraft: (review, defaultSuggestedValue) => {
+      const fromReview = municipalityNameFromSuggestion(review?.suggestedValue);
+      if (fromReview) {
+        return {
+          municipalityName: fromReview,
+        } satisfies MunicipalitySuggestion;
+      }
+      const fromDefault = municipalityNameFromSuggestion(defaultSuggestedValue);
+      if (fromDefault) {
+        return {
+          municipalityName: fromDefault,
+        } satisfies MunicipalitySuggestion;
+      }
+      return { municipalityName: fallback } satisfies MunicipalitySuggestion;
+    },
+    render: ({ draft, setDraft }) => {
+      const suggestion = isMunicipalitySuggestion(draft)
+        ? draft
+        : { municipalityName: fallback };
+      return (
+        <label className="flex flex-col gap-1 text-xs text-gray-02">
+          Municipality name
+          <input
+            type="text"
+            className="h-9 max-w-full rounded-md border border-gray-03 bg-gray-04/40 px-2 text-sm text-gray-01"
+            value={suggestion.municipalityName}
+            placeholder="e.g. Stockholm"
+            onChange={(e) =>
+              setDraft({
+                municipalityName: e.target.value,
+              } satisfies MunicipalitySuggestion)
+            }
+          />
+          <span className="text-[11px] text-gray-02">
+            Official kommun name without a &quot;kommun&quot;/&quot;stad&quot;
+            suffix unless it is part of the name.
+          </span>
+        </label>
       );
     },
   };

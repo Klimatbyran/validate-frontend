@@ -27,10 +27,8 @@ import {
 } from "../hooks/useClimatePlanDetail";
 import {
   indexReviewsByEntity,
-  reviewKey,
   type PipelineReview,
 } from "../hooks/usePipelineReviews";
-import { ReviewControls } from "./ReviewControls";
 import { StepReviewMode } from "./StepReviewMode";
 import { QaReviewToolbar } from "./QaReviewToolbar";
 import { StepReviewItemCard } from "./StepReviewItemCard";
@@ -49,7 +47,6 @@ import {
   type StepViewMode,
 } from "../lib/stepReviewQueue";
 import type { ReviewContext } from "./reviewContext";
-import { MetaChip, QaFooter } from "./stepResultListUi";
 import { TransitionElementsView } from "./TransitionElementsList";
 import { CommitmentsList, DocumentReferencesList } from "./CommitmentsList";
 import {
@@ -59,11 +56,11 @@ import {
 } from "./commitmentPdf";
 import { MeasuresList } from "./MeasuresList";
 import {
-  ApproveButton,
   PreviousStepRuns,
   RerunButton,
   StepNavArrow,
 } from "./stepResultDialogChrome";
+import { MunicipalityStepResult } from "./MunicipalityStepResult";
 
 /** Count of items shown in each step's dialog — same filters the dialog
  * content itself applies, so the title badge always matches what's below. */
@@ -372,7 +369,13 @@ export function StepResultDialog({
 
   function renderCommitmentsList(
     commitments: Commitment[],
-    columns: "extract" | "climate" | "actionable" | "historic" | "similar" | "themes",
+    columns:
+      | "extract"
+      | "climate"
+      | "actionable"
+      | "historic"
+      | "similar"
+      | "themes",
     documentReferences?: DocumentReference[],
     readOnly?: boolean,
   ) {
@@ -483,84 +486,16 @@ export function StepResultDialog({
             documentReferences={detail.documentReferences}
           />
         );
-      case "extractMunicipality": {
-        const entityKey = reviewKey(step, "municipality", plan.id);
-        const snapshot = {
-          extractedMunicipalityName: detail.extractedMunicipalityName,
-          approvedMunicipalityName: detail.municipality?.name ?? null,
-        };
-        const adoptedDisplay = detail.adoptedAt
-          ? new Date(detail.adoptedAt).toLocaleDateString()
-          : detail.adoptedAtText;
-        const coverageDisplay =
-          detail.coveragePeriodText ??
-          (detail.coveragePeriodStart
-            ? `${detail.coveragePeriodStart}–${detail.coveragePeriodEnd ?? "?"}`
-            : null);
+      case "extractMunicipality":
         return (
-          <div className="space-y-4 text-sm min-w-0">
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-01 break-words">
-                {detail.documentTitle ?? "Untitled document"}
-              </h3>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <MetaChip label="Municipality" tone="relevance">
-                  {detail.municipality?.name ??
-                    detail.extractedMunicipalityName ??
-                    "—"}
-                </MetaChip>
-                {adoptedDisplay && (
-                  <MetaChip label="Adopted" tone="score">
-                    {adoptedDisplay}
-                  </MetaChip>
-                )}
-                {coverageDisplay && (
-                  <MetaChip label="Covers" tone="type">
-                    {coverageDisplay}
-                  </MetaChip>
-                )}
-                <ApproveButton
-                  planId={plan.id}
-                  extractedName={detail.extractedMunicipalityName}
-                  approvedName={detail.municipality?.name ?? null}
-                  onApproved={refresh}
-                />
-              </div>
-              {/* Only shown when it actually differs — the common case
-                  (approval just confirmed the extraction) doesn't need two
-                  near-identical lines competing for attention. */}
-              {detail.municipality &&
-                detail.extractedMunicipalityName &&
-                detail.municipality.name !==
-                  detail.extractedMunicipalityName && (
-                  <p className="text-xs text-gray-02">
-                    Originally extracted as &ldquo;
-                    {detail.extractedMunicipalityName}&rdquo;
-                  </p>
-                )}
-            </div>
-            {detail.documentDescription && (
-              <p className="text-sm text-gray-01 border-l-2 border-gray-03 pl-3 italic">
-                {detail.documentDescription}
-              </p>
-            )}
-            <QaFooter>
-              <ReviewControls
-                planId={plan.id}
-                step={step}
-                entityType="municipality"
-                entityId={plan.id}
-                reviewedSnapshot={snapshot}
-                review={reviewsByEntity.get(entityKey)}
-                defaultSuggestedValue={{
-                  municipalityName: detail.extractedMunicipalityName ?? "",
-                }}
-                onChanged={(next) => reviewCtx.onReviewChanged(next, entityKey)}
-              />
-            </QaFooter>
-          </div>
+          <MunicipalityStepResult
+            planId={plan.id}
+            detail={detail}
+            step={step}
+            reviewCtx={reviewCtx}
+            onSaved={refresh}
+          />
         );
-      }
       case "extractCommitments":
         return renderCommitmentsList(
           detail.commitments,
