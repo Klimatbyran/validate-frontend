@@ -59,6 +59,10 @@ export interface MunicipalitySource {
    * that matched no row exactly, e.g. a file upload — the municipality was
    * run, not necessarily this exact link). Absent from an older API. */
   planMatch?: MunicipalitySourcePlanMatch | null;
+  /** When the matched plan's pipeline last started a step — also covers
+   * file uploads and reruns started outside this tab, which never set
+   * lastRunAt. Absent from an older API. */
+  planLastRunAt?: string | null;
 }
 
 export type MunicipalitySourcePlanMatch = "url" | "sha256" | "name";
@@ -351,4 +355,14 @@ export async function runMunicipalityRegion(
     { county, results },
   );
   return (await res.json()) as RunRegionResult;
+}
+
+/** The newest of the tab's own lastRunAt and the plan's latest step start,
+ * so a row run by uploading a file still shows when it ran. */
+export function lastRunTime(source: MunicipalitySource): string | null {
+  const times = [source.lastRunAt, source.planLastRunAt].filter(
+    (t): t is string => !!t,
+  );
+  if (times.length === 0) return null;
+  return times.reduce((a, b) => (new Date(a) > new Date(b) ? a : b));
 }
