@@ -17,6 +17,8 @@ import {
   municipalityNameFromSuggestion,
   municipalitySuggestEditor,
 } from "./structuredSuggestEditors";
+import { useMunicipalitySources } from "../hooks/useMunicipalitySources";
+import { matchRegistryName } from "../lib/registryNameMatch";
 
 export function MunicipalityStepResult({
   planId,
@@ -44,6 +46,21 @@ export function MunicipalityStepResult({
   const review = reviewCtx.reviewsByEntity.get(entityKey);
   const suggestedName = municipalityNameFromSuggestion(review?.suggestedValue);
   const trimmedDraft = draft.trim();
+
+  // Approval links the plan to a Municipality by exact name, so show
+  // whether the name is the registry's, and offer the registry's names to
+  // search and pick from.
+  const { sources: registrySources, isLoading: registryLoading } =
+    useMunicipalitySources("");
+  const registryNames = useMemo(
+    () => [...new Set(registrySources.map((s) => s.municipality))].sort(),
+    [registrySources],
+  );
+  const registryMatch = useMemo(
+    () => matchRegistryName(draft, registryNames),
+    [draft, registryNames],
+  );
+  const registryListId = `registry-municipalities-${planId}`;
   const dirty = trimmedDraft !== currentName.trim();
   const canSave = trimmedDraft.length > 0 && (dirty || !detail.municipality);
   const canApplySuggestion =
@@ -124,7 +141,9 @@ export function MunicipalityStepResult({
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
-              placeholder="e.g. Stockholm — leave blank until known"
+              placeholder="Search the registry, e.g. Stockholm"
+              list={registryListId}
+              autoComplete="off"
               disabled={isSaving}
               className={cn(
                 "h-9 min-w-[12rem] flex-1 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01",
@@ -165,6 +184,18 @@ export function MunicipalityStepResult({
               </Button>
             )}
           </div>
+          <datalist id={registryListId}>
+            {registryNames.map((name) => (
+              <option key={name} value={name} />
+            ))}
+          </datalist>
+          {!registryLoading && registryNames.length > 0 && (
+            <RegistryMatchHint
+              match={registryMatch}
+              disabled={isSaving}
+              onUse={(name) => setDraft(name)}
+            />
+          )}
           <p className="text-xs text-gray-02">
             Correct a null or wrong extraction here. Saving updates the plan in
             the database and links it to that municipality (approves if still
@@ -211,5 +242,49 @@ export function MunicipalityStepResult({
         />
       </QaFooter>
     </div>
+  );
+}
+
+function RegistryMatchHint({
+  match,
+  disabled,
+  onUse,
+}: {
+  match: ReturnType<typeof matchRegistryName>;
+  disabled: boolean;
+  onUse: (name: string) => void;
+}) {
+  if (match.kind === "empty") return null;
+  if (match.kind === "exact") {
+    return (
+      <p className="flex items-center gap-1.5 text-xs text-green-03">
+        <Check className="h-3.5 w-3.5" />
+        Links to registry: {match.name}
+      </p>
+    );
+  }
+  if (match.kind === "spelling") {
+    return (
+      <p className="flex flex-wrap items-center gap-1.5 text-xs text-orange-03">
+        The registry spells it &ldquo;{match.name}&rdquo;. Saving this spelling
+        would create a separate municipality.
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={disabled}
+          onClick={() => onUse(match.name)}
+          className="h-6 px-2 text-xs border-orange-03/40 text-orange-03 hover:bg-orange-03/10"
+        >
+          Use &ldquo;{match.name}&rdquo;
+        </Button>
+      </p>
+    );
+  }
+  return (
+    <p className="text-xs text-orange-03">
+      Not found in the registry. Check the name, or search and pick one from the
+      list.
+    </p>
   );
 }
