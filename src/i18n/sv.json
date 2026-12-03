@@ -159,6 +159,14 @@
       "failed": "Ett pipeline-steg misslyckades i sin senaste körning",
       "incomplete": "Har en plan, men minst ett pipeline-steg blev aldrig klart (stannade, köat eller aldrig startat)",
       "done": "Alla pipeline-steg klara, inget misslyckat eller pågående"
+    },
+    "planMatch": {
+      "sha256": "via uppladdning",
+      "name": "via uppladdning"
+    },
+    "planMatchHint": {
+      "sha256": "Körd från en uppladdad fil som är samma PDF som radens länk",
+      "name": "En plan för kommunen som inte kördes från den här länken (t.ex. en uppladdad fil). Kommunen är körd, men inte nödvändigtvis just det här dokumentet"
     }
   },
   "shadowTaxonomy": {
