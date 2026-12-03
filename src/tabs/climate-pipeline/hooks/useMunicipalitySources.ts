@@ -52,9 +52,16 @@ export interface MunicipalitySource {
   updatedAt: string;
   /** Absent from an older pipeline API. */
   runState?: MunicipalitySourceRunState;
-  /** The plan created from this url, when one exists. */
+  /** The plan run for this row, when one exists. */
   planId?: string | null;
+  /** How planId was found: "url" (run from this row's url), "sha256" (the
+   * same PDF uploaded as a file) or "name" (a plan for this municipality
+   * that matched no row exactly, e.g. a file upload — the municipality was
+   * run, not necessarily this exact link). Absent from an older API. */
+  planMatch?: MunicipalitySourcePlanMatch | null;
 }
+
+export type MunicipalitySourcePlanMatch = "url" | "sha256" | "name";
 
 export type MunicipalitySourceEdit = Partial<
   Pick<

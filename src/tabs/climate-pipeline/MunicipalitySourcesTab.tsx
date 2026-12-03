@@ -459,6 +459,14 @@ function MunicipalityRow({
               </span>
             )
           )}
+          {(source.planMatch === "sha256" || source.planMatch === "name") && (
+            <span
+              className="inline-flex items-center rounded-full border border-gray-03/40 px-1.5 py-0.5 text-[10px] font-medium text-gray-02"
+              title={t(`municipalitySources.planMatchHint.${source.planMatch}`)}
+            >
+              {t(`municipalitySources.planMatch.${source.planMatch}`)}
+            </span>
+          )}
         </span>
       </td>
       <td className="px-3 py-2 align-top">

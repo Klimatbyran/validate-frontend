@@ -130,17 +130,32 @@ function StepStatusPill({
   step,
   run,
   isRerun,
+  awaitingApproval,
   onClick,
 }: {
   step: string;
   run?: PipelineStepRun;
   isRerun?: boolean;
+  /** The plan is PENDING_APPROVAL: its municipality is an unconfirmed
+   * guess. Shown on a completed extractMunicipality step only, as the
+   * shared orange "Awaiting Approval" pill (approve from its dialog). */
+  awaitingApproval?: boolean;
   onClick: () => void;
 }) {
+  const status = toSwimlaneStatus(run?.status);
+  const needsApproval =
+    awaitingApproval &&
+    step === "extractMunicipality" &&
+    status === "completed";
   return (
     <StatusPill
       label={step}
-      status={toSwimlaneStatus(run?.status)}
+      status={needsApproval ? "needs_approval" : status}
+      title={
+        needsApproval
+          ? "Awaiting approval: confirm the municipality in this step"
+          : undefined
+      }
       isActive={run?.status === "running"}
       jobExists={run !== undefined}
       isRerun={isRerun}
@@ -401,6 +416,7 @@ function PlanRow({
             step={step}
             run={runsByStep.get(step)?.[0]}
             isRerun={(runsByStep.get(step)?.length ?? 0) > 1}
+            awaitingApproval={plan.status === "PENDING_APPROVAL"}
             onClick={() => onStepClick(plan, step)}
           />
         ))}
@@ -424,6 +440,7 @@ function PlanRow({
             step={step}
             run={runsByStep.get(step)?.[0]}
             isRerun={(runsByStep.get(step)?.length ?? 0) > 1}
+            awaitingApproval={plan.status === "PENDING_APPROVAL"}
             onClick={() => onStepClick(plan, step)}
           />
         ))}

@@ -159,6 +159,14 @@
       "failed": "A pipeline step failed in its latest run",
       "incomplete": "Has a plan, but at least one pipeline step never completed (stopped, queued or never started)",
       "done": "Every pipeline step completed, nothing failed or running"
+    },
+    "planMatch": {
+      "sha256": "via upload",
+      "name": "via upload"
+    },
+    "planMatchHint": {
+      "sha256": "Run from an uploaded file that is the same PDF as this row's link",
+      "name": "A plan for this municipality that was not run from this link (e.g. an uploaded file). The municipality has been run, but not necessarily this exact document"
     }
   },
   "shadowTaxonomy": {
