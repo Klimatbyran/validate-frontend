@@ -10,6 +10,9 @@ function elementMarkdown(
 ): string[] {
   const out = [
     `### ${el.shortLabel} (${el.status}, ${el.qualityGrade}, ${plural(el.attachments.length, "commitment")})`,
+    // The database id, so an export can be mapped back to elements (ids
+    // change on a rebuild; a snapshot restore brings the old ones back).
+    `ID: \`${el.id}\``,
     `Created ${formatDate(el.createdAt)} · ${el.activityShiftCategory}${el.sectorPath ? ` · ${el.sectorPath}` : ""}`,
     "",
     el.description,
@@ -25,7 +28,7 @@ function elementMarkdown(
     out.push(
       "",
       `Merged into this: ${el.mergedElements
-        .map((m) => `${m.shortLabel} (${m.attachmentCount})`)
+        .map((m) => `${m.shortLabel} (\`${m.id}\`, ${m.attachmentCount})`)
         .join(", ")}`,
     );
   }
