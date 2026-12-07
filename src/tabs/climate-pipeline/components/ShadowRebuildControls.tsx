@@ -232,7 +232,7 @@ export function ShadowRebuildBanner({
           <Loader2 className="w-4 h-4 animate-spin text-blue-03" />
           <span className="font-medium text-gray-01">
             {run.status === "queued" || !run.startedAt
-              ? "Rebuild queued: clearing shadow taxonomy…"
+              ? "Rebuild queued: taking snapshot and clearing shadow taxonomy…"
               : `Rematching ${run.doneShifts} / ${run.totalShifts}`}
           </span>
           {counts}
