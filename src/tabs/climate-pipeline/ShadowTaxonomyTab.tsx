@@ -1933,6 +1933,17 @@ export function ShadowTaxonomyTab() {
     setSnapshotRefreshToken((n) => n + 1);
   });
 
+  // The rebuild's snapshot is taken by the worker while the run is still
+  // queued, so it isn't in the snapshot list when the run starts. Refetch
+  // the list once the run has moved past that (startedAt is set right after
+  // the snapshot, together with clearing).
+  const rebuildSnapshotTaken = latestRebuild?.startedAt
+    ? latestRebuild.snapshotRunId
+    : null;
+  useEffect(() => {
+    if (rebuildSnapshotTaken) setSnapshotRefreshToken((n) => n + 1);
+  }, [rebuildSnapshotTaken]);
+
   const openRematchReport = (snapshotRunId: string) => {
     setPickedSnapshotRunId(snapshotRunId);
     setViewMode("report");
