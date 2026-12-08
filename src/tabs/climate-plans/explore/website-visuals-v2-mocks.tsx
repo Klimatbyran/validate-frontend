@@ -9,7 +9,10 @@ import {
 } from "./website-visuals-mocks";
 import {
   ACTION_CONCRETENESS_METHODOLOGY,
+  ACTIVITY_SHIFT_CATEGORY_GUIDE,
   WEBSITE_V2_KPI_READING_GUIDE,
+} from "../lib/action-concreteness-methodology";
+import {
   concretenessBandLabel,
   evidenceVolumeLabel,
   formatConcretenessScore,
@@ -18,10 +21,11 @@ import {
 } from "../lib/action-concreteness-score";
 import {
   browseMeasures,
+  emissionsVsActionsRows,
   focusMatchChipLabel,
   focusMatchMapValue,
   groupExactTefsBySector,
-  groupMeasuresByActivityShiftFrom,
+  groupMeasuresByShiftCategory,
   groupMeasuresBySector,
   type WebsiteV2PlaceBundle,
 } from "../lib/website-v2-kpis";
@@ -31,7 +35,11 @@ import {
   gapValueClass,
   plainFocusMatch,
 } from "../lib/website-visuals-rollup";
-import { WebsiteV2StrengthTriangle } from "./WebsiteV2StrengthTriangle";
+import {
+  ClarityTransitionListV2,
+  EmissionsVsActionsChartV2,
+  TargetsSummaryV2,
+} from "./website-visuals-v2-plan-panels";
 
 type OverviewKpi = "concreteness" | "emissionsMatch" | "uniqueMeasures";
 type ExpandMode = "measures" | "exact-tefs";
@@ -39,7 +47,7 @@ type BrowseLayout = "sectors" | "shifts" | "list";
 
 const BROWSE_LAYOUT_OPTIONS: { id: BrowseLayout; label: string }[] = [
   { id: "sectors", label: "By sector" },
-  { id: "shifts", label: "By activity shift" },
+  { id: "shifts", label: "By shift category" },
   { id: "list", label: "Flat list" },
 ];
 
@@ -227,7 +235,7 @@ export function MethodologyDeepDive({
               </p>
             </div>
           </div>
-          {result && result.measureCount > 0 ? (
+          {result && result.transitionCount > 0 ? (
             <div className="rounded-xl border border-blue-03/25 bg-blue-03/5 px-4 py-3 space-y-3">
               <div className="text-xs uppercase tracking-wide text-gray-02">
                 This municipality — primary score breakdown
@@ -243,6 +251,27 @@ export function MethodologyDeepDive({
               </li>
             ))}
           </ol>
+          <div>
+            <div className="text-sm text-gray-01 font-medium">
+              {ACTIVITY_SHIFT_CATEGORY_GUIDE.title}
+            </div>
+            <p className="text-sm text-gray-02 mt-1 leading-relaxed">
+              {ACTIVITY_SHIFT_CATEGORY_GUIDE.lead}
+            </p>
+            <dl className="mt-3 grid gap-3 md:grid-cols-2">
+              {ACTIVITY_SHIFT_CATEGORY_GUIDE.categories.map((category) => (
+                <div key={category.id} className="text-sm">
+                  <dt className="text-gray-01 font-medium">{category.id}</dt>
+                  <dd className="text-gray-02 mt-0.5">
+                    {category.definition}
+                    <span className="block text-xs mt-0.5">
+                      e.g. {category.examples.join("; ")}
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
           <div>
             <div className="text-sm text-gray-01 font-medium mb-2">Caveats</div>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-02">
@@ -281,7 +310,7 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
     [measureRows],
   );
   const shiftFromGroups = useMemo(
-    () => groupMeasuresByActivityShiftFrom(measureRows),
+    () => groupMeasuresByShiftCategory(measureRows),
     [measureRows],
   );
   const tefGroups = useMemo(
@@ -304,8 +333,9 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
             See what&apos;s in the plan
           </h3>
           <p className="text-sm text-gray-02 mt-1">
-            {bundle.uniqueMeasureCount} actions in the plan ·{" "}
-            {bundle.exactTefCount} clearly named themes we could match
+            {bundle.uniqueMeasureCount}{" "}
+            {bundle.uniqueMeasureCount === 1 ? "action" : "actions"} in the plan
+            · {bundle.exactTefCount} clearly named themes we could match
           </p>
         </div>
         <span className="text-sm text-blue-03 shrink-0">
@@ -377,8 +407,8 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
           </div>
           {mode === "measures" && layout === "shifts" ? (
             <p className="text-xs text-gray-02">
-              Grouped by activity-shift from (what the plan is moving away
-              from). Destinations stay on each card — they are not a group axis.
+              Grouped by activity shift category. An action with shifts in
+              several categories appears under each.
             </p>
           ) : null}
 
@@ -397,7 +427,7 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
                   (group) => (
                     <SectorBlock
                       key={
-                        "sectorId" in group ? group.sectorId : group.shiftFromId
+                        "sectorId" in group ? group.sectorId : group.categoryId
                       }
                       title={group.label}
                       count={group.rows.length}
@@ -508,7 +538,7 @@ function MeasureTile({
     ["When", m.intervention_when],
     ["How", m.intervention_how],
   ] as const;
-  const shiftChips = row.activityShifts;
+  const categories = row.shiftCategories;
   return (
     <article className="rounded-2xl border border-gray-03/40 bg-gray-04/60 px-3.5 py-3 space-y-2">
       <p className="text-sm text-gray-01 leading-snug">{m.measure_text}</p>
@@ -533,29 +563,24 @@ function MeasureTile({
           );
         })}
       </div>
-      {shiftChips.length > 0 ? (
+      {categories.length > 0 ? (
         <div className="space-y-1">
           <div className="text-[10px] uppercase tracking-wide text-gray-02">
-            Activity shift
+            Activity shift category
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {shiftChips.slice(0, 3).map((shift) => (
+            {categories.map((category) => (
               <span
-                key={shift}
+                key={category}
                 className="text-[11px] px-2 py-0.5 rounded-md border border-orange-03/40 text-orange-02 bg-orange-03/10"
               >
-                {shift}
+                {category}
               </span>
             ))}
-            {shiftChips.length > 3 ? (
-              <span className="text-[11px] text-gray-02">
-                +{shiftChips.length - 3}
-              </span>
-            ) : null}
           </div>
         </div>
       ) : showEmptyShiftHint ? (
-        <p className="text-[11px] text-gray-02">No activity shift extracted</p>
+        <p className="text-[11px] text-gray-02">No shift category</p>
       ) : null}
       {row.exactTefLabels.length > 0 ? (
         <p className="text-[11px] text-gray-02 truncate">
@@ -614,7 +639,7 @@ function KpiReadingGuide() {
           {WEBSITE_V2_KPI_READING_GUIDE.shortEn}
         </p>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {WEBSITE_V2_KPI_READING_GUIDE.points.map((point) => (
           <div
             key={point.label}
@@ -748,7 +773,7 @@ export function MunicipalityDetailV2({
         subtitle={bundle.record.county ?? bundle.record.regionName ?? undefined}
         stats={[
           {
-            label: "Plan action detail",
+            label: "Climate Plan Clarity",
             value: formatConcretenessScore(c.score),
             className:
               c.score == null
@@ -761,25 +786,17 @@ export function MunicipalityDetailV2({
             caption: concretenessBandLabel(c.band),
           },
           {
-            label: "Biggest source",
+            label: "Largest-source focus",
             value: focus.shortLabel,
             className: focusMatchValueClass(focus.verdict),
             caption: focus.question,
           },
-          {
-            label: "Actions found",
-            value: String(bundle.uniqueMeasureCount),
-            className: "text-orange-02",
-            caption: "Volume only — not a quality ranking",
-          },
         ]}
       />
 
-      <WebsiteV2StrengthTriangle
-        concretenessScore={c.score}
-        focusVerdict={focus.verdict}
-        focusShortLabel={focus.shortLabel}
-        uniqueMeasureCount={bundle.uniqueMeasureCount}
+      <TargetsSummaryV2
+        targets={bundle.climateTargets}
+        actionCount={bundle.uniqueMeasureCount}
       />
       <KpiReadingGuide />
       <ScoreSeparationCompare result={c} />
@@ -788,18 +805,18 @@ export function MunicipalityDetailV2({
         <div className="rounded-[24px] border border-blue-03/30 bg-blue-03/5 px-5 py-5 space-y-4">
           <div>
             <div className="text-[11px] uppercase tracking-wide text-blue-03">
-              Action detail
+              Climate Plan Clarity
             </div>
             <h3 className="text-xl text-gray-01 mt-1">
-              How fully are the plan&apos;s actions written up?
+              How specifically does the plan describe its activity shifts?
             </h3>
             <p className="text-sm text-gray-02 mt-1">{c.headlineEn}</p>
           </div>
           <Meter score={c.score} />
           <p className="text-xs text-gray-02 leading-relaxed">
-            A plan with a few precise actions can score higher than one with
-            many broad ones. This score does not measure ambition or expected
-            emissions cuts.
+            For each shift the plan aims for — like car → cycling — we score its
+            most specific action on who / what / when / how. This measures
+            wording, not ambition or expected emissions cuts.
           </p>
           <p className="text-xs text-gray-02 leading-relaxed">{c.summaryEn}</p>
           <div className="flex flex-wrap gap-2 text-xs">
@@ -813,12 +830,13 @@ export function MunicipalityDetailV2({
               {concretenessBandLabel(c.band)}
             </span>
           </div>
+          <ClarityTransitionListV2 result={c} />
         </div>
 
         <div className="rounded-[24px] border border-gray-03/40 bg-gray-05/40 px-5 py-5 space-y-4">
           <div>
             <div className="text-[11px] uppercase tracking-wide text-gray-02">
-              Biggest-source fit
+              Largest-source focus
             </div>
             <h3 className="text-xl text-gray-01 mt-1">{focus.question}</h3>
             <p
@@ -842,47 +860,9 @@ export function MunicipalityDetailV2({
               {formatGapPercent(bundle.gap.gapShare)}
             </span>
           </div>
-          <div className="space-y-2">
-            {bundle.gap.rows.map((row) => (
-              <div
-                key={row.sectorId}
-                className="flex items-center gap-3 text-sm"
-              >
-                <div className="w-32 text-gray-01 truncate" title={row.label}>
-                  {row.label}
-                </div>
-                <div className="flex-1 h-2 rounded-full bg-gray-03/80 overflow-hidden">
-                  <div
-                    className={cn(
-                      "h-full rounded-full",
-                      row.addressed ? "bg-blue-03/80" : "bg-pink-03/70",
-                    )}
-                    style={{
-                      width: `${Math.round(row.emissionShare * 100)}%`,
-                    }}
-                  />
-                </div>
-                <div className="w-10 text-right tabular-nums text-gray-02">
-                  {Math.round(row.emissionShare * 100)}%
-                </div>
-                <div
-                  className={cn(
-                    "w-28 text-right text-xs",
-                    row.addressed ? "text-blue-03" : "text-pink-03",
-                  )}
-                  title={
-                    row.addressed
-                      ? `${row.measureCount} action${row.measureCount === 1 ? "" : "s"} mapped to this sector`
-                      : undefined
-                  }
-                >
-                  {row.addressed
-                    ? `Actions found (${row.measureCount})`
-                    : "None found"}
-                </div>
-              </div>
-            ))}
-          </div>
+          <EmissionsVsActionsChartV2
+            rows={emissionsVsActionsRows(bundle.gap.rows)}
+          />
           <details className="rounded-xl border border-gray-03/40 bg-gray-04/40 px-3.5 py-3">
             <summary className="text-sm text-gray-01 cursor-pointer select-none">
               How this yes / partly / not really is decided
@@ -912,28 +892,6 @@ export function MunicipalityDetailV2({
         </div>
       </section>
 
-      <section className="rounded-[24px] border border-orange-03/30 bg-orange-03/5 px-5 py-5 space-y-3">
-        <div className="text-[11px] uppercase tracking-wide text-orange-02">
-          Actions found in the plan text
-        </div>
-        <div className="flex flex-wrap items-end gap-4">
-          <div className="text-5xl font-medium tabular-nums text-orange-02 leading-none">
-            {bundle.uniqueMeasureCount}
-          </div>
-          <p className="text-sm text-gray-02 max-w-xl">
-            Distinct climate-related actions after similar ones are merged — not
-            every repeated line in the document
-            {bundle.record.climateCommitmentGroupCount != null
-              ? ` (climate commitment groups in plan: ${bundle.record.climateCommitmentGroupCount})`
-              : ""}
-            . This is volume, not effectiveness: a few specific actions aimed at
-            the biggest emission source can matter more than a long list of
-            vague ones. Read it with plan action detail and biggest-source fit.
-            Clearly named themes matched below: {bundle.exactTefCount}.
-          </p>
-        </div>
-      </section>
-
       <ExpandableCatalogue bundle={bundle} />
       <MethodologyDeepDive result={c} />
     </SiteMockShell>
@@ -956,17 +914,17 @@ export function MunicipalityOverviewV2({
   const chips = [
     {
       id: "concreteness" as const,
-      label: "Plan action detail",
+      label: "Climate Plan Clarity",
       proposed: true,
     },
     {
       id: "emissionsMatch" as const,
-      label: "Biggest-source fit",
+      label: "Largest-source focus",
       proposed: true,
     },
     {
       id: "uniqueMeasures" as const,
-      label: "Actions found",
+      label: "Climate Plan Actions",
       proposed: true,
     },
   ];
@@ -998,7 +956,7 @@ export function MunicipalityOverviewV2({
 
   const averageLabel =
     activeKpi === "concreteness"
-      ? "Average action-detail score (0–100)"
+      ? "Average Climate Plan Clarity (0–100)"
       : activeKpi === "emissionsMatch"
         ? "% where most mapped actions aim at the biggest source"
         : "Average action count (volume only — not quality)";
@@ -1036,13 +994,13 @@ export function MunicipalityOverviewV2({
   // Don't spotlight tiny extracts in Top/Bottom for the detail score.
   const rankedForLeaders =
     activeKpi === "concreteness"
-      ? ranked.filter((b) => b.concreteness.measureCount >= 5)
+      ? ranked.filter((b) => b.concreteness.transitionCount >= 3)
       : ranked;
 
   const formatRow = (b: WebsiteV2PlaceBundle) => {
     if (activeKpi === "concreteness") {
       const score = formatConcretenessScore(b.concreteness.score);
-      return `${score} (n=${b.concreteness.measureCount})`;
+      return `${score} (${b.concreteness.transitionCount} shifts)`;
     }
     if (activeKpi === "emissionsMatch")
       return focusMatchChipLabel(b.gap.focusMatch);
@@ -1081,7 +1039,7 @@ export function MunicipalityOverviewV2({
           }
           direction={
             activeKpi === "concreteness"
-              ? "Higher = more who/what/when/how detail · gaps under ~10 pts are not meaningful"
+              ? "Higher = best action per shift has more who/what/when/how detail · gaps under ~10 pts are not meaningful"
               : activeKpi === "emissionsMatch"
                 ? "Yes / partly / not really — counts actions found, not cuts"
                 : "Count only — higher volume is not a better plan by itself"
@@ -1102,7 +1060,7 @@ export function MunicipalityOverviewV2({
             }))}
           note={`${assessed.length} of ${bundles.length} municipalities comparable in this load. Grey = no plan extract yet.${
             activeKpi === "concreteness"
-              ? " Leader lists require at least 5 scored actions."
+              ? " Leader lists require at least 3 scored activity shifts."
               : ""
           } Table also shows theme directness and an internal combined comparison.`}
         />
@@ -1113,11 +1071,11 @@ export function MunicipalityOverviewV2({
           <thead className="bg-gray-05/80 text-left text-xs uppercase tracking-wide text-gray-02">
             <tr>
               <th className="px-4 py-3 font-medium">Municipality</th>
-              <th className="px-4 py-3 font-medium">Action detail</th>
+              <th className="px-4 py-3 font-medium">Clarity</th>
               <th className="px-4 py-3 font-medium">Theme direct</th>
               <th className="px-4 py-3 font-medium">Combined*</th>
               <th className="px-4 py-3 font-medium">Biggest source</th>
-              <th className="px-4 py-3 font-medium">Actions found</th>
+              <th className="px-4 py-3 font-medium">Actions</th>
               <th className="px-4 py-3 font-medium">Themes named</th>
             </tr>
           </thead>

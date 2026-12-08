@@ -5,7 +5,7 @@ import {
   uniqueMeasureCount,
   focusMatchMapValue,
   focusMatchChipLabel,
-  groupMeasuresByActivityShiftFrom,
+  groupMeasuresByShiftCategory,
 } from "./website-v2-kpis";
 import type { ExploreMunicipalityRecord, TefHit } from "./explore-types";
 import type { Measure } from "./measures-types";
@@ -122,7 +122,7 @@ describe("website v2 kpis", () => {
     expect(focusMatchChipLabel("miss")).toBe("Not really");
   });
 
-  it("groups browse rows by activity-shift from only", () => {
+  it("groups browse rows by shift category, in Type Balance order", () => {
     const rows = browseMeasures(
       record({
         measures: [
@@ -152,7 +152,7 @@ describe("website v2 kpis", () => {
                 shift_from: "car",
                 shift_to: "bus",
                 need: "mobility",
-                type: "Type Shift",
+                type: "Utilisation Shift",
                 type_reasoning: "",
                 score: 4,
                 reasoning: "",
@@ -170,7 +170,7 @@ describe("website v2 kpis", () => {
                 shift_from: "diesel bus",
                 shift_to: "biogas bus",
                 need: "mobility",
-                type: "Type Shift",
+                type: "ResourceShift",
                 type_reasoning: "",
                 score: 4,
                 reasoning: "",
@@ -180,17 +180,25 @@ describe("website v2 kpis", () => {
               },
             ],
           },
+          { ...measure("Plan more"), activity_shifts: [] },
         ],
       }),
     );
-    expect(rows[0]?.activityShifts).toEqual(["diesel bus → electric bus"]);
-    expect(rows[0]?.shiftFromLabels).toEqual(["diesel bus"]);
-    const groups = groupMeasuresByActivityShiftFrom(rows);
-    expect(groups.map((g) => g.label).sort()).toEqual(["car", "diesel bus"]);
-    expect(
-      groups
-        .find((g) => g.label === "diesel bus")
-        ?.rows.map((r) => r.measure.measure_text),
-    ).toEqual(["Buy buses", "More bus work"]);
+    expect(rows.map((r) => r.shiftCategories)).toEqual([
+      ["Type Shift"],
+      ["Utilisation Shift"],
+      ["Resource Shift"],
+      [],
+    ]);
+    const groups = groupMeasuresByShiftCategory(rows);
+    expect(groups.map((g) => g.label)).toEqual([
+      "Type Shift",
+      "Resource Shift",
+      "Utilisation Shift",
+      "No shift category",
+    ]);
+    expect(groups[0]?.rows.map((r) => r.measure.measure_text)).toEqual([
+      "Buy buses",
+    ]);
   });
 });

@@ -86,27 +86,30 @@ export function WebsiteVisualsV2View({
     const withMatch = bundles.filter(
       (b) => b.gap.focusMatch !== "not-assessable",
     ).length;
-    return { total: bundles.length, withMeasures, withScore, withMatch };
+    const withTargets = bundles.filter((b) => b.climateTargets != null).length;
+    return {
+      total: bundles.length,
+      withMeasures,
+      withScore,
+      withMatch,
+      withTargets,
+    };
   }, [bundles]);
 
   return (
     <div className="space-y-5">
       <MethodologyPanel
-        data="Website visuals v2 — municipality overview + detail only. Live explore extracts (plan actions, clear vs broad framework matches, Unearth sector emissions). Old Website visuals tab kept for reference."
-        calculation={`Three public views (${ACTION_CONCRETENESS_METHOD_VERSION}): (1) plan action detail PRIMARY = weighted who/what/when/how only; framework directness = share of judged actions with explicit TEF text; combined EXPERIMENTAL = slots × implied-only 0.85; (2) biggest-source fit; (3) actions in the plan + matched themes.`}
-        extra="Skipped on purpose: climate-plans story, region detail, region overview. Matched-theme panel = clearly stated matches only (standard + new framework items; broad matches and experimental gaps excluded)."
+        data="Website visuals v2 — municipality overview + detail, mirroring the Klimatkollen climate-plan section. Live explore extracts (plan actions, climate targets, clear vs broad framework matches, Unearth sector emissions). Old Website visuals tab kept for reference."
+        calculation={`Public views (${ACTION_CONCRETENESS_METHOD_VERSION}): (1) targets — headline net-zero year and 2030 % cut (whole-area, non-historic; territorial preferred); (2) Climate Plan Clarity — actions grouped by from → to activity shift, best who/what/when/how score per shift, averaged; (3) largest-source focus — emissions share vs action share per sector; (4) Climate Plan Actions — unique action count.`}
+        extra="Internal only: framework directness and the experimental combined trim sit beside the primary score for comparison. Skipped on purpose: climate-plans story, region detail, region overview."
       />
 
-      <Callout
-        variant="info"
-        title="Website visuals v2 (score separation draft)"
-      >
+      <Callout variant="info" title="Website visuals v2">
         <p className="text-sm text-gray-02 mt-1">
-          Primary plan-detail score is who/what/when/how only. Framework
-          directness sits beside it, and the old implied-only combined score is
-          kept as an experimental comparison. Action count is volume, not
-          quality — read it with specification and biggest-source fit. Leave the
-          original Website visuals tab open while we compare.
+          Matches the planned Klimatkollen layout: targets and action count up
+          top, an emissions-vs-actions chart for the largest source, and clarity
+          scored on the most specific action per activity shift. Action count is
+          volume, not quality.
         </p>
       </Callout>
 
@@ -149,7 +152,8 @@ export function WebsiteVisualsV2View({
         ) : null}
         <span className="text-xs text-gray-02">
           {coverage.withScore}/{coverage.total} scored · {coverage.withMatch}{" "}
-          comparable on biggest source · {coverage.withMeasures} with actions
+          comparable on largest source · {coverage.withMeasures} with actions ·{" "}
+          {coverage.withTargets} with targets checked
         </span>
       </div>
 
