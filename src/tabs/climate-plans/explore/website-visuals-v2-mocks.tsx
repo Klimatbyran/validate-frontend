@@ -311,8 +311,9 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
             See what&apos;s in the plan
           </h3>
           <p className="text-sm text-gray-02 mt-1">
-            {bundle.uniqueMeasureCount} actions in the plan ·{" "}
-            {bundle.exactTefCount} clearly named themes we could match
+            {bundle.uniqueMeasureCount}{" "}
+            {bundle.uniqueMeasureCount === 1 ? "action" : "actions"} in the plan
+            · {bundle.exactTefCount} clearly named themes we could match
           </p>
         </div>
         <span className="text-sm text-blue-03 shrink-0">

@@ -138,17 +138,16 @@ export function EmissionsVsActionsChartV2({
       {largest ? (
         <p className="text-sm text-gray-01">
           {anyActions
-            ? `${largest.label} causes ${pct(largest.emissionShare)}% of local emissions and gets ${pct(largest.actionShare)}% of the plan’s sector-linked actions.`
+            ? `${largest.label} causes ${pct(largest.emissionShare)}% of local emissions in these sectors and gets ${pct(largest.actionShare)}% of the plan’s sector-linked actions.`
             : "None of the plan’s actions could be linked to an emission sector yet."}
         </p>
       ) : null}
       <div
         role="group"
-        aria-label="Diverging bar chart: each sector’s share of local emissions on the left and share of the plan’s actions on the right"
+        aria-label="Diverging bar chart: each sector’s share of local emissions in these sectors on the left and share of the plan’s sector-linked actions on the right"
         className="space-y-1.5"
       >
-        <div className="grid grid-cols-[7rem_1fr_1fr] text-[10px] uppercase tracking-wide">
-          <span />
+        <div className="grid grid-cols-2 text-[10px] uppercase tracking-wide">
           <span className="text-right pr-2 text-gray-02">
             ← Share of emissions
           </span>
@@ -157,46 +156,58 @@ export function EmissionsVsActionsChartV2({
         {rows.map((row) => (
           <div
             key={row.sectorId}
-            className="grid grid-cols-[7rem_1fr_1fr] items-center text-sm"
+            className={cn(
+              "rounded-md px-2 py-1 text-sm",
+              row.isLargestSource && "bg-gray-03/40",
+            )}
           >
-            <div
-              className={cn(
-                "truncate pr-2",
-                row.isLargestSource
-                  ? "text-gray-01 font-medium"
-                  : "text-gray-02",
-              )}
-              title={row.label}
-            >
-              {row.label}
+            <div className="mb-0.5 flex items-center justify-center gap-2 text-xs">
+              <span
+                className={
+                  row.isLargestSource
+                    ? "text-gray-01 font-medium"
+                    : "text-gray-02"
+                }
+              >
+                {row.label}
+              </span>
               {row.isLargestSource ? (
-                <span className="ml-1 text-[10px] uppercase text-orange-02">
-                  Largest
+                <span className="rounded-full border border-orange-02/40 px-1.5 text-[10px] uppercase tracking-wide text-orange-02">
+                  Largest source
                 </span>
               ) : null}
             </div>
-            <div className="flex items-center justify-end gap-1.5 border-r border-gray-01/60 pr-1 h-5">
-              <span className="text-xs tabular-nums text-gray-02">
-                {pct(row.emissionShare)}%
-              </span>
-              <div
-                aria-hidden
-                className={cn(
-                  "h-3 rounded-l",
-                  row.isLargestSource ? "bg-gray-01/70" : "bg-gray-02/50",
-                )}
-                style={{ width: `${(row.emissionShare / scale) * 80}%` }}
-              />
-            </div>
-            <div className="flex items-center gap-1.5 pl-1 h-5">
-              <div
-                aria-hidden
-                className="h-3 rounded-r bg-blue-03/80"
-                style={{ width: `${(row.actionShare / scale) * 80}%` }}
-              />
-              <span className="text-xs tabular-nums text-blue-03">
-                {pct(row.actionShare)}%
-              </span>
+            <div className="grid grid-cols-2 items-center">
+              <div className="flex items-center justify-end gap-1.5 border-r border-gray-01/60 pr-1 h-5">
+                <span className="text-xs tabular-nums text-gray-02">
+                  {pct(row.emissionShare)}%
+                </span>
+                <div
+                  aria-hidden
+                  className={cn(
+                    "h-3 rounded-l",
+                    row.isLargestSource ? "bg-gray-01/70" : "bg-gray-02/50",
+                  )}
+                  style={{ width: `${(row.emissionShare / scale) * 80}%` }}
+                />
+              </div>
+              <div className="flex items-center gap-1.5 pl-1 h-5">
+                <div
+                  aria-hidden
+                  className="h-3 rounded-r bg-blue-03/80"
+                  style={{ width: `${(row.actionShare / scale) * 80}%` }}
+                />
+                <span
+                  className={cn(
+                    "text-xs tabular-nums",
+                    row.measureCount > 0 ? "text-blue-03" : "text-pink-03",
+                  )}
+                >
+                  {row.measureCount > 0
+                    ? `${pct(row.actionShare)}%`
+                    : "None found"}
+                </span>
+              </div>
             </div>
           </div>
         ))}

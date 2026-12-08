@@ -209,8 +209,9 @@ function transitionOf(shift: {
   if (!fieldFilled(shift.shift_from) || !fieldFilled(shift.shift_to)) {
     return null;
   }
-  const from = shift.shift_from!.trim();
-  const to = shift.shift_to!.trim();
+  // Collapse inner whitespace (incl. newlines/NBSP) so spacing never splits a shift.
+  const from = shift.shift_from!.trim().replace(/\s+/g, " ");
+  const to = shift.shift_to!.trim().replace(/\s+/g, " ");
   return {
     key: `${from.toLowerCase()}→${to.toLowerCase()}`,
     label: `${from} → ${to}`,

@@ -115,15 +115,23 @@ describe("action concreteness score", () => {
       intervention_how: "traffic order",
       activity_shifts: [shift("car", "walking")],
     });
+    const walkingSpaced = measure({
+      measure_text: "Walking streets",
+      intervention_what: "pedestrian streets",
+      activity_shifts: [
+        shift("car\n", "walking\u00a0"),
+        shift("car", "walking"),
+      ],
+    });
     const fromOnly = measure({
       measure_text: "Less car traffic",
       intervention_what: "reduce traffic",
       activity_shifts: [shift("car", ""), shift("none", "bike")],
     });
     const result = computeActionConcreteness(
-      record({ measures: [vague, specific, walking, fromOnly] }),
+      record({ measures: [vague, specific, walking, walkingSpaced, fromOnly] }),
     );
-    expect(result.measureCount).toBe(4);
+    expect(result.measureCount).toBe(5);
     expect(result.transitionCount).toBe(2);
     expect(result.transitions.map((t) => t.transition)).toEqual([
       "Car → Bike",
@@ -131,6 +139,7 @@ describe("action concreteness score", () => {
     ]);
     expect(result.transitions[0]).toMatchObject({ measureCount: 2 });
     expect(result.transitions[0]!.best.measureText).toBe("Build cycle highway");
+    expect(result.transitions[1]).toMatchObject({ measureCount: 2 });
     expect(result.score).toBeCloseTo((100 + 60) / 2);
   });
 

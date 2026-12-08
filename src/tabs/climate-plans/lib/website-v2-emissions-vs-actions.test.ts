@@ -38,4 +38,15 @@ describe("emissionsVsActionsRows", () => {
       emissionsVsActionsRows([row("transport", 0, 3), row("energy", 0, 1)]),
     ).toEqual([]);
   });
+
+  it("flags every sector tied for the largest share", () => {
+    const rows = emissionsVsActionsRows([
+      row("transport", 0.4, 1),
+      row("energy", 0.4, 0),
+      row("waste", 0.2, 1),
+    ]);
+    expect(
+      rows.filter((r) => r.isLargestSource).map((r) => r.sectorId),
+    ).toEqual(["transport", "energy"]);
+  });
 });

@@ -91,7 +91,7 @@ export function pickTarget2030(
       g.targetDirection === "REDUCE_BY" &&
       g.targetValue != null &&
       g.targetValue > 0 &&
-      (g.targetUnit == null || g.targetUnit.trim() === "%") &&
+      g.targetUnit?.trim() === "%" &&
       g.targetType !== "INTENSITY",
   );
   const best = pickBest(candidates, (a, b) => b.targetValue! - a.targetValue!);

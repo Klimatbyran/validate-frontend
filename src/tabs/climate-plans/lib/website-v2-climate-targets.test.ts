@@ -115,4 +115,12 @@ describe("pickWebsiteV2ClimateTargets", () => {
     });
     expect(targets?.by2030?.reductionPercent).toBe(55);
   });
+
+  it("skips a 2030 reduction without an explicit % unit", () => {
+    const targets = pickWebsiteV2ClimateTargets({
+      climateTargetCount: 1,
+      goals: [reduce2030(55, { targetUnit: null })],
+    });
+    expect(targets?.by2030).toBeNull();
+  });
 });

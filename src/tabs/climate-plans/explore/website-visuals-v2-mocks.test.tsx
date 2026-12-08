@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { MunicipalityDetailV2 } from "./website-visuals-v2-mocks";
@@ -26,7 +26,9 @@ describe("Website visuals v2 detail mock", () => {
       screen.getByRole("group", { name: /Diverging bar chart/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Transport causes \d+% of local emissions/i),
+      screen.getByText(
+        /Transport causes \d+% of local emissions in these sectors/i,
+      ),
     ).toBeInTheDocument();
     expect(
       screen.getByText("Most specific action per shift"),
@@ -102,7 +104,12 @@ describe("Website visuals v2 targets states", () => {
         bundle={buildWebsiteV2PlaceBundle(lycksele!, WEBSITE_V2_DEMO_EMISSIONS)}
       />,
     );
-    expect(screen.getAllByText("None found")).toHaveLength(2);
+    // The chart also says "None found" for sectors without actions.
+    const chart = screen.queryByRole("group", { name: /Diverging bar chart/i });
+    const inChart = chart
+      ? within(chart).queryAllByText("None found").length
+      : 0;
+    expect(screen.getAllByText("None found").length - inChart).toBe(2);
     unmount();
     render(
       <MunicipalityDetailV2

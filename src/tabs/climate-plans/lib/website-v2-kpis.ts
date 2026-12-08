@@ -49,14 +49,15 @@ export function emissionsVsActionsRows(
 ): EmissionsVsActionsRow[] {
   if (!rows.some((r) => r.emissionShare > 0)) return [];
   const totalTags = rows.reduce((sum, r) => sum + r.measureCount, 0);
-  const sorted = rows
+  const largestShare = Math.max(...rows.map((r) => r.emissionShare));
+  return rows
     .filter((r) => r.emissionShare > 0 || r.measureCount > 0)
-    .sort((a, b) => b.emissionShare - a.emissionShare);
-  return sorted.map((r, i) => ({
-    ...r,
-    actionShare: totalTags === 0 ? 0 : r.measureCount / totalTags,
-    isLargestSource: i === 0 && r.emissionShare > 0,
-  }));
+    .sort((a, b) => b.emissionShare - a.emissionShare)
+    .map((r) => ({
+      ...r,
+      actionShare: totalTags === 0 ? 0 : r.measureCount / totalTags,
+      isLargestSource: r.emissionShare === largestShare,
+    }));
 }
 
 /** Unique climate-related measures = pipeline measure rows (already similar-group deduped). */
