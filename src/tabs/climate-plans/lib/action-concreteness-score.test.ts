@@ -6,7 +6,23 @@ import {
   SLOT_WEIGHTS,
 } from "./action-concreteness-score";
 import type { ExploreMunicipalityRecord, TefHit } from "./explore-types";
-import type { Measure } from "./measures-types";
+import type { ActivityShift, Measure } from "./measures-types";
+
+function shift(from: string, to: string): ActivityShift {
+  return {
+    activity: "transport",
+    shift_from: from,
+    shift_to: to,
+    need: "mobility",
+    type: "Type Shift",
+    type_reasoning: "",
+    score: 4,
+    reasoning: "",
+    transition_element_gate_domain: null,
+    transition_element_matches: [],
+    transition_element_candidates: [],
+  } as unknown as ActivityShift;
+}
 
 function measure(
   partial: Partial<Measure> & Pick<Measure, "measure_text">,
@@ -79,6 +95,56 @@ function record(
 }
 
 describe("action concreteness score", () => {
+  it("scores the most specific measure per from → to shift", () => {
+    const vague = measure({
+      measure_text: "Promote cycling",
+      intervention_what: "campaign",
+      activity_shifts: [shift("Car", "Bike ")],
+    });
+    const specific = measure({
+      measure_text: "Build cycle highway",
+      intervention_who: "Tekniska nämnden",
+      intervention_what: "cycle highway",
+      intervention_when: "2027",
+      intervention_how: "investment",
+      activity_shifts: [shift("car", "bike"), shift("car", "bike")],
+    });
+    const walking = measure({
+      measure_text: "Car-free centre",
+      intervention_what: "pedestrian zone",
+      intervention_how: "traffic order",
+      activity_shifts: [shift("car", "walking")],
+    });
+    const fromOnly = measure({
+      measure_text: "Less car traffic",
+      intervention_what: "reduce traffic",
+      activity_shifts: [shift("car", "")],
+    });
+    const result = computeActionConcreteness(
+      record({ measures: [vague, specific, walking, fromOnly] }),
+    );
+    expect(result.measureCount).toBe(4);
+    expect(result.transitionCount).toBe(2);
+    expect(result.transitions.map((t) => t.transition)).toEqual([
+      "Car → Bike",
+      "car → walking",
+    ]);
+    expect(result.transitions[0]).toMatchObject({ measureCount: 2 });
+    expect(result.transitions[0]!.best.measureText).toBe("Build cycle highway");
+    expect(result.score).toBeCloseTo((100 + 60) / 2);
+  });
+
+  it("leaves the score blank when no measure names a complete shift", () => {
+    const result = computeActionConcreteness(
+      record({
+        measures: [measure({ measure_text: "a", intervention_what: "x" })],
+      }),
+    );
+    expect(result.measureCount).toBe(1);
+    expect(result.transitionCount).toBe(0);
+    expect(result.score).toBeNull();
+  });
+
   it("returns null score when there are no measures (blank, not zero)", () => {
     const result = computeActionConcreteness(record({ measures: [] }));
     expect(result.score).toBeNull();
@@ -150,9 +216,10 @@ describe("action concreteness score", () => {
     expect(scored.combinedScore).toBe(100);
   });
 
-  it("averages unique measures and reports slot weights plus siblings", () => {
+  it("averages the best measure per shift and reports slot weights", () => {
     const full = measure({
       measure_text: "Buy electric buses",
+      activity_shifts: [shift("diesel bus", "electric bus")],
       intervention_who: "municipality",
       intervention_what: "fleet",
       intervention_when: "2027",
@@ -161,6 +228,7 @@ describe("action concreteness score", () => {
     const whatOnly = measure({
       measure_text: "Promote cycling",
       intervention_what: "campaign",
+      activity_shifts: [shift("car", "bike")],
     });
     const result = computeActionConcreteness(
       record({
@@ -179,6 +247,7 @@ describe("action concreteness score", () => {
     expect(result.directWordingShare).toBeCloseTo(0.5);
     expect(result.fullSpecShare).toBeCloseTo(0.5);
     expect(result.measureCount).toBe(2);
+    expect(result.transitionCount).toBe(2);
     expect(result.whatRate).toBe(1);
     expect(result.whoRate).toBe(0.5);
   });
@@ -186,6 +255,7 @@ describe("action concreteness score", () => {
   it("makes gated slot bars sum to the primary score", () => {
     const full = measure({
       measure_text: "Buy electric buses",
+      activity_shifts: [shift("diesel bus", "electric bus")],
       intervention_who: "municipality",
       intervention_what: "fleet",
       intervention_when: "2027",
@@ -197,6 +267,7 @@ describe("action concreteness score", () => {
       intervention_when: "2030",
       intervention_what: "none",
       intervention_how: "none",
+      activity_shifts: [shift("car", "bike")],
     });
     const result = computeActionConcreteness(
       record({ measures: [full, noWhat], tefHits: [] }),

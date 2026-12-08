@@ -8,6 +8,7 @@
 
 import type {
   ExploreMunicipalityRecord,
+  QuantifiedGoal,
   SectorYearEmissions,
   TefHit,
 } from "./explore-types";
@@ -85,10 +86,34 @@ function hit(
   };
 }
 
+function goal(
+  partial: Partial<QuantifiedGoal> & Pick<QuantifiedGoal, "id" | "description">,
+): QuantifiedGoal {
+  return {
+    reductionPercent: null,
+    baselineYear: null,
+    targetYear: null,
+    scope: "TERRITORIAL",
+    sector: "",
+    targetType: "ABSOLUTE",
+    targetDirection: null,
+    targetValue: null,
+    targetUnit: null,
+    intensityMetric: null,
+    enablingTarget: false,
+    historic: false,
+    horizon: null,
+    sourceQuote: partial.description,
+    ...partial,
+  };
+}
+
 function muni(
   name: string,
   measures: Measure[],
   tefHits: TefHit[],
+  /** Null = targets not classified yet. */
+  goals: QuantifiedGoal[] | null = null,
 ): ExploreMunicipalityRecord {
   return {
     id: name.toLowerCase(),
@@ -102,11 +127,11 @@ function muni(
     adaptationCommitmentCount: 0,
     ownCommitmentCount: measures.length,
     companionReferenceCount: 1,
-    climateTargetCount: null,
-    quantifiedClimateTargetCount: null,
+    climateTargetCount: goals?.length ?? null,
+    quantifiedClimateTargetCount: goals?.length ?? null,
     markdownChars: 12000,
     tefHits,
-    goals: [],
+    goals: goals ?? [],
     documentTitle: `Klimatplan ${name}`,
     adoptedYear: 2021,
     sourceUrl: null,
@@ -203,8 +228,61 @@ export const WEBSITE_V2_DEMO_RECORDS: ExploreMunicipalityRecord[] = [
         },
         umeaHits,
       ),
+      measure(
+        {
+          measure_text: "Expand the cycle path network",
+          intervention_who: "municipality",
+          intervention_what: "build cycle paths",
+          intervention_when: "none",
+          intervention_how: "none",
+          activity_shifts: [
+            {
+              activity: "demo",
+              shift_from: "car",
+              shift_to: "bike",
+              need: "mobility",
+              type: "Type Shift",
+              type_reasoning: "",
+              score: 4,
+              reasoning: "",
+              transition_element_gate_domain: "Transport",
+              transition_element_matches: [],
+              transition_element_candidates: [],
+            },
+          ],
+        },
+        umeaHits,
+      ),
     ],
     umeaHits,
+    [
+      goal({
+        id: "umea-nz",
+        description: "Umeå ska vara klimatneutralt senast 2040",
+        targetType: "CLIMATE_NEUTRAL",
+        targetYear: 2040,
+        reductionPercent: 100,
+      }),
+      goal({
+        id: "umea-2030",
+        description: "Utsläppen ska minska med 63 % till 2030 jämfört med 1990",
+        targetYear: 2030,
+        baselineYear: 1990,
+        targetDirection: "REDUCE_BY",
+        targetValue: 63,
+        targetUnit: "%",
+        reductionPercent: 63,
+      }),
+      goal({
+        id: "umea-transport",
+        description: "Transportutsläppen ska minska med 70 % till 2030",
+        sector: "Transport",
+        targetYear: 2030,
+        targetDirection: "REDUCE_BY",
+        targetValue: 70,
+        targetUnit: "%",
+      }),
+    ],
   ),
   muni(
     "Skellefteå",
@@ -240,6 +318,7 @@ export const WEBSITE_V2_DEMO_RECORDS: ExploreMunicipalityRecord[] = [
         intervention_how: "Council decision",
       }),
     ],
+    [],
     [],
   ),
 ];

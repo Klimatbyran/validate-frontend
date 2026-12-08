@@ -14,9 +14,14 @@ import {
 import { tefSectorFromGateDomain } from "./tef-sector-signals";
 import { computeActionConcreteness } from "./action-concreteness-score";
 import {
+  pickWebsiteV2ClimateTargets,
+  type WebsiteV2ClimateTargets,
+} from "./website-v2-climate-targets";
+import {
   computeEmissionFocusGap,
   type EmissionFocusGapResult,
   type FocusMatchVerdict,
+  type SectorFocusRow,
 } from "./website-kpis";
 import type { SectorYearEmissions } from "./explore-types";
 
@@ -28,6 +33,29 @@ export interface WebsiteV2PlaceBundle {
   uniqueMeasureCount: number;
   exactTefHits: TefHit[];
   exactTefCount: number;
+  /** Null when targets have not been classified for this plan yet. */
+  climateTargets: WebsiteV2ClimateTargets | null;
+}
+
+export interface EmissionsVsActionsRow extends SectorFocusRow {
+  /** Sector's share of all sector-tagged actions (a multi-sector action counts in each). */
+  actionShare: number;
+  isLargestSource: boolean;
+}
+
+/** Rows for the diverging emissions-vs-actions chart, largest emitter first. */
+export function emissionsVsActionsRows(
+  rows: SectorFocusRow[],
+): EmissionsVsActionsRow[] {
+  const totalTags = rows.reduce((sum, r) => sum + r.measureCount, 0);
+  const sorted = rows
+    .filter((r) => r.emissionShare > 0 || r.measureCount > 0)
+    .sort((a, b) => b.emissionShare - a.emissionShare);
+  return sorted.map((r, i) => ({
+    ...r,
+    actionShare: totalTags === 0 ? 0 : r.measureCount / totalTags,
+    isLargestSource: i === 0 && r.emissionShare > 0,
+  }));
 }
 
 /** Unique climate-related measures = pipeline measure rows (already similar-group deduped). */
@@ -234,6 +262,7 @@ export function buildWebsiteV2PlaceBundle(
     exactTefHits: exact,
     /** Distinct catalogue theme IDs with at least one explicit match. */
     exactTefCount: uniqueThemeIds.size,
+    climateTargets: pickWebsiteV2ClimateTargets(record),
   };
 }
 

@@ -9,7 +9,7 @@ import {
 } from "../lib/website-v2-demo-fixture";
 
 describe("Website visuals v2 detail mock", () => {
-  it("renders concreteness, emissions bars, and expandable catalogue", async () => {
+  it("renders targets, emissions-vs-actions chart, per-shift clarity, and catalogue", async () => {
     const user = userEvent.setup();
     const bundle = buildWebsiteV2PlaceBundle(
       WEBSITE_V2_DEMO_RECORDS[0]!,
@@ -18,19 +18,22 @@ describe("Website visuals v2 detail mock", () => {
     render(<MunicipalityDetailV2 bundle={bundle} />);
 
     expect(screen.getByText("Umeå")).toBeInTheDocument();
+    expect(screen.queryByRole("img", { name: /Three-axis/i })).toBeNull();
+    expect(screen.getByText("Climate neutral by 2040")).toBeInTheDocument();
+    expect(screen.getByText("−63% by 2030")).toBeInTheDocument();
+    expect(screen.getByText("Compared with 1990")).toBeInTheDocument();
     expect(
-      screen.getByText(/Volume only — not a quality ranking/i),
+      screen.getByRole("img", { name: /Diverging bar chart/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Three views of the same plan/i),
+      screen.getByText(/Transport causes \d+% of local emissions/i),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("img", {
-        name: /Three-axis strength diagram/i,
-      }),
+      screen.getByText("Most specific action per shift"),
     ).toBeInTheDocument();
+    expect(screen.getAllByText("car → bike").length).toBeGreaterThan(0);
     expect(
-      screen.getByText(/How to read these three views together/i),
+      screen.getByText(/How to read these figures together/i),
     ).toBeInTheDocument();
     expect(screen.getByText(/Specification \(primary\)/i)).toBeInTheDocument();
     expect(screen.getAllByText(/Framework directness/i).length).toBeGreaterThan(
@@ -40,10 +43,7 @@ describe("Website visuals v2 detail mock", () => {
       screen.getAllByText(/Combined \(internal comparison\)/i).length,
     ).toBeGreaterThan(0);
     expect(
-      screen.getAllByText(/Actions found|None found/).length,
-    ).toBeGreaterThan(0);
-    expect(
-      screen.getByText(/How we estimate plan action detail/i),
+      screen.getByText(/How we score Climate Plan Clarity/i),
     ).toBeInTheDocument();
 
     expect(
@@ -91,5 +91,27 @@ describe("Website visuals v2 detail mock", () => {
     expect(
       screen.getByText(/T-1A1b-TE-1 - Electric buses/i),
     ).toBeInTheDocument();
+  });
+});
+
+describe("Website visuals v2 targets states", () => {
+  it("distinguishes none found from not checked yet", () => {
+    const [, skelleftea, lycksele] = WEBSITE_V2_DEMO_RECORDS;
+    const { unmount } = render(
+      <MunicipalityDetailV2
+        bundle={buildWebsiteV2PlaceBundle(lycksele!, WEBSITE_V2_DEMO_EMISSIONS)}
+      />,
+    );
+    expect(screen.getAllByText("None found")).toHaveLength(2);
+    unmount();
+    render(
+      <MunicipalityDetailV2
+        bundle={buildWebsiteV2PlaceBundle(
+          skelleftea!,
+          WEBSITE_V2_DEMO_EMISSIONS,
+        )}
+      />,
+    );
+    expect(screen.getAllByText("Not checked yet")).toHaveLength(2);
   });
 });
