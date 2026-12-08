@@ -23,7 +23,7 @@ describe("Website visuals v2 detail mock", () => {
     expect(screen.getByText("−63% by 2030")).toBeInTheDocument();
     expect(screen.getByText("Compared with 1990")).toBeInTheDocument();
     expect(
-      screen.getByRole("img", { name: /Diverging bar chart/i }),
+      screen.getByRole("group", { name: /Diverging bar chart/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Transport causes \d+% of local emissions/i),

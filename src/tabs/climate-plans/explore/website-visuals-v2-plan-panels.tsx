@@ -139,7 +139,7 @@ export function EmissionsVsActionsChartV2({
         </p>
       ) : null}
       <div
-        role="img"
+        role="group"
         aria-label="Diverging bar chart: each sector’s share of local emissions on the left and share of the plan’s actions on the right"
         className="space-y-1.5"
       >
@@ -176,6 +176,7 @@ export function EmissionsVsActionsChartV2({
                 {pct(row.emissionShare)}%
               </span>
               <div
+                aria-hidden
                 className={cn(
                   "h-3 rounded-l",
                   row.isLargestSource ? "bg-gray-01/70" : "bg-gray-02/50",
@@ -185,6 +186,7 @@ export function EmissionsVsActionsChartV2({
             </div>
             <div className="flex items-center gap-1.5 pl-1 h-5">
               <div
+                aria-hidden
                 className="h-3 rounded-r bg-blue-03/80"
                 style={{ width: `${(row.actionShare / scale) * 80}%` }}
               />
@@ -196,6 +198,7 @@ export function EmissionsVsActionsChartV2({
         ))}
       </div>
       <p className="text-[11px] text-gray-02">
+        Emissions share = share of local emissions that map to these sectors.
         Action share = actions linked to a sector ÷ all sector links. An action
         linked to two sectors counts in both.
       </p>
