@@ -12,7 +12,10 @@ import {
   type TefSectorId,
 } from "./tef-framework";
 import { tefSectorFromGateDomain } from "./tef-sector-signals";
-import { computeActionConcreteness } from "./action-concreteness-score";
+import {
+  computeActionConcreteness,
+  transitionOf,
+} from "./action-concreteness-score";
 import {
   pickWebsiteV2ClimateTargets,
   type WebsiteV2ClimateTargets,
@@ -20,9 +23,9 @@ import {
 import {
   computeEmissionFocusGap,
   type EmissionFocusGapResult,
-  type FocusMatchVerdict,
   type SectorFocusRow,
 } from "./website-kpis";
+import type { ActivityShift } from "./measures-types";
 import type { SectorYearEmissions } from "./explore-types";
 import {
   ACTIVITY_SHIFT_TYPES,
@@ -34,6 +37,8 @@ export interface WebsiteV2PlaceBundle {
   record: ExploreMunicipalityRecord;
   concreteness: ReturnType<typeof computeActionConcreteness>;
   gap: EmissionFocusGapResult;
+  /** Emissions covered by specific actions (mirrors Unearth API `emissionsCoverage`). */
+  coverage: EmissionsCoverageResult;
   /** Pipeline-deduped climate measures (ExtractedMeasure rows). */
   uniqueMeasureCount: number;
   exactTefHits: TefHit[];
@@ -42,26 +47,115 @@ export interface WebsiteV2PlaceBundle {
   climateTargets: WebsiteV2ClimateTargets | null;
 }
 
-export interface EmissionsVsActionsRow extends SectorFocusRow {
+/** A shift is specific when its most specific measure scores at least this (0–100). */
+export const SPECIFIC_SHIFT_MIN_SCORE = 50;
+/** A sector is covered when it has at least this many specific shifts. */
+export const COVERED_SECTOR_MIN_SPECIFIC_SHIFTS = 2;
+
+export interface EmissionsCoverageRow extends SectorFocusRow {
+  /** Distinct specific from → to shifts tagged to the sector. */
+  specificShiftCount: number;
+  covered: boolean;
+}
+
+export interface EmissionsCoverageResult {
+  /** Share (0–1) of mapped six-sector emissions in covered sectors; null when not assessable. */
+  coverage: number | null;
+  rows: EmissionsCoverageRow[];
+}
+
+/** TEF sectors a shift is tagged to: gate domain plus catalogue matches (explicit and implied). */
+function sectorsForShift(shift: ActivityShift): Set<TefSectorId> {
+  const sectors = new Set<TefSectorId>();
+  const gated = tefSectorFromGateDomain(shift.transition_element_gate_domain);
+  if (gated) sectors.add(gated);
+  for (const match of shift.transition_element_matches ?? []) {
+    const fromIndex = sectorIdFromIndex(parseTefIndex(match.short_label));
+    if (fromIndex !== "other") {
+      sectors.add(fromIndex);
+      continue;
+    }
+    const fromGroup = sectorIdFromGroup(
+      match.sector_path.split(">")[0]?.trim() ?? "",
+    );
+    if (fromGroup !== "other") sectors.add(fromGroup);
+  }
+  return sectors;
+}
+
+/**
+ * Mirrors climate-plans-pipeline `sectorSpecificShiftCounts` + Unearth API
+ * `computeFocusFromCounts`: a sector is covered with ≥2 distinct from → to
+ * shifts whose best measure scores ≥50; coverage is the emission share of
+ * covered sectors. A shift counts in every sector any of its occurrences is
+ * tagged to. Null without emissions or before any action is sector-tagged.
+ */
+export function computeEmissionsCoverage(
+  record: ExploreMunicipalityRecord,
+  gap: EmissionFocusGapResult,
+  concreteness: ReturnType<typeof computeActionConcreteness>,
+): EmissionsCoverageResult {
+  const sectorsByTransition = new Map<string, Set<TefSectorId>>();
+  for (const measure of record.measures) {
+    for (const shift of measure.activity_shifts ?? []) {
+      const transition = transitionOf(shift);
+      if (!transition) continue;
+      const sectors = sectorsByTransition.get(transition.key) ?? new Set();
+      for (const sector of sectorsForShift(shift)) sectors.add(sector);
+      sectorsByTransition.set(transition.key, sectors);
+    }
+  }
+  const counts = new Map<TefSectorId, number>();
+  for (const transition of concreteness.transitions) {
+    if (transition.best.score < SPECIFIC_SHIFT_MIN_SCORE) continue;
+    for (const sector of sectorsByTransition.get(transition.key) ?? []) {
+      counts.set(sector, (counts.get(sector) ?? 0) + 1);
+    }
+  }
+  const rows: EmissionsCoverageRow[] = gap.rows.map((row) => {
+    const specificShiftCount = counts.get(row.sectorId) ?? 0;
+    return {
+      ...row,
+      specificShiftCount,
+      covered: specificShiftCount >= COVERED_SECTOR_MIN_SPECIFIC_SHIFTS,
+    };
+  });
+  const tagged = rows.some((row) => row.measureCount > 0);
+  const coverage =
+    gap.totalMappedTonnes > 0 && tagged
+      ? rows.reduce(
+          (sum, row) => sum + (row.covered ? row.emissionShare : 0),
+          0,
+        )
+      : null;
+  return { coverage, rows };
+}
+
+/** Colour for a coverage share (0–1), matching the website's thresholds. */
+export function coverageValueClass(coverage: number | null): string {
+  if (coverage == null) return "text-gray-02";
+  if (coverage >= 0.7) return "text-blue-03";
+  if (coverage >= 0.35) return "text-orange-02";
+  return "text-pink-03";
+}
+
+export interface EmissionsVsActionsRow extends EmissionsCoverageRow {
   /** Sector's share of all sector-tagged actions (a multi-sector action counts in each). */
   actionShare: number;
-  isLargestSource: boolean;
 }
 
 /** Rows for the diverging emissions-vs-actions chart, largest emitter first; empty without emissions data. */
 export function emissionsVsActionsRows(
-  rows: SectorFocusRow[],
+  rows: EmissionsCoverageRow[],
 ): EmissionsVsActionsRow[] {
   if (!rows.some((r) => r.emissionShare > 0)) return [];
   const totalTags = rows.reduce((sum, r) => sum + r.measureCount, 0);
-  const largestShare = Math.max(...rows.map((r) => r.emissionShare));
   return rows
     .filter((r) => r.emissionShare > 0 || r.measureCount > 0)
     .sort((a, b) => b.emissionShare - a.emissionShare)
     .map((r) => ({
       ...r,
       actionShare: totalTags === 0 ? 0 : r.measureCount / totalTags,
-      isLargestSource: r.emissionShare === largestShare,
     }));
 }
 
@@ -125,26 +219,12 @@ export function browseMeasures(
     let impliedTefCount = 0;
     const categories = new Set<ActivityShiftTypeId>();
 
-    // Same evidence as biggest-source fit: gate domains + catalogue matches
+    // Same evidence as the sector chart: gate domains + catalogue matches
     // on the measure's own activity_shifts (explicit and implied).
     for (const shift of measure.activity_shifts ?? []) {
       const category = normalizeActivityShiftType(shift.type);
       if (category) categories.add(category);
-      const gated = tefSectorFromGateDomain(
-        shift.transition_element_gate_domain,
-      );
-      if (gated) sectors.add(gated);
-      for (const match of shift.transition_element_matches ?? []) {
-        const fromIndex = sectorIdFromIndex(parseTefIndex(match.short_label));
-        if (fromIndex !== "other") {
-          sectors.add(fromIndex);
-          continue;
-        }
-        const fromGroup = sectorIdFromGroup(
-          match.sector_path.split(">")[0]?.trim() ?? "",
-        );
-        if (fromGroup !== "other") sectors.add(fromGroup);
-      }
+      for (const sector of sectorsForShift(shift)) sectors.add(sector);
     }
 
     for (const hit of hits) {
@@ -249,41 +329,17 @@ export function buildWebsiteV2PlaceBundle(
 ): WebsiteV2PlaceBundle {
   const exact = exactTefHits(record);
   const uniqueThemeIds = new Set(exact.map((h) => h.stableId));
+  const concreteness = computeActionConcreteness(record);
+  const gap = computeEmissionFocusGap(record, sectorEmissions);
   return {
     record,
-    concreteness: computeActionConcreteness(record),
-    gap: computeEmissionFocusGap(record, sectorEmissions),
+    concreteness,
+    gap,
+    coverage: computeEmissionsCoverage(record, gap, concreteness),
     uniqueMeasureCount: uniqueMeasureCount(record),
     exactTefHits: exact,
     /** Distinct catalogue theme IDs with at least one explicit match. */
     exactTefCount: uniqueThemeIds.size,
     climateTargets: pickWebsiteV2ClimateTargets(record),
   };
-}
-
-/** Encode focus match for choropleth: match=1, partial=0.5, miss=0, else null. */
-export function focusMatchMapValue(verdict: FocusMatchVerdict): number | null {
-  switch (verdict) {
-    case "match":
-      return 1;
-    case "partial":
-      return 0.5;
-    case "miss":
-      return 0;
-    case "not-assessable":
-      return null;
-  }
-}
-
-export function focusMatchChipLabel(verdict: FocusMatchVerdict): string {
-  switch (verdict) {
-    case "match":
-      return "Yes";
-    case "partial":
-      return "Partly";
-    case "miss":
-      return "Not really";
-    case "not-assessable":
-      return "Not enough data";
-  }
 }

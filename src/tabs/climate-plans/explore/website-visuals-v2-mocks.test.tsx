@@ -27,7 +27,7 @@ describe("Website visuals v2 detail mock", () => {
     ).toBeInTheDocument();
     expect(
       screen.getByText(
-        /Transport causes \d+% of local emissions in these sectors/i,
+        /Specific actions cover \d+% of local emissions in these sectors|No sector has 2 or more specific activity shifts/i,
       ),
     ).toBeInTheDocument();
     const shiftToggle = screen.getByRole("button", {
@@ -60,8 +60,8 @@ describe("Website visuals v2 detail mock", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(/How this yes \/ partly \/ not really is decided/i),
-    ).toBeInTheDocument();
+      screen.getAllByText(/How emissions coverage is calculated/i).length,
+    ).toBeGreaterThan(0);
 
     await user.click(screen.getByRole("button", { name: /Show details/i }));
     expect(screen.getByRole("button", { name: "By sector" })).toHaveAttribute(

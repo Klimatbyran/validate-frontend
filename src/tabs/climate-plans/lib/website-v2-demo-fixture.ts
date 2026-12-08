@@ -2,7 +2,7 @@
  * Tiny local-only fixture for Website visuals v2 when APIs are unreachable.
  * Enable with `?view=website-v2&demo=1`.
  *
- * Activity shifts carry the same TEF matches as `tefHits` so biggest-source /
+ * Activity shifts carry the same TEF matches as `tefHits` so emissions-coverage /
  * gap maths (which read `activity_shifts`) stay consistent with the catalogue.
  */
 

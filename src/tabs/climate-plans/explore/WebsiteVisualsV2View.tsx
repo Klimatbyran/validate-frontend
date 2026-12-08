@@ -83,15 +83,15 @@ export function WebsiteVisualsV2View({
     const withScore = bundles.filter(
       (b) => b.concreteness.score != null,
     ).length;
-    const withMatch = bundles.filter(
-      (b) => b.gap.focusMatch !== "not-assessable",
+    const withCoverage = bundles.filter(
+      (b) => b.coverage.coverage != null,
     ).length;
     const withTargets = bundles.filter((b) => b.climateTargets != null).length;
     return {
       total: bundles.length,
       withMeasures,
       withScore,
-      withMatch,
+      withCoverage,
       withTargets,
     };
   }, [bundles]);
@@ -100,16 +100,16 @@ export function WebsiteVisualsV2View({
     <div className="space-y-5">
       <MethodologyPanel
         data="Website visuals v2 — municipality overview + detail, mirroring the Klimatkollen climate-plan section. Live explore extracts (plan actions, climate targets, clear vs broad framework matches, Unearth sector emissions). Old Website visuals tab kept for reference."
-        calculation={`Public views (${ACTION_CONCRETENESS_METHOD_VERSION}): (1) targets — headline net-zero year and 2030 % cut (whole-area, non-historic; territorial preferred); (2) Climate Plan Clarity — actions grouped by from → to activity shift, best who/what/when/how score per shift, averaged; (3) largest-source focus — emissions share vs action share per sector; (4) Climate Plan Actions — unique action count.`}
+        calculation={`Public views (${ACTION_CONCRETENESS_METHOD_VERSION}): (1) targets — headline net-zero year and 2030 % cut (whole-area, non-historic; territorial preferred); (2) Climate Plan Clarity — actions grouped by from → to activity shift, best who/what/when/how score per shift, averaged; (3) emissions coverage — share of local emissions (six sectors, international transport / machinery / product use excluded) in sectors with ≥2 from → to shifts whose best action scores ≥50; (4) Climate Plan Actions — unique action count.`}
         extra="Internal only: framework directness and the experimental combined trim sit beside the primary score for comparison. Skipped on purpose: climate-plans story, region detail, region overview."
       />
 
       <Callout variant="info" title="Website visuals v2">
         <p className="text-sm text-gray-02 mt-1">
           Matches the planned Klimatkollen layout: targets and action count up
-          top, an emissions-vs-actions chart for the largest source, and clarity
-          scored on the most specific action per activity shift. Action count is
-          volume, not quality.
+          top, emissions coverage with an emissions-vs-actions chart, and
+          clarity scored on the most specific action per activity shift. Action
+          count is volume, not quality.
         </p>
       </Callout>
 
@@ -151,8 +151,8 @@ export function WebsiteVisualsV2View({
           </select>
         ) : null}
         <span className="text-xs text-gray-02">
-          {coverage.withScore}/{coverage.total} scored · {coverage.withMatch}{" "}
-          comparable on largest source · {coverage.withMeasures} with actions ·{" "}
+          {coverage.withScore}/{coverage.total} scored · {coverage.withCoverage}{" "}
+          with emissions coverage · {coverage.withMeasures} with actions ·{" "}
           {coverage.withTargets} with targets checked
         </span>
       </div>

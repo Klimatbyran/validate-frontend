@@ -3,12 +3,17 @@ import {
   browseMeasures,
   exactTefHits,
   uniqueMeasureCount,
-  focusMatchMapValue,
-  focusMatchChipLabel,
+  computeEmissionsCoverage,
   groupMeasuresByShiftCategory,
 } from "./website-v2-kpis";
-import type { ExploreMunicipalityRecord, TefHit } from "./explore-types";
-import type { Measure } from "./measures-types";
+import type {
+  ExploreMunicipalityRecord,
+  SectorYearEmissions,
+  TefHit,
+} from "./explore-types";
+import type { ActivityShift, Measure } from "./measures-types";
+import { computeActionConcreteness } from "./action-concreteness-score";
+import { computeEmissionFocusGap } from "./website-kpis";
 
 function measure(text: string): Measure {
   return {
@@ -109,17 +114,98 @@ describe("website v2 kpis", () => {
     expect(hits.map((h) => h.stableId).sort()).toEqual(["1", "2"]);
   });
 
-  it("encodes focus match for the map", () => {
-    expect(focusMatchMapValue("match")).toBe(1);
-    expect(focusMatchMapValue("partial")).toBe(0.5);
-    expect(focusMatchMapValue("miss")).toBe(0);
-    expect(focusMatchMapValue("not-assessable")).toBeNull();
-  });
+  describe("computeEmissionsCoverage", () => {
+    const shift = (
+      from: string,
+      to: string,
+      domain: string,
+    ): ActivityShift => ({
+      activity: "",
+      shift_from: from,
+      shift_to: to,
+      need: "",
+      type: "Type Shift",
+      type_reasoning: "",
+      score: 0,
+      reasoning: "",
+      transition_element_matches: [],
+      transition_element_candidates: [],
+      transition_element_gate_domain: domain,
+    });
+    const withShifts = (
+      text: string,
+      shifts: ActivityShift[],
+      specific = true,
+    ): Measure => ({
+      ...measure(text),
+      activity_shifts: shifts,
+      ...(specific
+        ? {}
+        : { intervention_what: "none", intervention_how: "none" }),
+    });
+    const emissions: SectorYearEmissions[] = [
+      {
+        municipalityName: "Test",
+        byYear: {
+          "2024": {
+            Transporter: 60,
+            "Utrikes transporter": 40,
+            "El och fjärrvärme": 30,
+            Industri: 10,
+          },
+        },
+      },
+    ];
+    const coverageFor = (measures: Measure[], data = emissions) => {
+      const r = record({ measures });
+      return computeEmissionsCoverage(
+        r,
+        computeEmissionFocusGap(r, data),
+        computeActionConcreteness(r),
+      );
+    };
 
-  it("uses plain yes/partly labels for overview chips", () => {
-    expect(focusMatchChipLabel("match")).toBe("Yes");
-    expect(focusMatchChipLabel("partial")).toBe("Partly");
-    expect(focusMatchChipLabel("miss")).toBe("Not really");
+    it("covers a sector with 2 specific shifts and excludes international transport", () => {
+      const result = coverageFor([
+        withShifts("Bus lanes", [shift("car", "bus", "Transport")]),
+        withShifts("Cycle paths", [shift("car", "bike", "Transport")]),
+        withShifts("Heat pumps", [shift("oil", "heat pump", "Energy")]),
+      ]);
+      const transport = result.rows.find((r) => r.sectorId === "transport");
+      expect(transport).toMatchObject({ specificShiftCount: 2, covered: true });
+      expect(result.rows.find((r) => r.sectorId === "energy")).toMatchObject({
+        specificShiftCount: 1,
+        covered: false,
+      });
+      // 60 / (60 + 30 + 10); Utrikes transporter is left out.
+      expect(result.coverage).toBeCloseTo(0.6);
+    });
+
+    it("does not count vague shifts or repeats of the same shift", () => {
+      const result = coverageFor([
+        withShifts("Bus lanes", [shift("car", "bus", "Transport")]),
+        withShifts("More buses", [shift("Car ", "bus", "Transport")]),
+        withShifts(
+          "Work on cycling",
+          [shift("car", "bike", "Transport")],
+          false,
+        ),
+      ]);
+      expect(
+        result.rows.find((r) => r.sectorId === "transport")?.specificShiftCount,
+      ).toBe(1);
+      expect(result.coverage).toBe(0);
+    });
+
+    it("is null without emissions or sector-tagged actions", () => {
+      expect(
+        coverageFor(
+          [withShifts("Bus lanes", [shift("car", "bus", "Transport")])],
+          [],
+        ).coverage,
+      ).toBeNull();
+      expect(coverageFor([measure("Untagged")]).coverage).toBeNull();
+    });
   });
 
   it("groups browse rows by shift category, in Type Balance order", () => {

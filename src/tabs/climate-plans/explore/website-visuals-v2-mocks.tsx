@@ -21,27 +21,20 @@ import {
 } from "../lib/action-concreteness-score";
 import {
   browseMeasures,
+  coverageValueClass,
   emissionsVsActionsRows,
-  focusMatchChipLabel,
-  focusMatchMapValue,
   groupExactTefsBySector,
   groupMeasuresByShiftCategory,
   groupMeasuresBySector,
   type WebsiteV2PlaceBundle,
 } from "../lib/website-v2-kpis";
 import {
-  focusMatchValueClass,
-  formatGapPercent,
-  gapValueClass,
-  plainFocusMatch,
-} from "../lib/website-visuals-rollup";
-import {
   ClarityTransitionListV2,
   EmissionsVsActionsChartV2,
   TargetsSummaryV2,
 } from "./website-visuals-v2-plan-panels";
 
-type OverviewKpi = "concreteness" | "emissionsMatch" | "uniqueMeasures";
+type OverviewKpi = "concreteness" | "emissionsCoverage" | "uniqueMeasures";
 type ExpandMode = "measures" | "exact-tefs";
 type BrowseLayout = "sectors" | "shifts" | "list";
 
@@ -228,11 +221,22 @@ export function MethodologyDeepDive({
             </div>
             <div>
               <div className="text-sm text-gray-01 font-medium">
-                {WEBSITE_V2_KPI_READING_GUIDE.biggestSourceMethod.title}
+                {WEBSITE_V2_KPI_READING_GUIDE.coverageMethod.title}
               </div>
-              <p className="text-sm text-gray-02 mt-1 leading-relaxed">
-                {WEBSITE_V2_KPI_READING_GUIDE.biggestSourceMethod.body}
-              </p>
+              <ol className="list-decimal pl-5 mt-1 space-y-1 text-sm text-gray-02 leading-relaxed">
+                {WEBSITE_V2_KPI_READING_GUIDE.coverageMethod.steps.map(
+                  (step) => (
+                    <li key={step}>{step}</li>
+                  ),
+                )}
+              </ol>
+              <ul className="list-disc pl-5 mt-2 space-y-1 text-xs text-gray-02 leading-relaxed">
+                {WEBSITE_V2_KPI_READING_GUIDE.coverageMethod.caveats.map(
+                  (caveat) => (
+                    <li key={caveat}>{caveat}</li>
+                  ),
+                )}
+              </ul>
             </div>
           </div>
           {result && result.transitionCount > 0 ? (
@@ -760,8 +764,8 @@ export function MunicipalityDetailV2({
 }: {
   bundle: WebsiteV2PlaceBundle;
 }) {
-  const focus = plainFocusMatch(bundle.gap);
   const c = bundle.concreteness;
+  const coverage = bundle.coverage.coverage;
 
   return (
     <SiteMockShell
@@ -786,10 +790,13 @@ export function MunicipalityDetailV2({
             caption: concretenessBandLabel(c.band),
           },
           {
-            label: "Largest-source focus",
-            value: focus.shortLabel,
-            className: focusMatchValueClass(focus.verdict),
-            caption: focus.question,
+            label: "Emissions coverage",
+            value:
+              coverage == null
+                ? "Not enough data"
+                : formatSharePercent(coverage),
+            className: coverageValueClass(coverage),
+            caption: "Local emissions in sectors with specific actions",
           },
         ]}
       />
@@ -836,57 +843,45 @@ export function MunicipalityDetailV2({
         <div className="rounded-[24px] border border-gray-03/40 bg-gray-05/40 px-5 py-5 space-y-4">
           <div>
             <div className="text-[11px] uppercase tracking-wide text-gray-02">
-              Largest-source focus
+              Emissions coverage
             </div>
-            <h3 className="text-xl text-gray-01 mt-1">{focus.question}</h3>
+            <h3 className="text-xl text-gray-01 mt-1">
+              How much of local emissions do specific actions cover?
+            </h3>
             <p
               className={cn(
                 "text-2xl font-medium mt-2",
-                focusMatchValueClass(focus.verdict),
+                coverageValueClass(coverage),
               )}
             >
-              {focus.answer}
+              {coverage == null
+                ? "Not enough data yet to compare the plan with local emissions."
+                : `${formatSharePercent(coverage)} of local emissions`}
             </p>
           </div>
-          <div className="text-sm text-gray-02">
-            Share of mapped six-sector emissions with no actions found in the
-            plan text:{" "}
-            <span
-              className={cn(
-                "tabular-nums font-medium",
-                gapValueClass(bundle.gap.gapShare),
-              )}
-            >
-              {formatGapPercent(bundle.gap.gapShare)}
-            </span>
-          </div>
           <EmissionsVsActionsChartV2
-            rows={emissionsVsActionsRows(bundle.gap.rows)}
+            rows={emissionsVsActionsRows(bundle.coverage.rows)}
+            coverage={coverage}
           />
           <details className="rounded-xl border border-gray-03/40 bg-gray-04/40 px-3.5 py-3">
             <summary className="text-sm text-gray-01 cursor-pointer select-none">
-              How this yes / partly / not really is decided
+              {WEBSITE_V2_KPI_READING_GUIDE.coverageMethod.title}
             </summary>
             <div className="mt-2 space-y-2 text-xs text-gray-02 leading-relaxed">
-              <p>
-                This is <span className="text-gray-01">not</span> the same as
-                “themes named directly.” A sector counts as having actions when
-                at least one extracted measure is tagged to it via the
-                classifier’s sector/gate domain{" "}
-                <span className="text-gray-01">or</span> any catalogue theme
-                match — including <span className="text-gray-01">indirect</span>{" "}
-                (implied) matches. So one implied theme match can still mark a
-                sector as “Actions found.”
-              </p>
-              <p>{WEBSITE_V2_KPI_READING_GUIDE.biggestSourceMethod.body}</p>
-              <p>
-                The gap % is the share of{" "}
-                <span className="text-gray-01">mapped six-sector</span>{" "}
-                territorial emissions in sectors with zero mapped actions. A 0%
-                gap only means every emitting mapped sector has ≥1 tagged action
-                — not that the plan is adequate or that themes were named
-                explicitly.
-              </p>
+              <ol className="list-decimal pl-4 space-y-1">
+                {WEBSITE_V2_KPI_READING_GUIDE.coverageMethod.steps.map(
+                  (step) => (
+                    <li key={step}>{step}</li>
+                  ),
+                )}
+              </ol>
+              <ul className="list-disc pl-4 space-y-1">
+                {WEBSITE_V2_KPI_READING_GUIDE.coverageMethod.caveats.map(
+                  (caveat) => (
+                    <li key={caveat}>{caveat}</li>
+                  ),
+                )}
+              </ul>
             </div>
           </details>
         </div>
@@ -918,8 +913,8 @@ export function MunicipalityOverviewV2({
       proposed: true,
     },
     {
-      id: "emissionsMatch" as const,
-      label: "Largest-source focus",
+      id: "emissionsCoverage" as const,
+      label: "Emissions coverage",
       proposed: true,
     },
     {
@@ -935,8 +930,9 @@ export function MunicipalityOverviewV2({
       if (activeKpi === "concreteness") {
         // Primary is slots-only — TEF label coverage no longer blanks the map.
         map.set(b.record.name, b.concreteness.score);
-      } else if (activeKpi === "emissionsMatch") {
-        map.set(b.record.name, focusMatchMapValue(b.gap.focusMatch));
+      } else if (activeKpi === "emissionsCoverage") {
+        const share = b.coverage.coverage;
+        map.set(b.record.name, share == null ? null : Math.round(share * 100));
       } else {
         map.set(
           b.record.name,
@@ -949,16 +945,15 @@ export function MunicipalityOverviewV2({
 
   const assessed = bundles.filter((b) => {
     if (activeKpi === "concreteness") return b.concreteness.score != null;
-    if (activeKpi === "emissionsMatch")
-      return b.gap.focusMatch !== "not-assessable";
+    if (activeKpi === "emissionsCoverage") return b.coverage.coverage != null;
     return b.uniqueMeasureCount > 0;
   });
 
   const averageLabel =
     activeKpi === "concreteness"
       ? "Average Climate Plan Clarity (0–100)"
-      : activeKpi === "emissionsMatch"
-        ? "% where most mapped actions aim at the biggest source"
+      : activeKpi === "emissionsCoverage"
+        ? "Average emissions coverage (% of local emissions in covered sectors)"
         : "Average action count (volume only — not quality)";
 
   const averageValue = (() => {
@@ -969,11 +964,11 @@ export function MunicipalityOverviewV2({
         assessed.length;
       return String(Math.round(mean));
     }
-    if (activeKpi === "emissionsMatch") {
-      const matches = assessed.filter(
-        (b) => b.gap.focusMatch === "match",
-      ).length;
-      return `${Math.round((matches / assessed.length) * 100)}%`;
+    if (activeKpi === "emissionsCoverage") {
+      const mean =
+        assessed.reduce((s, b) => s + (b.coverage.coverage ?? 0), 0) /
+        assessed.length;
+      return formatSharePercent(mean);
     }
     const mean =
       assessed.reduce((s, b) => s + b.uniqueMeasureCount, 0) / assessed.length;
@@ -984,9 +979,8 @@ export function MunicipalityOverviewV2({
     if (activeKpi === "concreteness") {
       return (b.concreteness.score ?? 0) - (a.concreteness.score ?? 0);
     }
-    if (activeKpi === "emissionsMatch") {
-      const order = { match: 2, partial: 1, miss: 0, "not-assessable": -1 };
-      return order[b.gap.focusMatch] - order[a.gap.focusMatch];
+    if (activeKpi === "emissionsCoverage") {
+      return (b.coverage.coverage ?? 0) - (a.coverage.coverage ?? 0);
     }
     return b.uniqueMeasureCount - a.uniqueMeasureCount;
   });
@@ -1002,8 +996,8 @@ export function MunicipalityOverviewV2({
       const score = formatConcretenessScore(b.concreteness.score);
       return `${score} (${b.concreteness.transitionCount} shifts)`;
     }
-    if (activeKpi === "emissionsMatch")
-      return focusMatchChipLabel(b.gap.focusMatch);
+    if (activeKpi === "emissionsCoverage")
+      return formatSharePercent(b.coverage.coverage);
     return String(b.uniqueMeasureCount);
   };
 
@@ -1012,7 +1006,7 @@ export function MunicipalityOverviewV2({
   return (
     <SiteMockShell
       eyebrow="Website visuals v2 · municipality overview"
-      title="Compare plan wording detail, biggest-source aim, and action volume"
+      title="Compare plan wording detail, emissions coverage, and action volume"
     >
       <MockChipRow
         chips={chips}
@@ -1029,19 +1023,20 @@ export function MunicipalityOverviewV2({
           selectedName={selectedName}
           onSelect={onSelectName}
           booleanScale={false}
-          focusMatchScale={activeKpi === "emissionsMatch"}
         />
         <MockAnswerCard
           averageLabel={averageLabel}
           averageValue={averageValue}
           averageClassName={
-            activeKpi === "emissionsMatch" ? "text-blue-03" : "text-orange-02"
+            activeKpi === "emissionsCoverage"
+              ? "text-blue-03"
+              : "text-orange-02"
           }
           direction={
             activeKpi === "concreteness"
               ? "Higher = best action per shift has more who/what/when/how detail · gaps under ~10 pts are not meaningful"
-              : activeKpi === "emissionsMatch"
-                ? "Yes / partly / not really — counts actions found, not cuts"
+              : activeKpi === "emissionsCoverage"
+                ? "Higher = more local emissions in sectors with ≥2 specific shifts · shows where specific actions exist, not cuts"
                 : "Count only — higher volume is not a better plan by itself"
           }
           topLabel={volumeLists ? "Most actions found" : "Higher scores"}
@@ -1074,7 +1069,7 @@ export function MunicipalityOverviewV2({
               <th className="px-4 py-3 font-medium">Clarity</th>
               <th className="px-4 py-3 font-medium">Theme direct</th>
               <th className="px-4 py-3 font-medium">Combined*</th>
-              <th className="px-4 py-3 font-medium">Biggest source</th>
+              <th className="px-4 py-3 font-medium">Emissions coverage</th>
               <th className="px-4 py-3 font-medium">Actions</th>
               <th className="px-4 py-3 font-medium">Themes named</th>
             </tr>
@@ -1117,11 +1112,11 @@ export function MunicipalityOverviewV2({
                     </td>
                     <td
                       className={cn(
-                        "px-4 py-2.5",
-                        focusMatchValueClass(b.gap.focusMatch),
+                        "px-4 py-2.5 tabular-nums",
+                        coverageValueClass(b.coverage.coverage),
                       )}
                     >
-                      {focusMatchChipLabel(b.gap.focusMatch)}
+                      {formatSharePercent(b.coverage.coverage)}
                     </td>
                     <td className="px-4 py-2.5 tabular-nums text-gray-01">
                       {b.uniqueMeasureCount}
