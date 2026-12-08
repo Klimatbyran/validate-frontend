@@ -32,4 +32,10 @@ describe("emissionsVsActionsRows", () => {
     expect(rows[1]).toMatchObject({ actionShare: 0, isLargestSource: false });
     expect(rows[2]?.actionShare).toBe(0.25);
   });
+
+  it("returns no rows without emissions data", () => {
+    expect(
+      emissionsVsActionsRows([row("transport", 0, 3), row("energy", 0, 1)]),
+    ).toEqual([]);
+  });
 });

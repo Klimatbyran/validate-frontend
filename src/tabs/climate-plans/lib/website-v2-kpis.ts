@@ -43,10 +43,11 @@ export interface EmissionsVsActionsRow extends SectorFocusRow {
   isLargestSource: boolean;
 }
 
-/** Rows for the diverging emissions-vs-actions chart, largest emitter first. */
+/** Rows for the diverging emissions-vs-actions chart, largest emitter first; empty without emissions data. */
 export function emissionsVsActionsRows(
   rows: SectorFocusRow[],
 ): EmissionsVsActionsRow[] {
+  if (!rows.some((r) => r.emissionShare > 0)) return [];
   const totalTags = rows.reduce((sum, r) => sum + r.measureCount, 0);
   const sorted = rows
     .filter((r) => r.emissionShare > 0 || r.measureCount > 0)
