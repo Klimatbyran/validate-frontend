@@ -91,13 +91,15 @@ function TargetCard({
         </p>
       ) : null}
       {alsoEnabling ? (
-        <div
-          className="mt-2 border-t border-gray-03/30 pt-2 text-xs text-gray-02"
-          title={`${alsoEnabling.quote}\n\n${ENABLING_HINT}`}
-        >
-          <span className="text-gray-01">Also aims to enable: </span>
-          {alsoEnabling.value}
-          {alsoEnabling.detail ? ` · ${alsoEnabling.detail}` : ""}
+        <div className="mt-2 border-t border-gray-03/30 pt-2 space-y-1 text-xs text-gray-02">
+          <p>
+            <span className="text-gray-01">Also aims to enable: </span>
+            {alsoEnabling.value}
+            {alsoEnabling.detail ? ` · ${alsoEnabling.detail}` : ""}
+          </p>
+          <p className="italic line-clamp-2" title={alsoEnabling.quote}>
+            “{alsoEnabling.quote}”
+          </p>
         </div>
       ) : null}
     </div>
