@@ -47,8 +47,6 @@ export interface WebsiteV2PlaceBundle {
   climateTargets: WebsiteV2ClimateTargets | null;
 }
 
-/** A shift is specific when its most specific measure scores at least this (0–100). */
-export const SPECIFIC_SHIFT_MIN_SCORE = 50;
 /** A sector is covered when it has at least this many specific shifts. */
 export const COVERED_SECTOR_MIN_SPECIFIC_SHIFTS = 2;
 
@@ -86,7 +84,7 @@ function sectorsForShift(shift: ActivityShift): Set<TefSectorId> {
 /**
  * Mirrors climate-plans-pipeline `sectorSpecificShiftCounts` + Unearth API
  * `computeFocusFromCounts`: a sector is covered with ≥2 distinct from → to
- * shifts whose best measure scores ≥50; coverage is the emission share of
+ * shifts where at least one measure names a concrete what; coverage is the emission share of
  * covered sectors. A shift counts in every sector any of its occurrences is
  * tagged to. Null without emissions or before any action is sector-tagged.
  */
@@ -107,7 +105,8 @@ export function computeEmissionsCoverage(
   }
   const counts = new Map<TefSectorId, number>();
   for (const transition of concreteness.transitions) {
-    if (transition.best.score < SPECIFIC_SHIFT_MIN_SCORE) continue;
+    // Best = highest score, and a measure without a what scores 0.
+    if (transition.best.what !== 1) continue;
     for (const sector of sectorsByTransition.get(transition.key) ?? []) {
       counts.set(sector, (counts.get(sector) ?? 0) + 1);
     }

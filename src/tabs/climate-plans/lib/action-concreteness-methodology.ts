@@ -96,14 +96,14 @@ export const WEBSITE_V2_KPI_READING_GUIDE = {
     title: "How emissions coverage is calculated",
     steps: [
       "Group local emissions into six sectors: SMHI territorial emissions for the latest year as transport, industry, agriculture & land use, buildings, energy and waste. International aviation and shipping is left out because municipalities cannot steer it. Work machinery and product use are left out because they cannot be reliably linked to one sector (typically around 12% of a municipality’s emissions).",
-      "Find specific shifts: the same from → to shifts as Climate Plan Clarity. A shift is specific when its most specific action scores at least 50/100. A shift linked to two sectors counts in both.",
+      "Find specific shifts: the same from → to shifts as Climate Plan Clarity. A shift is specific when at least one of its actions says what will actually be done (a concrete what), not only an intention — a deliberately lighter bar than Clarity, so coverage shows where the plan acts rather than how well it is worded. A shift linked to two sectors counts in both.",
       "Mark covered sectors: a sector is covered with at least 2 different specific shifts. A single specific shift is too thin to count as addressing a whole sector.",
       "Add up: the score is the share of six-sector emissions in covered sectors (0–100%). Without emissions data or sector-linked actions it shows as not enough data.",
     ],
     caveats: [
       "Coverage shows where specific actions exist, not how much they will cut or whether they will be delivered.",
       "Industry is included, even though large plants are often governed more by EU emissions trading than by the municipality.",
-      "The 2-shift and 50/100 thresholds are judgement calls; a sector just under either counts as not covered.",
+      "The 2-shift rule and the concrete-what bar are judgement calls; a sector with one specific shift counts as not covered.",
       "Sector links come from the classifier’s gate domain and catalogue matches (explicit and implied), so mis-tagged shifts can move a sector in or out.",
     ],
   },

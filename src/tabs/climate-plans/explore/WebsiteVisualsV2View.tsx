@@ -100,7 +100,7 @@ export function WebsiteVisualsV2View({
     <div className="space-y-5">
       <MethodologyPanel
         data="Website visuals v2 — municipality overview + detail, mirroring the Klimatkollen climate-plan section. Live explore extracts (plan actions, climate targets, clear vs broad framework matches, Unearth sector emissions). Old Website visuals tab kept for reference."
-        calculation={`Public views (${ACTION_CONCRETENESS_METHOD_VERSION}): (1) targets — headline net-zero year and 2030 % cut (whole-area, non-historic; territorial preferred); (2) Climate Plan Clarity — actions grouped by from → to activity shift, best who/what/when/how score per shift, averaged; (3) emissions coverage — share of local emissions (six sectors, international transport / machinery / product use excluded) in sectors with ≥2 from → to shifts whose best action scores ≥50; (4) Climate Plan Actions — unique action count.`}
+        calculation={`Public views (${ACTION_CONCRETENESS_METHOD_VERSION}): (1) targets — headline net-zero year and 2030 % cut (whole-area, non-historic; territorial preferred); (2) Climate Plan Clarity — actions grouped by from → to activity shift, best who/what/when/how score per shift, averaged; (3) emissions coverage — share of local emissions (six sectors, international transport / machinery / product use excluded) in sectors with ≥2 from → to shifts where at least one action names a concrete what; (4) Climate Plan Actions — unique action count.`}
         extra="Internal only: framework directness and the experimental combined trim sit beside the primary score for comparison. Skipped on purpose: climate-plans story, region detail, region overview."
       />
 
