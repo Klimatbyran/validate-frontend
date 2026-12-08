@@ -51,7 +51,12 @@ function pickBest<T extends QuantifiedGoal>(
 ): T | null {
   return (
     [...goals].sort(
-      (a, b) => scopeRank(a.scope) - scopeRank(b.scope) || tieBreak(a, b),
+      (a, b) =>
+        scopeRank(a.scope) - scopeRank(b.scope) ||
+        tieBreak(a, b) ||
+        // Direct commitments before enabling ones, then a stable text order.
+        Number(a.enablingTarget) - Number(b.enablingTarget) ||
+        a.sourceQuote.localeCompare(b.sourceQuote, "sv"),
     )[0] ?? null
   );
 }
@@ -86,7 +91,7 @@ export function pickTarget2030(
       g.targetDirection === "REDUCE_BY" &&
       g.targetValue != null &&
       g.targetValue > 0 &&
-      (g.targetUnit == null || g.targetUnit === "%") &&
+      (g.targetUnit == null || g.targetUnit.trim() === "%") &&
       g.targetType !== "INTENSITY",
   );
   const best = pickBest(candidates, (a, b) => b.targetValue! - a.targetValue!);

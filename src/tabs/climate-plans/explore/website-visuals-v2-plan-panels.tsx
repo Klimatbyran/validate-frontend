@@ -83,7 +83,11 @@ export function TargetsSummaryV2({
         />
         <TargetCard
           label="2030 target"
-          value={by2030 ? `−${by2030.reductionPercent}% by 2030` : missing}
+          value={
+            by2030
+              ? `−${Math.round(by2030.reductionPercent)}% by 2030`
+              : missing
+          }
           detail={
             by2030
               ? [

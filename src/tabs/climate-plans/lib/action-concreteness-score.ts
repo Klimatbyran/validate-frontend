@@ -255,7 +255,11 @@ export function bestMeasurePerTransition(
       measureCount: g.members.size,
       best: breakdowns[g.best]!,
     }))
-    .sort((a, b) => b.best.score - a.best.score);
+    .sort(
+      (a, b) =>
+        b.best.score - a.best.score ||
+        a.transition.localeCompare(b.transition, "sv"),
+    );
 }
 
 export function computeActionConcreteness(

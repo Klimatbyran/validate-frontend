@@ -83,4 +83,36 @@ describe("pickWebsiteV2ClimateTargets", () => {
       scope: "TERRITORIAL",
     });
   });
+
+  it("prefers a direct target over an equally ranked enabling one", () => {
+    const enabling = goal({
+      targetType: "NET_ZERO",
+      targetYear: 2040,
+      enablingTarget: true,
+      sourceQuote: "enabling",
+    });
+    const direct = goal({
+      targetType: "CLIMATE_NEUTRAL",
+      targetYear: 2040,
+      sourceQuote: "direct",
+    });
+    for (const goals of [
+      [enabling, direct],
+      [direct, enabling],
+    ]) {
+      const targets = pickWebsiteV2ClimateTargets({
+        climateTargetCount: 2,
+        goals,
+      });
+      expect(targets?.netZero?.text).toBe("direct");
+    }
+  });
+
+  it("accepts a padded % unit for the 2030 target", () => {
+    const targets = pickWebsiteV2ClimateTargets({
+      climateTargetCount: 1,
+      goals: [reduce2030(55, { targetUnit: " % " })],
+    });
+    expect(targets?.by2030?.reductionPercent).toBe(55);
+  });
 });
