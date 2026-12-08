@@ -29,7 +29,7 @@ export const ACTION_CONCRETENESS_METHODOLOGY = {
   steps: [
     {
       title: "1. Group actions by activity shift",
-      body: "Each extracted action carries the shifts it aims for, written as from → to (e.g. car → cycling, oil → district heating). Every distinct from → to pair (case-insensitive) is its own group; an action can belong to several. Actions with no complete from → to are not scored.",
+      body: "Each extracted action carries the shifts it aims for, written as from → to (e.g. car → cycling, oil → district heating). Every distinct from → to pair (case-insensitive) is its own group; an action can belong to several. Actions with no complete from → to (blank or “none” on either side) are not scored.",
     },
     {
       title: "2. Mark who / what / when / how as present or absent",
@@ -76,12 +76,16 @@ export const WEBSITE_V2_KPI_READING_GUIDE = {
     "Targets say where the municipality wants to get to. Largest-source focus and Climate Plan Clarity show how the plan’s actions support that. A few specific actions aimed at the largest emission source can matter more than a long list of vague ones.",
   points: [
     {
-      label: "Climate Plan Clarity",
-      body: "How specifically the plan describes each activity shift it aims for (who / what / when / how), scored on the best action per shift. Not a measure of climate impact.",
+      label: "Targets",
+      body: "Net zero: the year the plan says the municipality reaches net-zero or climate-neutral emissions. 2030: the plan’s % reduction for all emissions by 2030 and its base year. Sector-only targets are not shown; whole-area targets are preferred over ones for the municipality’s own operations.",
     },
     {
       label: "Largest-source focus",
       body: "Whether the plan’s actions go to the sector that causes most local emissions. Counts actions, not how much each would cut.",
+    },
+    {
+      label: "Climate Plan Clarity",
+      body: "How specifically the plan describes each activity shift it aims for (who / what / when / how), scored on the best action per shift. Not a measure of climate impact.",
     },
     {
       label: "Climate Plan Actions",

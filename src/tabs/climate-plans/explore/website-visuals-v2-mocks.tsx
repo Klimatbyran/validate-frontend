@@ -621,7 +621,7 @@ function KpiReadingGuide() {
           {WEBSITE_V2_KPI_READING_GUIDE.shortEn}
         </p>
       </div>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         {WEBSITE_V2_KPI_READING_GUIDE.points.map((point) => (
           <div
             key={point.label}

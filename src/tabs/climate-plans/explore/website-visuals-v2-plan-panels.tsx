@@ -134,7 +134,7 @@ export function EmissionsVsActionsChartV2({
       {largest ? (
         <p className="text-sm text-gray-01">
           {anyActions
-            ? `${largest.label} causes ${pct(largest.emissionShare)}% of local emissions and gets ${pct(largest.actionShare)}% of the plan’s actions.`
+            ? `${largest.label} causes ${pct(largest.emissionShare)}% of local emissions and gets ${pct(largest.actionShare)}% of the plan’s sector-linked actions.`
             : "None of the plan’s actions could be linked to an emission sector yet."}
         </p>
       ) : null}
