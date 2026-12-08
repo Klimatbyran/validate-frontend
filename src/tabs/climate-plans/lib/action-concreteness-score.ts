@@ -206,9 +206,11 @@ function transitionOf(shift: {
   shift_from?: string | null;
   shift_to?: string | null;
 }): { key: string; label: string } | null {
-  const from = shift.shift_from?.trim();
-  const to = shift.shift_to?.trim();
-  if (!from || !to) return null;
+  if (!fieldFilled(shift.shift_from) || !fieldFilled(shift.shift_to)) {
+    return null;
+  }
+  const from = shift.shift_from!.trim();
+  const to = shift.shift_to!.trim();
   return {
     key: `${from.toLowerCase()}→${to.toLowerCase()}`,
     label: `${from} → ${to}`,

@@ -118,7 +118,7 @@ describe("action concreteness score", () => {
     const fromOnly = measure({
       measure_text: "Less car traffic",
       intervention_what: "reduce traffic",
-      activity_shifts: [shift("car", "")],
+      activity_shifts: [shift("car", ""), shift("none", "bike")],
     });
     const result = computeActionConcreteness(
       record({ measures: [vague, specific, walking, fromOnly] }),
