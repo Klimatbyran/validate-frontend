@@ -264,6 +264,15 @@ export const WEBSITE_V2_DEMO_RECORDS: ExploreMunicipalityRecord[] = [
         reductionPercent: 100,
       }),
       goal({
+        id: "umea-nz-enabling",
+        description:
+          "Kommunen ska skapa förutsättningar för att invånarnas konsumtion är klimatneutral 2045",
+        targetType: "CLIMATE_NEUTRAL",
+        targetYear: 2045,
+        scope: "CONSUMPTION",
+        enablingTarget: true,
+      }),
+      goal({
         id: "umea-2030",
         description: "Utsläppen ska minska med 63 % till 2030 jämfört med 1990",
         targetYear: 2030,

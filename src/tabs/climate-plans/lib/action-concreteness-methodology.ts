@@ -77,7 +77,7 @@ export const WEBSITE_V2_KPI_READING_GUIDE = {
   points: [
     {
       label: "Targets",
-      body: "Net zero: the year the plan says the municipality reaches net-zero or climate-neutral emissions. 2030: the plan’s % reduction for all emissions by 2030 and its base year. Sector-only targets are not shown; whole-area targets are preferred over ones for the municipality’s own operations.",
+      body: "Net zero: the year the plan says the municipality reaches net-zero or climate-neutral emissions. 2030: the plan’s % reduction for all emissions by 2030 and its base year. Sector-only targets are not shown; whole-area targets are preferred over ones for the municipality’s own operations. Direct targets lead; an enabling target (the municipality creates the conditions rather than reaching it directly) is shown beside it, or tagged when it is the only one.",
     },
     {
       label: "Largest-source focus",
@@ -96,4 +96,61 @@ export const WEBSITE_V2_KPI_READING_GUIDE = {
     title: "How Yes / Partly / Not really is decided",
     body: "Using Unearth territorial emissions grouped into six sectors (latest inventory year), we find the largest. Yes: that sector has the most actions (ties allowed) and at least 25% of the plan’s actions. Partly: some actions, but fewer than another sector or under 25%. Not really: no actions found for it.",
   },
+} as const;
+
+/** Activity-shift categories (Type Balance axes) with a short definition and examples. */
+export const ACTIVITY_SHIFT_CATEGORY_GUIDE = {
+  title: "Activity shift categories",
+  lead: "Each action’s shifts are sorted into one of six categories from the Transition Element Framework. The catalogue shows these categories instead of the raw from → to wording.",
+  categories: [
+    {
+      id: "Type Shift",
+      definition:
+        "The activity or technology itself is replaced by a lower-carbon one.",
+      examples: ["Petrol car → electric car", "Gas boiler → heat pump"],
+    },
+    {
+      id: "Resource Shift",
+      definition:
+        "The activity stays the same but runs on a lower-carbon fuel or input.",
+      examples: [
+        "Diesel → biogas in city buses",
+        "Oil → wood chips in a heating plant",
+      ],
+    },
+    {
+      id: "Utilisation Shift",
+      definition:
+        "Less of the activity is needed, or it is shared, so it happens less often.",
+      examples: [
+        "Everyone driving alone → car-sharing",
+        "Buying new → repair and reuse",
+      ],
+    },
+    {
+      id: "Work Efficiency Shift",
+      definition: "Less work is needed to get the same result.",
+      examples: [
+        "Heating a poorly insulated building → a retrofitted building",
+        "Scattered deliveries → coordinated freight routes",
+      ],
+    },
+    {
+      id: "Resource Efficiency Shift",
+      definition: "Less of a resource is used for each unit of output.",
+      examples: [
+        "Older heat pump → more efficient heat pump",
+        "Old street lights → LED street lighting",
+      ],
+    },
+    {
+      id: "Carbon Shift",
+      definition:
+        "Carbon is captured, stored or kept in place instead of released.",
+      examples: [
+        "Waste incineration → incineration with carbon capture (CCS)",
+        "Draining wetlands → restoring them",
+      ],
+    },
+  ],
 } as const;

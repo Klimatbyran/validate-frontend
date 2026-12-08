@@ -4,7 +4,11 @@ import {
   formatConcretenessScore,
   type ActionConcretenessResult,
 } from "../lib/action-concreteness-score";
-import type { WebsiteV2ClimateTargets } from "../lib/website-v2-climate-targets";
+import type {
+  WebsiteV2ClimateTargets,
+  WebsiteV2NetZeroTarget,
+  WebsiteV2Target2030,
+} from "../lib/website-v2-climate-targets";
 import type { EmissionsVsActionsRow } from "../lib/website-v2-kpis";
 
 const pct = (share: number) => Math.round(share * 100);
@@ -16,18 +20,46 @@ function scopeNote(scope: string): string | null {
   return null;
 }
 
+const ENABLING_HINT =
+  "The municipality commits to creating the conditions for this, not to reaching it directly.";
+
+function netZeroValue(target: WebsiteV2NetZeroTarget): string {
+  return `${target.type === "CLIMATE_NEUTRAL" ? "Climate neutral" : "Net zero"} by ${target.year}`;
+}
+
+function target2030Value(target: WebsiteV2Target2030): string {
+  return `−${Math.round(target.reductionPercent)}% by 2030`;
+}
+
+function target2030Detail(target: WebsiteV2Target2030): string {
+  return [
+    target.baseYear != null
+      ? `Compared with ${target.baseYear}`
+      : "Base year not stated",
+    scopeNote(target.scope),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 function TargetCard({
   label,
   value,
   detail,
   quote,
   tone,
+  enabling = false,
+  alsoEnabling,
 }: {
   label: string;
   value: string;
   detail?: string | null;
   quote?: string;
   tone: "set" | "none" | "unknown" | "count";
+  /** The lead target is an enabling one (no direct target found). */
+  enabling?: boolean;
+  /** An enabling target shown under a direct one. */
+  alsoEnabling?: { value: string; detail?: string | null; quote: string };
 }) {
   return (
     <div className="rounded-2xl border border-gray-03/40 bg-gray-05/40 px-4 py-4 space-y-1.5">
@@ -44,11 +76,29 @@ function TargetCard({
       >
         {value}
       </div>
+      {enabling ? (
+        <p className="text-xs text-gray-02">
+          <span className="mr-1.5 rounded-full border border-orange-03/40 bg-orange-03/10 px-2 py-0.5 text-[10px] uppercase tracking-wide text-orange-02">
+            Enabling target
+          </span>
+          {ENABLING_HINT}
+        </p>
+      ) : null}
       {detail ? <p className="text-xs text-gray-02">{detail}</p> : null}
       {quote ? (
         <p className="text-xs text-gray-02 italic line-clamp-2" title={quote}>
           “{quote}”
         </p>
+      ) : null}
+      {alsoEnabling ? (
+        <div
+          className="mt-2 border-t border-gray-03/30 pt-2 text-xs text-gray-02"
+          title={`${alsoEnabling.quote}\n\n${ENABLING_HINT}`}
+        >
+          <span className="text-gray-01">Also aims to enable: </span>
+          {alsoEnabling.value}
+          {alsoEnabling.detail ? ` · ${alsoEnabling.detail}` : ""}
+        </div>
       ) : null}
     </div>
   );
@@ -61,8 +111,10 @@ export function TargetsSummaryV2({
   targets: WebsiteV2ClimateTargets | null;
   actionCount: number;
 }) {
-  const netZero = targets?.netZero ?? null;
-  const by2030 = targets?.by2030 ?? null;
+  const netZero = targets?.netZero ?? targets?.netZeroEnabling ?? null;
+  const netZeroAlso = targets?.netZero ? targets.netZeroEnabling : null;
+  const by2030 = targets?.by2030 ?? targets?.by2030Enabling ?? null;
+  const by2030Also = targets?.by2030 ? targets.by2030Enabling : null;
   const missing = targets == null ? "Not checked yet" : "None found";
   return (
     <section className="space-y-3" aria-label="Targets in the plan">
@@ -72,36 +124,37 @@ export function TargetsSummaryV2({
       <div className="grid gap-3 sm:grid-cols-3">
         <TargetCard
           label="Net-zero target"
-          value={
-            netZero
-              ? `${netZero.type === "CLIMATE_NEUTRAL" ? "Climate neutral" : "Net zero"} by ${netZero.year}`
-              : missing
-          }
+          value={netZero ? netZeroValue(netZero) : missing}
           detail={netZero ? scopeNote(netZero.scope) : null}
           quote={netZero?.text}
           tone={netZero ? "set" : targets == null ? "unknown" : "none"}
+          enabling={netZero?.enabling}
+          alsoEnabling={
+            netZeroAlso
+              ? {
+                  value: netZeroValue(netZeroAlso),
+                  detail: scopeNote(netZeroAlso.scope),
+                  quote: netZeroAlso.text,
+                }
+              : undefined
+          }
         />
         <TargetCard
           label="2030 target"
-          value={
-            by2030
-              ? `−${Math.round(by2030.reductionPercent)}% by 2030`
-              : missing
-          }
-          detail={
-            by2030
-              ? [
-                  by2030.baseYear != null
-                    ? `Compared with ${by2030.baseYear}`
-                    : "Base year not stated",
-                  scopeNote(by2030.scope),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")
-              : null
-          }
+          value={by2030 ? target2030Value(by2030) : missing}
+          detail={by2030 ? target2030Detail(by2030) : null}
           quote={by2030?.text}
           tone={by2030 ? "set" : targets == null ? "unknown" : "none"}
+          enabling={by2030?.enabling}
+          alsoEnabling={
+            by2030Also
+              ? {
+                  value: target2030Value(by2030Also),
+                  detail: target2030Detail(by2030Also),
+                  quote: by2030Also.text,
+                }
+              : undefined
+          }
         />
         <TargetCard
           label="Climate Plan Actions"
@@ -229,6 +282,7 @@ export function ClarityTransitionListV2({
 }: {
   result: ActionConcretenessResult;
 }) {
+  const [open, setOpen] = useState(false);
   const [showAll, setShowAll] = useState(false);
   const transitions = result.transitions;
   if (transitions.length === 0) {
@@ -241,55 +295,72 @@ export function ClarityTransitionListV2({
   const visible = showAll ? transitions : transitions.slice(0, INITIAL_SHIFTS);
   return (
     <div className="space-y-2">
-      <div className="text-xs text-gray-01 font-medium">
-        Most specific action per shift
-      </div>
-      <ul className="space-y-2">
-        {visible.map((t) => (
-          <li
-            key={t.transition}
-            className="rounded-xl border border-gray-03/40 bg-gray-04/40 px-3 py-2.5"
-          >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm text-gray-01">{t.transition}</span>
-              <span className="text-sm tabular-nums text-blue-03">
-                {formatConcretenessScore(t.best.score)}
-              </span>
-            </div>
-            <p className="text-xs text-gray-02 mt-0.5 line-clamp-2">
-              {t.best.measureText}
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-              {SLOTS.map((slot) => (
-                <span
-                  key={slot}
-                  className={cn(
-                    "text-[10px] uppercase rounded-full px-2 py-0.5",
-                    t.best[slot] === 1
-                      ? "bg-blue-03/15 text-blue-03"
-                      : "bg-gray-03/40 text-gray-02 line-through",
-                  )}
-                >
-                  {slot}
-                </span>
-              ))}
-              {t.measureCount > 1 ? (
-                <span className="text-[10px] text-gray-02 ml-auto">
-                  best of {t.measureCount} actions
-                </span>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ul>
-      {transitions.length > INITIAL_SHIFTS ? (
-        <button
-          type="button"
-          onClick={() => setShowAll((v) => !v)}
-          className="text-xs text-blue-03 hover:underline"
-        >
-          {showAll ? "Show fewer" : `Show all ${transitions.length} shifts`}
-        </button>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-2 text-left"
+      >
+        <span className="text-xs text-gray-01 font-medium">
+          Most specific action per shift{" "}
+          <span className="text-gray-02 tabular-nums">
+            ({transitions.length})
+          </span>
+        </span>
+        <span className="text-xs text-blue-03 shrink-0">
+          {open ? "Hide" : "Show"}
+        </span>
+      </button>
+      {open ? (
+        <>
+          <ul className="space-y-2">
+            {visible.map((t) => (
+              <li
+                key={t.transition}
+                className="rounded-xl border border-gray-03/40 bg-gray-04/40 px-3 py-2.5"
+              >
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-sm text-gray-01">{t.transition}</span>
+                  <span className="text-sm tabular-nums text-blue-03">
+                    {formatConcretenessScore(t.best.score)}
+                  </span>
+                </div>
+                <p className="text-xs text-gray-02 mt-0.5 line-clamp-2">
+                  {t.best.measureText}
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  {SLOTS.map((slot) => (
+                    <span
+                      key={slot}
+                      className={cn(
+                        "text-[10px] uppercase rounded-full px-2 py-0.5",
+                        t.best[slot] === 1
+                          ? "bg-blue-03/15 text-blue-03"
+                          : "bg-gray-03/40 text-gray-02 line-through",
+                      )}
+                    >
+                      {slot}
+                    </span>
+                  ))}
+                  {t.measureCount > 1 ? (
+                    <span className="text-[10px] text-gray-02 ml-auto">
+                      best of {t.measureCount} actions
+                    </span>
+                  ) : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+          {transitions.length > INITIAL_SHIFTS ? (
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              className="text-xs text-blue-03 hover:underline"
+            >
+              {showAll ? "Show fewer" : `Show all ${transitions.length} shifts`}
+            </button>
+          ) : null}
+        </>
       ) : null}
     </div>
   );

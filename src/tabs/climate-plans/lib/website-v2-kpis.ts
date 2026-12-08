@@ -24,6 +24,11 @@ import {
   type SectorFocusRow,
 } from "./website-kpis";
 import type { SectorYearEmissions } from "./explore-types";
+import {
+  ACTIVITY_SHIFT_TYPES,
+  normalizeActivityShiftType,
+  type ActivityShiftTypeId,
+} from "./explore-shift-balance";
 
 export interface WebsiteV2PlaceBundle {
   record: ExploreMunicipalityRecord;
@@ -103,13 +108,8 @@ export interface MeasureBrowseRow {
   sectors: Array<TefSectorId | "other">;
   exactTefLabels: string[];
   impliedTefCount: number;
-  /**
-   * Activity shifts on the measure, labeled as "from → to" when both sides
-   * exist. These are the shifts themselves — not a separate "flow" concept.
-   */
-  activityShifts: string[];
-  /** Distinct shift_from values (grouping axis when browsing by shift). */
-  shiftFromLabels: string[];
+  /** Distinct activity-shift categories on the measure, in Type Balance order. */
+  shiftCategories: ActivityShiftTypeId[];
 }
 
 export function browseMeasures(
@@ -123,17 +123,13 @@ export function browseMeasures(
     const sectors = new Set<TefSectorId | "other">();
     const exactTefLabels: string[] = [];
     let impliedTefCount = 0;
-    const activityShifts = new Set<string>();
-    const shiftFromLabels = new Set<string>();
+    const categories = new Set<ActivityShiftTypeId>();
 
     // Same evidence as biggest-source fit: gate domains + catalogue matches
     // on the measure's own activity_shifts (explicit and implied).
     for (const shift of measure.activity_shifts ?? []) {
-      const from = shift.shift_from?.trim();
-      const to = shift.shift_to?.trim();
-      if (from) shiftFromLabels.add(from);
-      if (from && to) activityShifts.add(`${from} → ${to}`);
-      else if (from) activityShifts.add(from);
+      const category = normalizeActivityShiftType(shift.type);
+      if (category) categories.add(category);
       const gated = tefSectorFromGateDomain(
         shift.transition_element_gate_domain,
       );
@@ -165,8 +161,7 @@ export function browseMeasures(
       sectors: [...sectors],
       exactTefLabels,
       impliedTefCount,
-      activityShifts: [...activityShifts],
-      shiftFromLabels: [...shiftFromLabels],
+      shiftCategories: ACTIVITY_SHIFT_TYPES.filter((id) => categories.has(id)),
     };
   });
 }
@@ -223,31 +218,29 @@ export function groupMeasuresBySector(rows: MeasureBrowseRow[]): Array<{
     }));
 }
 
-/**
- * Group measures by primary activity-shift `shift_from` only.
- * Do not group by destination (`shift_to`) or invent a separate flow label.
- */
-export function groupMeasuresByActivityShiftFrom(
-  rows: MeasureBrowseRow[],
-): Array<{
-  shiftFromId: string;
+export const NO_SHIFT_CATEGORY = "No shift category";
+
+/** Group measures by shift category; a measure with several appears in each. */
+export function groupMeasuresByShiftCategory(rows: MeasureBrowseRow[]): Array<{
+  categoryId: ActivityShiftTypeId | typeof NO_SHIFT_CATEGORY;
   label: string;
   rows: MeasureBrowseRow[];
 }> {
-  const buckets = new Map<string, MeasureBrowseRow[]>();
-  for (const row of rows) {
-    const key = row.shiftFromLabels[0] ?? "No activity shift extracted";
-    const list = buckets.get(key) ?? [];
-    list.push(row);
-    buckets.set(key, list);
-  }
-  return [...buckets.entries()]
-    .sort(([a], [b]) => a.localeCompare(b, "sv"))
-    .map(([label, grouped]) => ({
-      shiftFromId: label,
-      label,
-      rows: grouped,
-    }));
+  const groups: Array<{
+    categoryId: ActivityShiftTypeId | typeof NO_SHIFT_CATEGORY;
+    label: string;
+    rows: MeasureBrowseRow[];
+  }> = ACTIVITY_SHIFT_TYPES.map((id) => ({
+    categoryId: id,
+    label: id,
+    rows: rows.filter((row) => row.shiftCategories.includes(id)),
+  }));
+  groups.push({
+    categoryId: NO_SHIFT_CATEGORY,
+    label: NO_SHIFT_CATEGORY,
+    rows: rows.filter((row) => row.shiftCategories.length === 0),
+  });
+  return groups.filter((group) => group.rows.length > 0);
 }
 
 export function buildWebsiteV2PlaceBundle(

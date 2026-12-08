@@ -9,6 +9,7 @@ import {
 } from "./website-visuals-mocks";
 import {
   ACTION_CONCRETENESS_METHODOLOGY,
+  ACTIVITY_SHIFT_CATEGORY_GUIDE,
   WEBSITE_V2_KPI_READING_GUIDE,
 } from "../lib/action-concreteness-methodology";
 import {
@@ -24,7 +25,7 @@ import {
   focusMatchChipLabel,
   focusMatchMapValue,
   groupExactTefsBySector,
-  groupMeasuresByActivityShiftFrom,
+  groupMeasuresByShiftCategory,
   groupMeasuresBySector,
   type WebsiteV2PlaceBundle,
 } from "../lib/website-v2-kpis";
@@ -46,7 +47,7 @@ type BrowseLayout = "sectors" | "shifts" | "list";
 
 const BROWSE_LAYOUT_OPTIONS: { id: BrowseLayout; label: string }[] = [
   { id: "sectors", label: "By sector" },
-  { id: "shifts", label: "By activity shift" },
+  { id: "shifts", label: "By shift category" },
   { id: "list", label: "Flat list" },
 ];
 
@@ -251,6 +252,27 @@ export function MethodologyDeepDive({
             ))}
           </ol>
           <div>
+            <div className="text-sm text-gray-01 font-medium">
+              {ACTIVITY_SHIFT_CATEGORY_GUIDE.title}
+            </div>
+            <p className="text-sm text-gray-02 mt-1 leading-relaxed">
+              {ACTIVITY_SHIFT_CATEGORY_GUIDE.lead}
+            </p>
+            <dl className="mt-3 grid gap-3 md:grid-cols-2">
+              {ACTIVITY_SHIFT_CATEGORY_GUIDE.categories.map((category) => (
+                <div key={category.id} className="text-sm">
+                  <dt className="text-gray-01 font-medium">{category.id}</dt>
+                  <dd className="text-gray-02 mt-0.5">
+                    {category.definition}
+                    <span className="block text-xs mt-0.5">
+                      e.g. {category.examples.join("; ")}
+                    </span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <div>
             <div className="text-sm text-gray-01 font-medium mb-2">Caveats</div>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-02">
               {ACTION_CONCRETENESS_METHODOLOGY.caveats.map((c) => (
@@ -288,7 +310,7 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
     [measureRows],
   );
   const shiftFromGroups = useMemo(
-    () => groupMeasuresByActivityShiftFrom(measureRows),
+    () => groupMeasuresByShiftCategory(measureRows),
     [measureRows],
   );
   const tefGroups = useMemo(
@@ -385,8 +407,8 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
           </div>
           {mode === "measures" && layout === "shifts" ? (
             <p className="text-xs text-gray-02">
-              Grouped by activity-shift from (what the plan is moving away
-              from). Destinations stay on each card — they are not a group axis.
+              Grouped by activity shift category. An action with shifts in
+              several categories appears under each.
             </p>
           ) : null}
 
@@ -405,7 +427,7 @@ function ExpandableCatalogue({ bundle }: { bundle: WebsiteV2PlaceBundle }) {
                   (group) => (
                     <SectorBlock
                       key={
-                        "sectorId" in group ? group.sectorId : group.shiftFromId
+                        "sectorId" in group ? group.sectorId : group.categoryId
                       }
                       title={group.label}
                       count={group.rows.length}
@@ -516,7 +538,7 @@ function MeasureTile({
     ["When", m.intervention_when],
     ["How", m.intervention_how],
   ] as const;
-  const shiftChips = row.activityShifts;
+  const categories = row.shiftCategories;
   return (
     <article className="rounded-2xl border border-gray-03/40 bg-gray-04/60 px-3.5 py-3 space-y-2">
       <p className="text-sm text-gray-01 leading-snug">{m.measure_text}</p>
@@ -541,29 +563,24 @@ function MeasureTile({
           );
         })}
       </div>
-      {shiftChips.length > 0 ? (
+      {categories.length > 0 ? (
         <div className="space-y-1">
           <div className="text-[10px] uppercase tracking-wide text-gray-02">
-            Activity shift
+            Activity shift category
           </div>
           <div className="flex flex-wrap gap-1.5">
-            {shiftChips.slice(0, 3).map((shift) => (
+            {categories.map((category) => (
               <span
-                key={shift}
+                key={category}
                 className="text-[11px] px-2 py-0.5 rounded-md border border-orange-03/40 text-orange-02 bg-orange-03/10"
               >
-                {shift}
+                {category}
               </span>
             ))}
-            {shiftChips.length > 3 ? (
-              <span className="text-[11px] text-gray-02">
-                +{shiftChips.length - 3}
-              </span>
-            ) : null}
           </div>
         </div>
       ) : showEmptyShiftHint ? (
-        <p className="text-[11px] text-gray-02">No activity shift extracted</p>
+        <p className="text-[11px] text-gray-02">No shift category</p>
       ) : null}
       {row.exactTefLabels.length > 0 ? (
         <p className="text-[11px] text-gray-02 truncate">

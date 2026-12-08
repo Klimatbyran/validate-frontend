@@ -43,7 +43,12 @@ describe("pickWebsiteV2ClimateTargets", () => {
   it("returns empty targets when classified but none found", () => {
     expect(
       pickWebsiteV2ClimateTargets({ climateTargetCount: 0, goals: [] }),
-    ).toEqual({ netZero: null, by2030: null });
+    ).toEqual({
+      netZero: null,
+      netZeroEnabling: null,
+      by2030: null,
+      by2030Enabling: null,
+    });
   });
 
   it("prefers territorial net zero, then the earliest year", () => {
@@ -84,28 +89,33 @@ describe("pickWebsiteV2ClimateTargets", () => {
     });
   });
 
-  it("prefers a direct target over an equally ranked enabling one", () => {
-    const enabling = goal({
-      targetType: "NET_ZERO",
-      targetYear: 2040,
-      enablingTarget: true,
-      sourceQuote: "enabling",
+  it("keeps enabling targets apart from direct ones", () => {
+    const targets = pickWebsiteV2ClimateTargets({
+      climateTargetCount: 3,
+      goals: [
+        goal({
+          targetType: "CLIMATE_NEUTRAL",
+          targetYear: 2040,
+          scope: "CONSUMPTION",
+          enablingTarget: true,
+          sourceQuote: "enabling",
+        }),
+        goal({
+          targetType: "CLIMATE_NEUTRAL",
+          targetYear: 2045,
+          sourceQuote: "direct",
+        }),
+        reduce2030(50, { enablingTarget: true }),
+      ],
     });
-    const direct = goal({
-      targetType: "CLIMATE_NEUTRAL",
-      targetYear: 2040,
-      sourceQuote: "direct",
+    expect(targets?.netZero).toMatchObject({ year: 2045, enabling: false });
+    expect(targets?.netZeroEnabling).toMatchObject({
+      year: 2040,
+      enabling: true,
+      scope: "CONSUMPTION",
     });
-    for (const goals of [
-      [enabling, direct],
-      [direct, enabling],
-    ]) {
-      const targets = pickWebsiteV2ClimateTargets({
-        climateTargetCount: 2,
-        goals,
-      });
-      expect(targets?.netZero?.text).toBe("direct");
-    }
+    expect(targets?.by2030).toBeNull();
+    expect(targets?.by2030Enabling?.reductionPercent).toBe(50);
   });
 
   it("accepts a padded % unit for the 2030 target", () => {

@@ -24,9 +24,12 @@ export interface WebsiteV2Target2030 {
   text: string;
 }
 
+/** Direct targets lead; enabling ("create the conditions for") ones are kept apart. */
 export interface WebsiteV2ClimateTargets {
   netZero: WebsiteV2NetZeroTarget | null;
+  netZeroEnabling: WebsiteV2NetZeroTarget | null;
   by2030: WebsiteV2Target2030 | null;
+  by2030Enabling: WebsiteV2Target2030 | null;
 }
 
 const SCOPE_RANK: Record<string, number> = {
@@ -54,8 +57,6 @@ function pickBest<T extends QuantifiedGoal>(
       (a, b) =>
         scopeRank(a.scope) - scopeRank(b.scope) ||
         tieBreak(a, b) ||
-        // Direct commitments before enabling ones, then a stable text order.
-        Number(a.enablingTarget) - Number(b.enablingTarget) ||
         a.sourceQuote.localeCompare(b.sourceQuote, "sv"),
     )[0] ?? null
   );
@@ -110,8 +111,12 @@ export function pickWebsiteV2ClimateTargets(
   record: Pick<ExploreMunicipalityRecord, "climateTargetCount" | "goals">,
 ): WebsiteV2ClimateTargets | null {
   if (record.climateTargetCount == null) return null;
+  const direct = record.goals.filter((g) => !g.enablingTarget);
+  const enabling = record.goals.filter((g) => g.enablingTarget);
   return {
-    netZero: pickNetZeroTarget(record.goals),
-    by2030: pickTarget2030(record.goals),
+    netZero: pickNetZeroTarget(direct),
+    netZeroEnabling: pickNetZeroTarget(enabling),
+    by2030: pickTarget2030(direct),
+    by2030Enabling: pickTarget2030(enabling),
   };
 }
