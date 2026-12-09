@@ -205,7 +205,9 @@ interface MunicipalityGroup {
 function getLastRanAt(plan: ClimatePipelinePlan): string | null {
   return plan.pipelineSteps.reduce<string | null>(
     (latest, s) =>
-      !latest || new Date(s.startedAt) > new Date(latest) ? s.startedAt : latest,
+      !latest || new Date(s.startedAt) > new Date(latest)
+        ? s.startedAt
+        : latest,
     null,
   );
 }
@@ -284,7 +286,10 @@ function PlanRow({
   isRerunning,
 }: PlanRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(plan.garboThreadId);
+  const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(
+    plan.garboThreadId,
+    { pipelineStarted: plan.pipelineSteps.length > 0 },
+  );
 
   // pipelineSteps is ordered newest-first per step. Group all runs per step
   // so the pill can show the latest status plus an isRerun flag when a step
@@ -532,10 +537,7 @@ export function ClimatePipelineTab() {
       let changed = false;
       const next = new Map(prev);
       for (const plan of plans) {
-        if (
-          next.has(plan.id) &&
-          next.get(plan.id) !== plan.garboThreadId
-        ) {
+        if (next.has(plan.id) && next.get(plan.id) !== plan.garboThreadId) {
           next.delete(plan.id);
           changed = true;
         }

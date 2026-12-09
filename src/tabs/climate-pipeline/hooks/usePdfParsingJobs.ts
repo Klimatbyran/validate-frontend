@@ -70,23 +70,51 @@ export function toQueueJobPlaceholder(job: PdfParsingJob): QueueJob {
   };
 }
 
-const POLL_MS = 5000;
+export const POLL_MS = 5000;
 
-/** Latest job per PDF-parsing queue for a given garbo threadId. Polls
- * every 5s (same interval useClimatePipelinePlans uses) while any tracked
- * job is still waiting/processing, same as the rest of this view — a
- * single fetch on mount used to be enough back when this step always
- * completed well before anyone looked, but the municipality-sources
- * registry's Run button put people watching this tab from the moment a
- * run starts, so a status that never updates past "waiting" reads as
- * broken even though the job finished seconds later. Stops polling once
- * every job has completed or failed, so a finished run doesn't poll
- * forever. */
-export function usePdfParsingJobs(threadId: string | null | undefined) {
+/** Consecutive empty (or failed) answers after which polling gives up:
+ * ~2 minutes at POLL_MS. A run that was just started gets its PDF job
+ * queued within seconds, so a longer run of empty answers means there is
+ * nothing to wait for -- typically the run's jobs were already pruned from
+ * Redis by pipeline-api's retention, and they will never come back. */
+export const MAX_EMPTY_POLLS = 24;
+
+export interface UsePdfParsingJobsOptions {
+  /** The plan's own pipeline has already started (it has pipelineSteps), so
+   * PDF parsing is necessarily over: fetch once for the pills, never poll. */
+  pipelineStarted?: boolean;
+}
+
+/** Latest job per PDF-parsing queue for a given garbo threadId.
+ *
+ * Polls every 5s while a run is in flight: the municipality-sources
+ * registry's Run button puts people on this tab from the moment a run
+ * starts, when the PDF job may not even be queued yet -- so an empty first
+ * answer must keep polling until the job shows up, or the pills stay on
+ * "waiting" although the job finished seconds later.
+ *
+ * Polling stops once every job has completed or failed, once the plan's
+ * pipeline has started (see UsePdfParsingJobsOptions), or after
+ * MAX_EMPTY_POLLS empty answers in a row. That last stop matters: every
+ * row of the Climate pipeline tab runs this hook, and for older plans the
+ * garbo jobs have been pruned, so the answer stays empty forever. Without
+ * the cap each such row polled every 5s for as long as the tab stayed open
+ * -- and each poll makes pipeline-api read every job in the PDF queues
+ * from Redis, which on 2026-12-09 meant ~100 GB/h out of Redis and a Redis
+ * that the node OOM-killed over and over. Polling also pauses while the
+ * browser tab is hidden. */
+export function usePdfParsingJobs(
+  threadId: string | null | undefined,
+  { pipelineStarted = false }: UsePdfParsingJobsOptions = {},
+) {
   const [jobsByQueue, setJobsByQueue] = useState<Map<string, PdfParsingJob>>(
     new Map(),
   );
   const [isLoading, setIsLoading] = useState(false);
+  const [emptyPolls, setEmptyPolls] = useState(0);
+  const [isPageVisible, setIsPageVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden,
+  );
 
   const fetchJobs = useCallback(async () => {
     if (!threadId) {
@@ -110,16 +138,26 @@ export function usePdfParsingJobs(threadId: string | null | undefined) {
         }
       }
       setJobsByQueue(latestByQueue);
+      setEmptyPolls((n) => (latestByQueue.size === 0 ? n + 1 : 0));
     } catch {
       setJobsByQueue(new Map());
+      setEmptyPolls((n) => n + 1);
     } finally {
       setIsLoading(false);
     }
   }, [threadId]);
 
   useEffect(() => {
+    setEmptyPolls(0);
     fetchJobs();
   }, [fetchJobs]);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onChange = () => setIsPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onChange);
+    return () => document.removeEventListener("visibilitychange", onChange);
+  }, []);
 
   const isSettled =
     jobsByQueue.size > 0 &&
@@ -128,12 +166,19 @@ export function usePdfParsingJobs(threadId: string | null | undefined) {
         derivePdfJobStatus(job) === "completed" ||
         derivePdfJobStatus(job) === "failed",
     );
+  const gaveUp = emptyPolls >= MAX_EMPTY_POLLS;
+  const shouldPoll =
+    Boolean(threadId) &&
+    !isSettled &&
+    !pipelineStarted &&
+    !gaveUp &&
+    isPageVisible;
 
   useEffect(() => {
-    if (!threadId || isSettled) return;
+    if (!shouldPoll) return;
     const timer = window.setInterval(fetchJobs, POLL_MS);
     return () => window.clearInterval(timer);
-  }, [threadId, isSettled, fetchJobs]);
+  }, [shouldPoll, fetchJobs]);
 
   return { jobsByQueue, isLoading, refresh: fetchJobs };
 }
