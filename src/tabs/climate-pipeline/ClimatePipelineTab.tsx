@@ -284,7 +284,10 @@ function PlanRow({
   isRerunning,
 }: PlanRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(plan.garboThreadId);
+  const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(
+    plan.garboThreadId,
+    { pipelineStarted: plan.pipelineSteps.length > 0 },
+  );
 
   // pipelineSteps is ordered newest-first per step. Group all runs per step
   // so the pill can show the latest status plus an isRerun flag when a step
