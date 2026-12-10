@@ -189,7 +189,8 @@
     "addPlanTitlePlaceholder": "e.g. Klimatstrategi 2025–2030",
     "addFieldUrlRequired": "Url",
     "addFieldAdoptedYearRequired": "Adopted year",
-    "addLoginRequired": "Log in to add a document"
+    "addLoginRequired": "Log in to add a document",
+    "searchPlaceholder": "Search municipality…"
   },
   "shadowTaxonomy": {
     "title": "Shadow taxonomy",

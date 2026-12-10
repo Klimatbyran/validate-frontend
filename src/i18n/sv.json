@@ -189,7 +189,8 @@
     "addPlanTitlePlaceholder": "t.ex. Klimatstrategi 2025–2030",
     "addFieldUrlRequired": "Url",
     "addFieldAdoptedYearRequired": "Antagandeår",
-    "addLoginRequired": "Logga in för att lägga till ett dokument"
+    "addLoginRequired": "Logga in för att lägga till ett dokument",
+    "searchPlaceholder": "Sök kommun…"
   },
   "shadowTaxonomy": {
     "title": "Skuggtaxonomi",

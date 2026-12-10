@@ -12,6 +12,7 @@ import {
   HelpCircle,
   ChevronRight,
   ChevronDown,
+  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/ui/button";
@@ -943,6 +944,7 @@ export function MunicipalitySourcesTab() {
   const [created, setCreated] = useState<MunicipalitySource[]>([]);
   const [needsUrlOnly, setNeedsUrlOnly] = useState(false);
   // "" = all, "attention" = ATTENTION_STATES, else one run state.
+  const [search, setSearch] = useState("");
   const [runStateFilter, setRunStateFilter] = useState<
     "" | "attention" | MunicipalitySourceRunState
   >("");
@@ -996,6 +998,12 @@ export function MunicipalitySourcesTab() {
   ];
   const allRows = merged.map((s) => overrides.get(s.id) ?? s);
   let rows = allRows;
+  const searchTerm = search.trim().toLocaleLowerCase("sv");
+  if (searchTerm) {
+    rows = rows.filter((r) =>
+      r.municipality.toLocaleLowerCase("sv").includes(searchTerm),
+    );
+  }
   if (needsUrlSnapshot) {
     rows = rows.filter((r) => needsUrlSnapshot.has(r.id));
   }
@@ -1174,6 +1182,17 @@ export function MunicipalitySourcesTab() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
+        <label className="relative flex items-center">
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-gray-02" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("municipalitySources.searchPlaceholder")}
+            aria-label={t("municipalitySources.searchPlaceholder")}
+            className="h-9 w-56 rounded-md border border-gray-03 bg-gray-04/40 pl-8 pr-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+          />
+        </label>
         <label className="text-xs text-gray-02 flex items-center gap-2">
           {t("municipalitySources.filterCounty")}
           <select
