@@ -3,6 +3,7 @@
 
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
+import { mapPool } from "./explore-plans-api";
 import type {
   Measure,
   ActivityShift,
@@ -163,6 +164,9 @@ function toExplorerMeasure(m: ApiExtractedMeasure): Measure {
   };
 }
 
+/** Parallel GET /plans/:id requests -- keep low to bound API peak memory. */
+const PLAN_DETAIL_CONCURRENCY = 2;
+
 /** Fetches every plan that's been through scoreMeasures and returns them as
  * MunicipalityMeasures[]. Returns [] (not a thrown error) if the pipeline
  * API is unreachable. */
@@ -179,12 +183,17 @@ export async function fetchPipelineMeasures(): Promise<MunicipalityMeasures[]> {
       ),
     );
 
-    const details = await Promise.all(
-      scored.map(async (p) => {
+    // A few at a time: each GET /plans/:id is a whole plan (markdown,
+    // reviews, every measure with its shifts), and firing them all at once
+    // ran the API out of heap.
+    const details = await mapPool(
+      scored,
+      PLAN_DETAIL_CONCURRENCY,
+      async (p) => {
         const detailRes = await garboAuthFetch(`${base}/plans/${p.id}`);
         if (!detailRes.ok) return null;
         return (await detailRes.json()) as ApiPlanDetail;
-      }),
+      },
     );
 
     return details
