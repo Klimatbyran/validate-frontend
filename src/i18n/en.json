@@ -188,7 +188,8 @@
     "addKindCompanionHint": "Shown under the municipality's plan. Note: a companion with a newer year than the plan becomes the website plan, so leave the year empty unless that's intended.",
     "addPlanTitlePlaceholder": "e.g. Klimatstrategi 2025–2030",
     "addFieldUrlRequired": "Url",
-    "addFieldAdoptedYearRequired": "Adopted year"
+    "addFieldAdoptedYearRequired": "Adopted year",
+    "addLoginRequired": "Log in to add a document"
   },
   "shadowTaxonomy": {
     "title": "Shadow taxonomy",

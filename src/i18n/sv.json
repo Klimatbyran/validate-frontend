@@ -188,7 +188,8 @@
     "addKindCompanionHint": "Visas under kommunens plan. Obs: ett medföljande dokument med nyare år än planen blir planen på webbplatsen, så lämna året tomt om det inte är meningen.",
     "addPlanTitlePlaceholder": "t.ex. Klimatstrategi 2025–2030",
     "addFieldUrlRequired": "Url",
-    "addFieldAdoptedYearRequired": "Antagandeår"
+    "addFieldAdoptedYearRequired": "Antagandeår",
+    "addLoginRequired": "Logga in för att lägga till ett dokument"
   },
   "shadowTaxonomy": {
     "title": "Skuggtaxonomi",

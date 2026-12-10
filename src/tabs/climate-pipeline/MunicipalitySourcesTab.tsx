@@ -24,6 +24,7 @@ import {
   DataTableBody,
 } from "@/ui/data-table";
 import { useI18n } from "@/contexts/I18nContext";
+import { useAuth } from "@/hooks/useAuth";
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import {
   useMunicipalitySources,
@@ -963,6 +964,18 @@ export function MunicipalitySourcesTab() {
     new Set(),
   );
   const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
+  // Saving a document needs a login, so the form only opens for a
+  // logged-in user; anyone else is sent to log in first (and comes back
+  // here), instead of filling in the form and failing on save.
+  const { isAuthenticated, login } = useAuth();
+  const openAddDocument = (municipality: string | null) => {
+    if (!isAuthenticated) {
+      login();
+      return;
+    }
+    if (municipality) setAddFor(municipality);
+    else setIsAddOpen(true);
+  };
 
   const needsUrl = (r: MunicipalitySource) => r.source !== "seed" && !r.url;
 
@@ -1138,7 +1151,12 @@ export function MunicipalitySourcesTab() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => setIsAddOpen(true)}
+            onClick={() => openAddDocument(null)}
+            title={
+              isAuthenticated
+                ? undefined
+                : t("municipalitySources.addLoginRequired")
+            }
           >
             <Plus className="w-4 h-4 mr-1.5" />
             {t("municipalitySources.addDocument")}
@@ -1312,7 +1330,7 @@ export function MunicipalitySourcesTab() {
                       source={group.head}
                       variant="head"
                       isWebsitePlan={group.headIsWebsitePlan}
-                      onAddDocument={() => setAddFor(group.municipality)}
+                      onAddDocument={() => openAddDocument(group.municipality)}
                       onChanged={handleChanged}
                     />
                     {group.current.map((source) => (
