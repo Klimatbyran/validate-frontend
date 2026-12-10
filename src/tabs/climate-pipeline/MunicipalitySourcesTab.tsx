@@ -1023,6 +1023,16 @@ export function MunicipalitySourcesTab() {
   const currentPlanIds = new Set(currentPlans.map((r) => r.id));
   const primaryFoundCount = currentPlans.length;
   const groups = groupRegistryRows(rows, allRows);
+  // "On the website" only says something when the municipality has more
+  // than one document to choose between; with a single row it would sit
+  // on nearly every line.
+  const rowCountByMunicipality = new Map<string, number>();
+  for (const r of allRows) {
+    rowCountByMunicipality.set(
+      r.municipality,
+      (rowCountByMunicipality.get(r.municipality) ?? 0) + 1,
+    );
+  }
   // Matches the snapshot while the filter is on, so the count next to the
   // checkbox never disagrees with how many rows are actually showing —
   // live otherwise, so toggling it on reflects the true current count.
@@ -1348,7 +1358,11 @@ export function MunicipalitySourcesTab() {
                     <MunicipalityRow
                       source={group.head}
                       variant="head"
-                      isWebsitePlan={group.headIsWebsitePlan}
+                      isWebsitePlan={
+                        group.headIsWebsitePlan &&
+                        (rowCountByMunicipality.get(group.municipality) ?? 0) >
+                          1
+                      }
                       onAddDocument={() => openAddDocument(group.municipality)}
                       onChanged={handleChanged}
                     />
