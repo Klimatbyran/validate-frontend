@@ -447,6 +447,19 @@ export function DocumentReferencesList({
   );
 }
 
+/** Marks a commitment that an add-on run (supplementCommitments) added
+ * after the plan's full extraction. */
+function AddedFlag() {
+  return (
+    <span
+      className="rounded-full bg-green-03/15 px-1.5 py-0.5 text-[10px] font-medium text-green-03"
+      title="Added by an add-on run (Add missing commitments), not by the plan's full extraction"
+    >
+      added
+    </span>
+  );
+}
+
 export function CommitmentsList({
   commitments,
   documentReferences,
@@ -471,6 +484,8 @@ export function CommitmentsList({
    * endpoint to save a correction to (e.g. classifyCommitmentHistoric),
    * so the UI never implies an editability it doesn't actually have. */
   readOnly = false,
+  /** Commitments an add-on run added; they get an "added" badge. */
+  addedIds,
 }: {
   commitments: Commitment[];
   documentReferences?: DocumentReference[];
@@ -493,6 +508,7 @@ export function CommitmentsList({
   focusGroup?: boolean;
   optionCommitments?: Commitment[];
   readOnly?: boolean;
+  addedIds?: Set<string>;
 }) {
   const optionsSource = optionCommitments ?? commitments;
   // Declared before the early return below so it's called unconditionally
@@ -551,6 +567,7 @@ export function CommitmentsList({
               {c.stableId}
             </span>
             <FoundInDocumentFlag unverified={c.unverified} />
+            {addedIds?.has(c.id) && <AddedFlag />}
             {c.fromRecoveredImage && <ImageSourceFlag />}
             {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
             {c.historic && (
@@ -686,6 +703,7 @@ export function CommitmentsList({
               {c.stableId}
             </span>
             <FoundInDocumentFlag unverified={c.unverified} />
+            {addedIds?.has(c.id) && <AddedFlag />}
             {c.fromRecoveredImage && <ImageSourceFlag />}
             {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
             {c.historic && (
@@ -819,6 +837,7 @@ export function CommitmentsList({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span className="font-mono text-xs text-gray-02">{c.stableId}</span>
           <FoundInDocumentFlag unverified={c.unverified} />
+          {addedIds?.has(c.id) && <AddedFlag />}
           {c.fromRecoveredImage && <ImageSourceFlag />}
           {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
           {c.historic && (

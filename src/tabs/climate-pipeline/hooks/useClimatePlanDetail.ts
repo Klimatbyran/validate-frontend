@@ -28,6 +28,9 @@ export interface TableRowField {
 export interface Commitment {
   id: string;
   stableId: string;
+  /** When the row was created -- tells an add-on run's additions apart
+   * (see lib/supplementRun.ts). */
+  createdAt?: string;
   section: string;
   text: string;
   context: string;
@@ -254,6 +257,7 @@ export interface ExtractedMeasure {
   measureText: string;
   climateRelevanceScore: "high" | "mid" | "low";
   score: MeasureScore | null;
+  createdAt?: string;
 }
 
 /** A picture docling recovered from the source PDF — its layout model
