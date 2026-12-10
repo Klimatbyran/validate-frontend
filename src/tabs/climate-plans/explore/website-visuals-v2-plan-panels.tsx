@@ -171,8 +171,10 @@ export function TargetsSummaryV2({
 
 export function EmissionsVsActionsChartV2({
   rows,
+  coverage,
 }: {
   rows: EmissionsVsActionsRow[];
+  coverage: number | null;
 }) {
   if (rows.length === 0) {
     return (
@@ -181,7 +183,7 @@ export function EmissionsVsActionsChartV2({
       </p>
     );
   }
-  const largest = rows.find((r) => r.isLargestSource) ?? null;
+  const covered = rows.filter((r) => r.covered);
   const anyActions = rows.some((r) => r.measureCount > 0);
   const scale = Math.max(
     ...rows.map((r) => Math.max(r.emissionShare, r.actionShare)),
@@ -190,13 +192,13 @@ export function EmissionsVsActionsChartV2({
 
   return (
     <div className="space-y-3">
-      {largest ? (
-        <p className="text-sm text-gray-01">
-          {anyActions
-            ? `${largest.label} causes ${pct(largest.emissionShare)}% of local emissions in these sectors and gets ${pct(largest.actionShare)}% of the plan’s sector-linked actions.`
-            : "None of the plan’s actions could be linked to an emission sector yet."}
-        </p>
-      ) : null}
+      <p className="text-sm text-gray-01">
+        {!anyActions
+          ? "None of the plan’s actions could be linked to an emission sector yet."
+          : covered.length === 0
+            ? "No sector has 2 or more specific activity shifts yet, so no emissions count as covered."
+            : `Specific actions cover ${pct(coverage ?? 0)}% of local emissions in these sectors: ${covered.map((r) => r.label).join(", ")}.`}
+      </p>
       <div
         role="group"
         aria-label="Diverging bar chart: each sector’s share of local emissions in these sectors on the left and share of the plan’s sector-linked actions on the right"
@@ -213,24 +215,26 @@ export function EmissionsVsActionsChartV2({
             key={row.sectorId}
             className={cn(
               "rounded-md px-2 py-1 text-sm",
-              row.isLargestSource && "bg-gray-03/40",
+              row.covered && "bg-blue-03/10",
             )}
           >
             <div className="mb-0.5 flex items-center justify-center gap-2 text-xs">
               <span
                 className={
-                  row.isLargestSource
-                    ? "text-gray-01 font-medium"
-                    : "text-gray-02"
+                  row.covered ? "text-gray-01 font-medium" : "text-gray-02"
                 }
               >
                 {row.label}
               </span>
-              {row.isLargestSource ? (
-                <span className="rounded-full border border-orange-02/40 px-1.5 text-[10px] uppercase tracking-wide text-orange-02">
-                  Largest source
+              {row.covered ? (
+                <span className="rounded-full border border-blue-03/40 px-1.5 text-[10px] uppercase tracking-wide text-blue-03">
+                  Covered
                 </span>
               ) : null}
+              <span className="text-[10px] tabular-nums text-gray-02">
+                {row.specificShiftCount} specific shift
+                {row.specificShiftCount === 1 ? "" : "s"}
+              </span>
             </div>
             <div className="grid grid-cols-2 items-center">
               <div className="flex items-center justify-end gap-1.5 border-r border-gray-01/60 pr-1 h-5">
@@ -241,7 +245,7 @@ export function EmissionsVsActionsChartV2({
                   aria-hidden
                   className={cn(
                     "h-3 rounded-l",
-                    row.isLargestSource ? "bg-gray-01/70" : "bg-gray-02/50",
+                    row.covered ? "bg-gray-01/70" : "bg-gray-02/50",
                   )}
                   style={{ width: `${(row.emissionShare / scale) * 80}%` }}
                 />
@@ -268,9 +272,11 @@ export function EmissionsVsActionsChartV2({
         ))}
       </div>
       <p className="text-[11px] text-gray-02">
-        Emissions share = share of local emissions that map to these sectors.
-        Action share = actions linked to a sector ÷ all sector links. An action
-        linked to two sectors counts in both.
+        Emissions share = share of local emissions that map to these sectors
+        (international transport, work machinery and product use left out).
+        Action share = actions linked to a sector ÷ all sector links; an action
+        linked to two sectors counts in both. Covered = at least 2 specific
+        shifts in the sector.
       </p>
     </div>
   );

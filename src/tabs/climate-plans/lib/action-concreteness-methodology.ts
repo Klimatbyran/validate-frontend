@@ -22,7 +22,7 @@ export const ACTION_CONCRETENESS_METHODOLOGY = {
     "PDF extraction quality itself — though extraction failures can make a concrete plan look incomplete.",
   ],
   readingWithOtherKpis:
-    "Read the website views together. Targets say where the municipality wants to get to. Climate Plan Clarity answers “how specifically is each shift described?” Largest-source focus answers “do the plan’s actions go where the emissions are?” Climate Plan Actions is a volume count only. Prefer fewer, well-specified actions that address the biggest source over many underspecified lines that miss it.",
+    "Read the website views together. Targets say where the municipality wants to get to. Climate Plan Clarity answers “how specifically is each shift described?” Emissions coverage answers “how much of local emissions sit in sectors the plan addresses with specific shifts?” Climate Plan Actions is a volume count only. Prefer fewer, well-specified actions in the sectors that emit most over many underspecified lines.",
   weights: SLOT_WEIGHTS,
   impliedFactor: IMPLIED_ONLY_BROADNESS_FACTOR,
   version: ACTION_CONCRETENESS_METHOD_VERSION,
@@ -64,7 +64,7 @@ export const ACTION_CONCRETENESS_METHODOLOGY = {
     "Averaging every action (v2.1) — long lists of repeated vague actions dragged the score down, and duplicates of a specific one pushed it up.",
     "Mean of the model’s intervention_score (1–7) — opaque and hard to reproduce.",
     "Keeping the implied-TEF trim inside the primary score — conflates implementation detail with catalogue match style.",
-    "Weighting the specification score by emissions — mixes relevance with wording detail; largest-source focus stays a separate view.",
+    "Weighting the specification score by emissions — mixes relevance with wording detail; emissions coverage stays a separate view.",
     "Treating action count as a quality KPI — rewards long lists over targeted, specified actions.",
   ],
 } as const;
@@ -73,15 +73,15 @@ export const ACTION_CONCRETENESS_METHODOLOGY = {
 export const WEBSITE_V2_KPI_READING_GUIDE = {
   title: "How to read these figures together",
   shortEn:
-    "Targets say where the municipality wants to get to. Largest-source focus and Climate Plan Clarity show how the plan’s actions support that. A few specific actions aimed at the largest emission source can matter more than a long list of vague ones.",
+    "Targets say where the municipality wants to get to. Emissions coverage and Climate Plan Clarity show how the plan’s actions support that. Specific actions in the sectors that emit most can matter more than a long list of vague ones.",
   points: [
     {
       label: "Targets",
       body: "Net zero: the year the plan says the municipality reaches net-zero or climate-neutral emissions. 2030: the plan’s % reduction for all emissions by 2030 and its base year. Sector-only targets are not shown; whole-area targets are preferred over ones for the municipality’s own operations. Direct targets lead; an enabling target (the municipality creates the conditions rather than reaching it directly) is shown beside it, or tagged when it is the only one.",
     },
     {
-      label: "Largest-source focus",
-      body: "Whether the plan’s actions go to the sector that causes most local emissions. Counts actions, not how much each would cut.",
+      label: "Emissions coverage",
+      body: "Share of local emissions in sectors where the plan has at least 2 specific activity shifts. Shows where specific actions exist, not how much they will cut.",
     },
     {
       label: "Climate Plan Clarity",
@@ -92,9 +92,20 @@ export const WEBSITE_V2_KPI_READING_GUIDE = {
       body: "Unique climate actions in the plan after near-duplicates are merged. Volume only — more is not automatically better.",
     },
   ],
-  biggestSourceMethod: {
-    title: "How Yes / Partly / Not really is decided",
-    body: "Using Unearth territorial emissions grouped into six sectors (latest inventory year), we find the largest. Yes: that sector has the most actions (ties allowed) and at least 25% of the plan’s actions. Partly: some actions, but fewer than another sector or under 25%. Not really: no actions found for it.",
+  coverageMethod: {
+    title: "How emissions coverage is calculated",
+    steps: [
+      "Group local emissions into six sectors: SMHI territorial emissions for the latest year as transport, industry, agriculture & land use, buildings, energy and waste. International aviation and shipping is left out because municipalities cannot steer it. Work machinery and product use are left out because they cannot be reliably linked to one sector (typically around 12% of a municipality’s emissions).",
+      "Find specific shifts: the same from → to shifts as Climate Plan Clarity. A shift is specific when at least one of its actions says what will actually be done (a concrete what), not only an intention — a deliberately lighter bar than Clarity, so coverage shows where the plan acts rather than how well it is worded. A shift linked to two sectors counts in both.",
+      "Mark covered sectors: a sector is covered with at least 2 different specific shifts. A single specific shift is too thin to count as addressing a whole sector.",
+      "Add up: the score is the share of six-sector emissions in covered sectors (0–100%). Without emissions data or sector-linked actions it shows as not enough data.",
+    ],
+    caveats: [
+      "Coverage shows where specific actions exist, not how much they will cut or whether they will be delivered.",
+      "Industry is included, even though large plants are often governed more by EU emissions trading than by the municipality.",
+      "The 2-shift rule and the concrete-what bar are judgement calls; a sector with one specific shift counts as not covered.",
+      "Sector links come from the classifier’s gate domain and catalogue matches (explicit and implied), so mis-tagged shifts can move a sector in or out.",
+    ],
   },
 } as const;
 
