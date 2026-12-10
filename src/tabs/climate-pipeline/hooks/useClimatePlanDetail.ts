@@ -28,6 +28,9 @@ export interface TableRowField {
 export interface Commitment {
   id: string;
   stableId: string;
+  /** When the row was created -- tells an add-on run's additions apart
+   * (see lib/supplementRun.ts). */
+  createdAt?: string;
   section: string;
   text: string;
   context: string;

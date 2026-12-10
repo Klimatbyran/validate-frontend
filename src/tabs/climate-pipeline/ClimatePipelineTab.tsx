@@ -28,6 +28,8 @@ import {
   type PipelineStepRun,
 } from "./hooks/useClimatePipelinePlans";
 import { StepResultDialog } from "./components/StepResultDialog";
+import { AddMissingCommitmentsButton } from "./components/AddMissingCommitmentsButton";
+import { SUPPLEMENT_STEP } from "./lib/supplementRun";
 import {
   usePdfParsingJobs,
   derivePdfJobStatus,
@@ -62,6 +64,17 @@ const MEASURE_STEPS = [
   "matchTransitionElements",
 ] as const;
 
+/** COMMITMENT_STEPS, plus the add-on run's step (right after
+ * extractCommitments) when `runs` include one -- only plans that have had
+ * an add-on run show its pill. */
+function commitmentStepsFor(runs: PipelineStepRun[]): string[] {
+  if (!runs.some((r) => r.step === SUPPLEMENT_STEP))
+    return [...COMMITMENT_STEPS];
+  const steps: string[] = [...COMMITMENT_STEPS];
+  steps.splice(steps.indexOf("extractCommitments") + 1, 0, SUPPLEMENT_STEP);
+  return steps;
+}
+
 /** Not a real BullMQ step — a synthetic pseudo-step id StepResultDialog
  * recognizes to show extractCommitments' collected document-reference
  * side-output as its own flat list, opened from the badge below rather
@@ -71,7 +84,7 @@ const DOCUMENT_REFERENCES_STEP = "documentReferences";
 /** Swimlane order for StepResultDialog prev/next arrows (PDF-parse pills
  * use a different dialog and are not included). */
 function detailViewSteps(plan: ClimatePipelinePlan): string[] {
-  const steps: string[] = [...COMMITMENT_STEPS];
+  const steps: string[] = commitmentStepsFor(plan.pipelineSteps);
   if (plan.documentReferenceCount > 0) {
     steps.push(DOCUMENT_REFERENCES_STEP);
   }
@@ -124,6 +137,8 @@ interface PlanRowProps {
    * job can take a few seconds to even get queued, so this is the only
    * way to show "it's running" before any real status exists yet. */
   isRerunning: boolean;
+  /** Reload the plan list, e.g. after starting an add-on run. */
+  onRefresh: () => void;
 }
 
 function StepStatusPill({
@@ -284,6 +299,7 @@ function PlanRow({
   selected,
   onToggleSelect,
   isRerunning,
+  onRefresh,
 }: PlanRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(
@@ -382,6 +398,16 @@ function PlanRow({
           )}
         </div>
         <div className="flex flex-col items-end gap-0.5 shrink-0">
+          {plan.pipelineSteps.some((s) => s.step === "extractCommitments") && (
+            <AddMissingCommitmentsButton
+              planId={plan.id}
+              title={title}
+              isRunning={
+                runsByStep.get(SUPPLEMENT_STEP)?.[0]?.status === "running"
+              }
+              onStarted={onRefresh}
+            />
+          )}
           <span className="text-xs text-gray-02">{plan.status}</span>
           <span
             className="text-[11px] text-gray-02/70"
@@ -415,7 +441,7 @@ function PlanRow({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
-        {COMMITMENT_STEPS.map((step) => (
+        {commitmentStepsFor(plan.pipelineSteps).map((step) => (
           <StepStatusPill
             key={step}
             step={step}
@@ -473,14 +499,16 @@ function PlanRow({
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 p-3 bg-gray-05/50 opacity-75 rounded-lg">
-                  {[...COMMITMENT_STEPS, ...MEASURE_STEPS].map((step) => (
-                    <StepStatusPill
-                      key={step}
-                      step={step}
-                      run={runStepMap.get(step)?.[0]}
-                      onClick={() => onStepClick(plan, step, runId)}
-                    />
-                  ))}
+                  {[...commitmentStepsFor(rows), ...MEASURE_STEPS].map(
+                    (step) => (
+                      <StepStatusPill
+                        key={step}
+                        step={step}
+                        run={runStepMap.get(step)?.[0]}
+                        onClick={() => onStepClick(plan, step, runId)}
+                      />
+                    ),
+                  )}
                 </div>
               </div>
             );
@@ -714,6 +742,7 @@ export function ClimatePipelineTab() {
                     selected={selectedPlanIds.has(plan.id)}
                     onToggleSelect={toggleSelectPlan}
                     isRerunning={rerunningPlanIds.has(plan.id)}
+                    onRefresh={refresh}
                   />
                 ))}
               </div>
@@ -731,6 +760,7 @@ export function ClimatePipelineTab() {
                 selected={selectedPlanIds.has(group.plans[0].id)}
                 onToggleSelect={toggleSelectPlan}
                 isRerunning={rerunningPlanIds.has(group.plans[0].id)}
+                onRefresh={refresh}
               />
             ),
           )}

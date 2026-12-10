@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Code, Copy, FileText, History, Loader2, Tags } from "lucide-react";
+import {
+  Code,
+  Copy,
+  FileText,
+  History,
+  Loader2,
+  SearchCheck,
+  Tags,
+} from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { Modal } from "@/ui/modal";
@@ -50,10 +58,17 @@ import type { ReviewContext } from "./reviewContext";
 import { TransitionElementsView } from "./TransitionElementsList";
 import { CommitmentsList, DocumentReferencesList } from "./CommitmentsList";
 import {
+  ADDED_COLOR,
   CLIMATE_PASSED_COLOR,
+  EXISTING_COLOR,
   commitmentParts,
   type PdfViewerState,
 } from "./commitmentPdf";
+import {
+  SUPPLEMENT_STEP,
+  commitmentsAddedInRun,
+  stableIdRange,
+} from "../lib/supplementRun";
 import { MeasuresList } from "./MeasuresList";
 import {
   PreviousStepRuns,
@@ -295,6 +310,19 @@ export function StepResultDialog({
   const climateFilteredOutPhrases = verifiedCommitments
     .filter((c) => !c.climateRelevant)
     .flatMap(commitmentParts);
+  // An add-on run's step: the commitments that run added (green in the
+  // PDF) and every other verified one (yellow), so the PDF shows both
+  // what was added and whether the plan is now covered.
+  const isAddedStep = step === SUPPLEMENT_STEP;
+  const addedCommitments =
+    isAddedStep && detail ? commitmentsAddedInRun(detail.commitments, run) : [];
+  const addedIds = new Set(addedCommitments.map((c) => c.id));
+  const addedPhrases = verifiedCommitments
+    .filter((c) => addedIds.has(c.id))
+    .flatMap(commitmentParts);
+  const existingPhrases = verifiedCommitments
+    .filter((c) => !addedIds.has(c.id))
+    .flatMap(commitmentParts);
   const pdfUrl = detail
     ? `${getClimatePlansPipelineApiUrl()}/plans/${detail.id}/pdf`
     : "";
@@ -496,6 +524,74 @@ export function StepResultDialog({
             onSaved={refresh}
           />
         );
+      case SUPPLEMENT_STEP: {
+        if (run?.status !== "completed") {
+          return (
+            <p className="text-sm text-gray-02">
+              {run?.status === "failed"
+                ? "This add-on run failed, so it added nothing. The plan's commitments are as they were."
+                : "This add-on run hasn't finished yet. Its added commitments show here once it has."}
+            </p>
+          );
+        }
+        const range = stableIdRange(addedCommitments.map((c) => c.stableId));
+        const relevant = addedCommitments.filter((c) => c.climateRelevant);
+        const actionable = relevant.filter((c) => c.actionable);
+        return (
+          <div className="space-y-3 min-w-0">
+            <div className="rounded-md border border-green-03/30 bg-green-03/10 p-3 space-y-1.5">
+              <p className="text-sm font-medium text-gray-01">
+                +{addedCommitments.length} commitment
+                {addedCommitments.length === 1 ? "" : "s"} added
+                {range ? ` (${range})` : ""}
+              </p>
+              <p className="text-xs text-gray-02">
+                The plan now has {detail.commitments.length} commitments.
+                {addedCommitments.length > 0 &&
+                  ` Of the added: ${relevant.length} climate-relevant, ${actionable.length} of those actionable.`}{" "}
+                Nothing existing was deleted or changed.
+              </p>
+              {addedCommitments.length === 0 && (
+                <p className="text-xs text-gray-02">
+                  Either the plan already had everything this run found, or a
+                  later full run has replaced the plan's commitments since.
+                </p>
+              )}
+              {addedPhrases.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs w-auto min-w-0"
+                    onClick={() => setPdfViewer({ mode: "all-added" })}
+                    title="Every verified commitment: added in green, the ones the plan already had in yellow"
+                  >
+                    <SearchCheck className="w-3.5 h-3.5 mr-1.5" />
+                    PDF: added (green) + existing (yellow)
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs w-auto min-w-0"
+                    onClick={() => setPdfViewer({ mode: "added-only" })}
+                    title="Only the commitments this run added"
+                  >
+                    <SearchCheck className="w-3.5 h-3.5 mr-1.5" />
+                    PDF: only added
+                  </Button>
+                </div>
+              )}
+            </div>
+            {addedCommitments.length > 0 &&
+              renderCommitmentsList(
+                addedCommitments,
+                "extract",
+                undefined,
+                true,
+              )}
+          </div>
+        );
+      }
       case "extractCommitments":
         return renderCommitmentsList(
           detail.commitments,
@@ -958,12 +1054,29 @@ export function StepResultDialog({
               // green/gray passed/filtered-out split instead of flat
               // yellow (see isClimateStep above).
               verifiedPhrases={
-                isClimateStep ? climatePassedPhrases : allVerifiedPhrases
+                isAddedStep
+                  ? addedPhrases
+                  : isClimateStep
+                    ? climatePassedPhrases
+                    : allVerifiedPhrases
               }
-              verifiedColor={isClimateStep ? CLIMATE_PASSED_COLOR : undefined}
+              verifiedColor={
+                isAddedStep
+                  ? ADDED_COLOR
+                  : isClimateStep
+                    ? CLIMATE_PASSED_COLOR
+                    : undefined
+              }
               secondaryPhrases={
-                isClimateStep ? climateFilteredOutPhrases : undefined
+                isAddedStep
+                  ? pdfViewer?.mode === "added-only"
+                    ? undefined
+                    : existingPhrases
+                  : isClimateStep
+                    ? climateFilteredOutPhrases
+                    : undefined
               }
+              secondaryColor={isAddedStep ? EXISTING_COLOR : undefined}
               focusedPhrase={
                 pdfViewer?.mode === "focused"
                   ? pdfViewer.commitment.text
@@ -1004,20 +1117,32 @@ export function StepResultDialog({
               verifiedPhrases={
                 pdfViewer.mode === "all-climate"
                   ? climatePassedPhrases
-                  : pdfViewer.mode === "all"
-                    ? allVerifiedPhrases
-                    : []
+                  : isAddedStep &&
+                      (pdfViewer.mode === "all-added" ||
+                        pdfViewer.mode === "added-only" ||
+                        pdfViewer.mode === "all")
+                    ? addedPhrases
+                    : pdfViewer.mode === "all"
+                      ? allVerifiedPhrases
+                      : []
               }
               verifiedColor={
                 pdfViewer.mode === "all-climate"
                   ? CLIMATE_PASSED_COLOR
-                  : undefined
+                  : isAddedStep && pdfViewer.mode !== "focused"
+                    ? ADDED_COLOR
+                    : undefined
               }
               secondaryPhrases={
                 pdfViewer.mode === "all-climate"
                   ? climateFilteredOutPhrases
-                  : undefined
+                  : isAddedStep &&
+                      (pdfViewer.mode === "all-added" ||
+                        pdfViewer.mode === "all")
+                    ? existingPhrases
+                    : undefined
               }
+              secondaryColor={isAddedStep ? EXISTING_COLOR : undefined}
               focusedPhrase={
                 pdfViewer.mode === "focused"
                   ? pdfViewer.commitment.text
