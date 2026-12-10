@@ -66,7 +66,9 @@ import {
 } from "./commitmentPdf";
 import {
   SUPPLEMENT_STEP,
+  addOnAdditions,
   commitmentsAddedInRun,
+  onlyAddOnAdditions,
   stableIdRange,
 } from "../lib/supplementRun";
 import { MeasuresList } from "./MeasuresList";
@@ -122,8 +124,35 @@ export function StepResultDialog({
   adjacentSteps,
   onNavigateStep,
 }: StepResultDialogProps) {
-  const { detail, isLoading, error, refresh } = useClimatePlanDetail(
-    open ? (plan?.id ?? null) : null,
+  const {
+    detail: fullDetail,
+    isLoading,
+    error,
+    refresh,
+  } = useClimatePlanDetail(open ? (plan?.id ?? null) : null);
+  // What the plan's add-on runs (Add missing commitments) added: badged in
+  // the commitment lists, and with "only added" on, every step view shows
+  // just those rows -- what the later steps did with the added ones alone.
+  const addOn = useMemo(
+    () =>
+      fullDetail && plan
+        ? addOnAdditions(
+            plan.pipelineSteps,
+            fullDetail.commitments,
+            fullDetail.extractedMeasures,
+          )
+        : null,
+    [fullDetail, plan],
+  );
+  const [onlyAdded, setOnlyAdded] = useState(false);
+  // The add-on step's own view always compares against the whole plan.
+  const showOnlyAdded = onlyAdded && addOn !== null && step !== SUPPLEMENT_STEP;
+  const detail = useMemo(
+    () =>
+      fullDetail && addOn && showOnlyAdded
+        ? onlyAddOnAdditions(fullDetail, addOn)
+        : fullDetail,
+    [fullDetail, addOn, showOnlyAdded],
   );
   const [localReviews, setLocalReviews] = useState<Map<
     string,
@@ -180,6 +209,7 @@ export function StepResultDialog({
   useEffect(() => {
     setViewMode("list");
     setQaFilter("all");
+    setOnlyAdded(false);
     setReviewIndex(0);
     setTefMatchPane("current");
     setTefCompareMode("off");
@@ -409,6 +439,7 @@ export function StepResultDialog({
     pdfMissingPhrases,
     setPdfViewer,
     optionCommitments,
+    addedIds: addOn?.commitmentIds,
   };
 
   function renderCommitmentsList(
@@ -553,6 +584,7 @@ export function StepResultDialog({
         const range = stableIdRange(addedCommitments.map((c) => c.stableId));
         const relevant = addedCommitments.filter((c) => c.climateRelevant);
         const actionable = relevant.filter((c) => c.actionable);
+        const targets = addedCommitments.filter((c) => c.climateTarget);
         return (
           <div className="space-y-3 min-w-0">
             <div className="rounded-md border border-green-03/30 bg-green-03/10 p-3 space-y-1.5">
@@ -564,7 +596,7 @@ export function StepResultDialog({
               <p className="text-xs text-gray-02">
                 The plan now has {detail.commitments.length} commitments.
                 {addedCommitments.length > 0 &&
-                  ` Of the added: ${relevant.length} climate-relevant, ${actionable.length} of those actionable.`}{" "}
+                  ` Of the added: ${relevant.length} climate-relevant, ${actionable.length} of those actionable, ${targets.length} climate target${targets.length === 1 ? "" : "s"}.`}{" "}
                 Nothing existing was deleted or changed.
               </p>
               {addedCommitments.length === 0 && (
@@ -864,6 +896,28 @@ export function StepResultDialog({
     </div>
   ) : null;
 
+  const addOnToggle =
+    addOn && stepId !== SUPPLEMENT_STEP ? (
+      <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-xs text-gray-01">
+        <input
+          type="checkbox"
+          checked={onlyAdded}
+          onChange={(e) => setOnlyAdded(e.target.checked)}
+          className="accent-green-03"
+        />
+        Only what add-on runs added ({addOn.commitmentIds.size} commitments
+        {addOn.measureIds.size > 0 ? `, ${addOn.measureIds.size} measures` : ""}
+        )
+      </label>
+    ) : null;
+  const listToolbar =
+    qaToolbar || addOnToggle ? (
+      <div>
+        {addOnToggle}
+        {qaToolbar}
+      </div>
+    ) : null;
+
   // Keep interactive controls out of DialogTitle / <h2> for a11y.
   const dialogTitle = (
     <div className="flex flex-wrap items-center gap-3">
@@ -1048,7 +1102,7 @@ export function StepResultDialog({
                     {dialogDescription}
                   </div>
                 )}
-                {qaToolbar}
+                {listToolbar}
               </div>
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {content}
@@ -1110,14 +1164,14 @@ export function StepResultDialog({
         />
       ) : viewMode === "review" ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="mb-3 shrink-0">{qaToolbar}</div>
+          <div className="mb-3 shrink-0">{listToolbar}</div>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {content}
           </div>
         </div>
       ) : (
         <>
-          {qaToolbar}
+          {listToolbar}
           <div className="mt-4 min-w-0 overflow-x-hidden">
             {content}
             {sourceMarkdownSection}

@@ -44,3 +44,62 @@ export function stableIdRange(stableIds: string[]): string | null {
   const last = numbers[numbers.length - 1]!;
   return first === last ? fmt(first) : `${fmt(first)}–${fmt(last)}`;
 }
+
+/** What the plan's add-on runs added, as ids: commitments created by each
+ * completed supplementCommitments step, and measures created by the
+ * extractMeasures step that ran on those (the first one started after the
+ * add-on run; a later full run's measures are newer and replace them).
+ * Rows a later full run replaced are gone from the plan, so they never
+ * show up here. Null when the plan has no surviving add-on additions. */
+export function addOnAdditions(
+  steps: Pick<
+    PipelineStepRun,
+    "step" | "status" | "startedAt" | "completedAt"
+  >[],
+  commitments: { id: string; createdAt?: string }[],
+  measures: { id: string; createdAt?: string }[],
+): { commitmentIds: Set<string>; measureIds: Set<string> } | null {
+  const commitmentIds = new Set<string>();
+  const measureIds = new Set<string>();
+  const measureRuns = steps
+    .filter((s) => s.step === "extractMeasures")
+    .sort(
+      (a, b) =>
+        new Date(a.startedAt).getTime() - new Date(b.startedAt).getTime(),
+    );
+  for (const run of steps.filter((s) => s.step === SUPPLEMENT_STEP)) {
+    const added = commitmentsAddedInRun(commitments, run);
+    if (added.length === 0) continue;
+    for (const c of added) commitmentIds.add(c.id);
+    const startedAt = new Date(run.startedAt).getTime();
+    const measureRun = measureRuns.find(
+      (m) => new Date(m.startedAt).getTime() >= startedAt,
+    );
+    for (const m of commitmentsAddedInRun(measures, measureRun))
+      measureIds.add(m.id);
+  }
+  return commitmentIds.size > 0 ? { commitmentIds, measureIds } : null;
+}
+
+/** The plan detail narrowed to what add-on runs added, so every step view
+ * can show only those rows. Activity shifts and TEF matches live on the
+ * measures, so they follow along. */
+export function onlyAddOnAdditions<
+  D extends {
+    commitments: { id: string }[];
+    extractedMeasures: { id: string }[];
+  },
+>(
+  detail: D,
+  additions: { commitmentIds: Set<string>; measureIds: Set<string> },
+): D {
+  return {
+    ...detail,
+    commitments: detail.commitments.filter((c) =>
+      additions.commitmentIds.has(c.id),
+    ),
+    extractedMeasures: detail.extractedMeasures.filter((m) =>
+      additions.measureIds.has(m.id),
+    ),
+  };
+}
