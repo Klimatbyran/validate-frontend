@@ -228,6 +228,22 @@ export function StepResultDialog({
     el?.scrollIntoView({ block: "center" });
   }, [pdfViewer]);
 
+  // The plan detail is fetched once when the dialog opens. A dialog opened
+  // on a step that is still running would otherwise keep showing the data
+  // from before the step wrote anything (e.g. an add-on run reading
+  // "+0 added") after the list's polling flips the step to completed.
+  // Refetch whenever the shown step's latest run changes status.
+  const latestRunOfStep = plan?.pipelineSteps.find((s) => s.step === step);
+  const latestRunKey = latestRunOfStep
+    ? `${latestRunOfStep.runId}:${latestRunOfStep.status}:${latestRunOfStep.completedAt ?? ""}`
+    : "";
+  const [seenRunKey, setSeenRunKey] = useState(latestRunKey);
+  useEffect(() => {
+    if (latestRunKey === seenRunKey) return;
+    setSeenRunKey(latestRunKey);
+    if (open) void refresh();
+  }, [latestRunKey, seenRunKey, open, refresh]);
+
   if (!plan || !step) return null;
 
   // Local const so nested helpers keep `string` after the null guard
