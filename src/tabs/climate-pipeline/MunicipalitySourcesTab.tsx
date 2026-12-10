@@ -390,13 +390,17 @@ function MunicipalityRow({
             {t(badge.labelKey)}
           </span>
         )}
+        {/* Own line under the name (lined up with it, past the status
+            dot), so it doesn't widen or wrap the municipality line. */}
         {isWebsitePlan && (
-          <span
-            className="ml-1.5 inline-flex items-center rounded-full border border-green-03/40 bg-green-03/10 px-1.5 py-0.5 text-[10px] font-medium text-green-03"
-            title={t("municipalitySources.onWebsiteHint")}
-          >
-            {t("municipalitySources.onWebsite")}
-          </span>
+          <div className="mt-1 pl-3">
+            <span
+              className="inline-flex items-center rounded-full border border-green-03/40 bg-green-03/10 px-1.5 py-0.5 text-[10px] font-medium text-green-03"
+              title={t("municipalitySources.onWebsiteHint")}
+            >
+              {t("municipalitySources.onWebsite")}
+            </span>
+          </div>
         )}
       </td>
       <td className="px-3 py-2 align-top whitespace-nowrap">
