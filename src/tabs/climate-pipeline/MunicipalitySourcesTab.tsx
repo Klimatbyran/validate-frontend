@@ -6,7 +6,6 @@ import {
   RefreshCw,
   ExternalLink,
   FileText,
-  FilePlus2,
   Pencil,
   Check,
   X,
@@ -25,6 +24,7 @@ import {
   DataTableBody,
 } from "@/ui/data-table";
 import { useI18n } from "@/contexts/I18nContext";
+import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import {
   useMunicipalitySources,
   updateMunicipalitySource,
@@ -256,15 +256,15 @@ function MunicipalityRow({
   source,
   variant,
   isWebsitePlan = false,
-  onNewVersion,
+  onAddDocument,
   onChanged,
 }: {
   source: MunicipalitySource;
   variant: RowVariant;
   /** The row Klimatkollen's website shows for the municipality. */
   isWebsitePlan?: boolean;
-  /** Head only: opens "Add a newer plan" for this municipality. */
-  onNewVersion?: () => void;
+  /** Head only: opens "Add document" for this municipality. */
+  onAddDocument?: () => void;
   onChanged: (next: MunicipalitySource) => void;
 }) {
   const { t } = useI18n();
@@ -339,15 +339,19 @@ function MunicipalityRow({
               title={hasPlan ? "Plan found" : "No plan found yet"}
             />
             {source.municipality}
-            {onNewVersion && (
+            {onAddDocument && (
               <button
                 type="button"
-                onClick={onNewVersion}
+                onClick={onAddDocument}
                 className="text-gray-02/60 hover:text-blue-03"
-                title={t("municipalitySources.newVersion")}
-                aria-label={t("municipalitySources.newVersion")}
+                title={t("municipalitySources.addDocumentFor", {
+                  municipality: source.municipality,
+                })}
+                aria-label={t("municipalitySources.addDocumentFor", {
+                  municipality: source.municipality,
+                })}
               >
-                <FilePlus2 className="h-3.5 w-3.5" />
+                <Plus className="h-3.5 w-3.5" />
               </button>
             )}
           </span>
@@ -579,51 +583,91 @@ function MunicipalityRow({
   );
 }
 
+type NewDocumentKind = "plan" | "companion";
+
+const inputClass =
+  "mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03 disabled:opacity-70";
+
+/** Every registry row, for the municipality dropdown and each
+ * municipality's current plan. Fetched when the modal opens rather than
+ * taken from the tab, whose list only holds the selected county. */
+function useAllRegistryRows(open: boolean) {
+  const [rows, setRows] = useState<MunicipalitySource[] | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    fetch(`${getClimatePlansPipelineApiUrl()}/municipality-sources`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        return res.json() as Promise<MunicipalitySource[]>;
+      })
+      .then((all) => {
+        if (!cancelled) setRows(all);
+      })
+      .catch(() => {
+        if (!cancelled) setRows([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+  return rows;
+}
+
+/** "Add document": a plan (a newer or older version of the municipality's
+ * plan) or a companion document (an attachment to the plan, such as a
+ * handlingsplan). `municipality` set = opened from that municipality's
+ * row, so the dropdown is fixed to it.
+ *
+ * A plan needs a url and a year: the newest year with a url becomes the
+ * website plan (see groupRegistryRows), an older one goes under "Earlier
+ * plans". Both keep their own pipeline data. */
 function AddDocumentModal({
   open,
   onOpenChange,
   onCreated,
-  versionOf = null,
+  municipality: fixedMunicipality = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (created: MunicipalitySource) => void;
-  /** Set: "Add a newer plan" for this municipality, whose current plan is
-   * the given row. The new row becomes the municipality's plan once its
-   * year is the newest with a url (see groupRegistryRows), so url and year
-   * are required here; the current plan stays, under "Earlier plans". */
-  versionOf?: MunicipalitySource | null;
+  municipality?: string | null;
 }) {
   const { t } = useI18n();
-  const isVersion = versionOf != null;
+  const allRows = useAllRegistryRows(open);
   const [municipality, setMunicipality] = useState("");
+  const [kind, setKind] = useState<NewDocumentKind>("plan");
   const [documentTitle, setDocumentTitle] = useState("");
   const [url, setUrl] = useState("");
   const [adoptedYear, setAdoptedYear] = useState("");
   const [runNow, setRunNow] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const reset = () => {
-    setMunicipality(versionOf?.municipality ?? "");
+  // Start from a clean form every time the modal opens.
+  useEffect(() => {
+    if (!open) return;
+    setMunicipality(fixedMunicipality ?? "");
+    setKind("plan");
     setDocumentTitle("");
     setUrl("");
     setAdoptedYear("");
     setRunNow(false);
-  };
+  }, [open, fixedMunicipality]);
 
-  // Start from a clean form (with the municipality filled in for a new
-  // version) every time the modal opens.
-  useEffect(() => {
-    if (open) reset();
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- reset only on open
-  }, [open, versionOf?.id]);
+  const groups = allRows ? groupRegistryRows(allRows) : [];
+  const municipalities = groups
+    .map((g) => g.municipality)
+    .sort((a, b) => a.localeCompare(b, "sv"));
+  const currentPlan =
+    groups.find((g) => g.municipality === municipality)?.head ?? null;
 
+  const isPlan = kind === "plan";
   const yearTrimmed = adoptedYear.trim();
   const yearNum = yearTrimmed ? Number(yearTrimmed) : null;
   const yearValid = yearNum != null && Number.isFinite(yearNum);
   const canSubmit =
-    Boolean(municipality.trim() && documentTitle.trim()) &&
-    (!isVersion || (Boolean(url.trim()) && yearValid)) &&
+    Boolean(municipality && documentTitle.trim()) &&
+    (!isPlan || (Boolean(url.trim()) && yearValid)) &&
     !isSaving;
 
   const handleSubmit = async () => {
@@ -632,13 +676,14 @@ function AddDocumentModal({
     try {
       const title = documentTitle.trim();
       const createdRow = await createMunicipalitySource({
-        municipality: municipality.trim(),
+        municipality,
         documentTitle: title,
         url: url.trim() || null,
         adoptedYear: yearValid ? yearNum : null,
-        // A new version takes over the municipality's line, whose "Plan
-        // name" column is the only place its own title shows.
-        ...(isVersion ? { planName: title } : {}),
+        source: isPlan ? "manual" : "companion",
+        // A plan can take over the municipality's line, whose "Plan name"
+        // column is the only place its own title shows.
+        planName: title,
       });
       toast.success(
         t("municipalitySources.addSuccess", {
@@ -684,64 +729,104 @@ function AddDocumentModal({
       onOpenChange={onOpenChange}
       size="xl"
       title={
-        isVersion
-          ? t("municipalitySources.newVersionTitle", {
-              municipality: versionOf.municipality,
+        fixedMunicipality
+          ? t("municipalitySources.addModalTitleFor", {
+              municipality: fixedMunicipality,
             })
           : t("municipalitySources.addModalTitle")
       }
-      description={
-        isVersion
-          ? t("municipalitySources.newVersionDescription")
-          : t("municipalitySources.addModalDescription")
-      }
+      description={t("municipalitySources.addModalDescription")}
     >
       <div className="space-y-3 mt-2">
         <label className="block text-sm">
           <span className="text-gray-02">
             {t("municipalitySources.addFieldMunicipality")}
           </span>
-          <input
-            autoFocus={!isVersion}
-            readOnly={isVersion}
+          <select
+            autoFocus={!fixedMunicipality}
+            disabled={Boolean(fixedMunicipality) || allRows == null}
             value={municipality}
             onChange={(e) => setMunicipality(e.target.value)}
-            placeholder={t(
-              "municipalitySources.addFieldMunicipalityPlaceholder",
+            className={inputClass}
+          >
+            {fixedMunicipality ? (
+              <option value={fixedMunicipality}>{fixedMunicipality}</option>
+            ) : (
+              <>
+                <option value="">
+                  {allRows == null
+                    ? t("municipalitySources.addMunicipalitiesLoading")
+                    : t("municipalitySources.addFieldMunicipalityPick")}
+                </option>
+                {municipalities.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </>
             )}
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
-          />
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-gray-02">
+            {t("municipalitySources.addFieldKind")}
+          </span>
+          <select
+            value={kind}
+            onChange={(e) => setKind(e.target.value as NewDocumentKind)}
+            className={inputClass}
+          >
+            <option value="plan">{t("municipalitySources.addKindPlan")}</option>
+            <option value="companion">
+              {t("municipalitySources.addKindCompanion")}
+            </option>
+          </select>
+          <span className="block text-xs text-gray-02/80 mt-1">
+            {isPlan
+              ? t("municipalitySources.addKindPlanHint", {
+                  year: currentPlan?.adoptedYear ?? "—",
+                })
+              : t("municipalitySources.addKindCompanionHint")}
+          </span>
         </label>
         <label className="block text-sm">
           <span className="text-gray-02">
             {t("municipalitySources.addFieldDocumentTitle")}
           </span>
           <input
-            autoFocus={isVersion}
+            autoFocus={Boolean(fixedMunicipality)}
             value={documentTitle}
             onChange={(e) => setDocumentTitle(e.target.value)}
             placeholder={t(
-              isVersion
-                ? "municipalitySources.newVersionTitlePlaceholder"
+              isPlan
+                ? "municipalitySources.addPlanTitlePlaceholder"
                 : "municipalitySources.addFieldDocumentTitlePlaceholder",
             )}
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+            className={inputClass}
           />
         </label>
         <label className="block text-sm">
           <span className="text-gray-02">
-            {t("municipalitySources.addFieldUrl")}
+            {t(
+              isPlan
+                ? "municipalitySources.addFieldUrlRequired"
+                : "municipalitySources.addFieldUrl",
+            )}
           </span>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://…"
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+            className={inputClass}
           />
         </label>
         <label className="block text-sm">
           <span className="text-gray-02">
-            {t("municipalitySources.addFieldAdoptedYear")}
+            {t(
+              isPlan
+                ? "municipalitySources.addFieldAdoptedYearRequired"
+                : "municipalitySources.addFieldAdoptedYear",
+            )}
           </span>
           <input
             type="number"
@@ -751,16 +836,9 @@ function AddDocumentModal({
             placeholder={t(
               "municipalitySources.addFieldAdoptedYearPlaceholder",
             )}
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+            className={inputClass}
           />
         </label>
-        {isVersion && (
-          <p className="text-xs text-gray-02">
-            {t("municipalitySources.newVersionRequired", {
-              year: versionOf.adoptedYear ?? "—",
-            })}
-          </p>
-        )}
         <label className="flex items-start gap-2 text-sm text-gray-02">
           <input
             type="checkbox"
@@ -878,8 +956,8 @@ export function MunicipalitySourcesTab() {
   );
   const [isRunningRegion, setIsRunningRegion] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
-  // Set while "Add a newer plan" is open for a municipality's current plan.
-  const [versionOf, setVersionOf] = useState<MunicipalitySource | null>(null);
+  // Set while "Add document" is open from a municipality's own row.
+  const [addFor, setAddFor] = useState<string | null>(null);
   // Municipalities whose "Earlier plans" are expanded.
   const [expandedEarlier, setExpandedEarlier] = useState<Set<string>>(
     new Set(),
@@ -1060,12 +1138,10 @@ export function MunicipalitySourcesTab() {
           <Button
             type="button"
             variant="outline"
-            size="icon"
             onClick={() => setIsAddOpen(true)}
-            aria-label={t("municipalitySources.addDocument")}
-            title={t("municipalitySources.addDocument")}
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4 mr-1.5" />
+            {t("municipalitySources.addDocument")}
           </Button>
           <Button
             type="button"
@@ -1236,7 +1312,7 @@ export function MunicipalitySourcesTab() {
                       source={group.head}
                       variant="head"
                       isWebsitePlan={group.headIsWebsitePlan}
-                      onNewVersion={() => setVersionOf(group.head)}
+                      onAddDocument={() => setAddFor(group.municipality)}
                       onChanged={handleChanged}
                     />
                     {group.current.map((source) => (
@@ -1291,11 +1367,11 @@ export function MunicipalitySourcesTab() {
         onCreated={(row) => setCreated((prev) => [...prev, row])}
       />
       <AddDocumentModal
-        open={versionOf != null}
+        open={addFor != null}
         onOpenChange={(open) => {
-          if (!open) setVersionOf(null);
+          if (!open) setAddFor(null);
         }}
-        versionOf={versionOf}
+        municipality={addFor}
         onCreated={(row) => setCreated((prev) => [...prev, row])}
       />
       <WebsiteInstructionsModal

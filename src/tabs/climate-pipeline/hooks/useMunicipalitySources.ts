@@ -145,6 +145,9 @@ export interface NewMunicipalitySource {
   adoptedYear?: number | null;
   planName?: string | null;
   notes?: string | null;
+  /** "manual" (default): a plan, e.g. a newer or older version of the
+   * municipality's plan. "companion": an attachment to the plan. */
+  source?: Exclude<MunicipalitySourceOrigin, "seed">;
 }
 
 /** Adds a document a human already knows about but auto-discovery
