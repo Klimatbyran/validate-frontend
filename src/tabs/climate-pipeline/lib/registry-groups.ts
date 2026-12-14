@@ -145,3 +145,14 @@ export function currentPlanRows<T extends Row>(rows: T[]): T[] {
     .map((g) => g.head)
     .filter((r) => Boolean(r.url));
 }
+
+/** Ids of the rows that sit under a municipality's "Earlier plans": older
+ * versions a newer plan has replaced. They need no run, and a link that
+ * has since died (an old plan taken offline) is no problem, so "Needs
+ * attention" skips them. Decided on all rows, so a filter that hides the
+ * newer plan can't bring an earlier one back. */
+export function earlierPlanIds<T extends Row>(allRows: T[]): Set<string> {
+  return new Set(
+    groupRegistryRows(allRows).flatMap((g) => g.earlier.map((r) => r.id)),
+  );
+}

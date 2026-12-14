@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   currentPlanRows,
+  earlierPlanIds,
   groupRegistryRows,
   pickWebsitePlan,
 } from "./registry-groups";
@@ -135,5 +136,32 @@ describe("currentPlanRows", () => {
     expect(currentPlanRows([seed, newer, other]).map((r) => r.id)).toEqual([
       newer.id,
     ]);
+  });
+});
+
+describe("earlierPlanIds", () => {
+  it("lists the older plan a newer one replaced, not the current ones", () => {
+    const oldSeed = row({
+      adoptedYear: 2019,
+      url: "https://example.se/404.pdf",
+    });
+    const newer = row({
+      source: "manual",
+      documentTitle: "Klimatplan 2025",
+      adoptedYear: 2025,
+    });
+    const companion = row({
+      source: "companion",
+      documentTitle: "Handlingsplan",
+      adoptedYear: 2019,
+    });
+    const other = row({ municipality: "Sala", adoptedYear: 2018 });
+    expect([...earlierPlanIds([oldSeed, newer, companion, other])]).toEqual([
+      oldSeed.id,
+    ]);
+  });
+
+  it("is empty when a municipality has only one plan", () => {
+    expect(earlierPlanIds([row({ adoptedYear: 2020 })]).size).toBe(0);
   });
 });

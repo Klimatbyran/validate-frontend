@@ -41,12 +41,14 @@ import {
 } from "@/tabs/climate-pipeline/hooks/useMunicipalitySources";
 import {
   currentPlanRows,
+  earlierPlanIds,
   groupRegistryRows,
 } from "@/tabs/climate-pipeline/lib/registry-groups";
 
 // Run states "Needs attention" covers: has a url but hasn't produced a
 // finished run -- never started, couldn't start, started but no plan
-// arrived, or a step failed.
+// arrived, or a step failed. Rows under "Earlier plans" are left out (see
+// earlierPlanIds).
 const ATTENTION_STATES: MunicipalitySourceRunState[] = [
   "not_run",
   "start_failed",
@@ -1012,9 +1014,15 @@ export function MunicipalitySourcesTab() {
     rows = rows.filter((r) => needsUrlSnapshot.has(r.id));
   }
   if (runStateFilter) {
+    // An earlier plan (replaced by a newer one) needs no attention even
+    // when its run is missing or its link has died since.
+    const earlier =
+      runStateFilter === "attention" ? earlierPlanIds(allRows) : null;
     rows = rows.filter((r) =>
       runStateFilter === "attention"
-        ? !!r.runState && ATTENTION_STATES.includes(r.runState)
+        ? !!r.runState &&
+          ATTENTION_STATES.includes(r.runState) &&
+          !earlier!.has(r.id)
         : r.runState === runStateFilter,
     );
   }
