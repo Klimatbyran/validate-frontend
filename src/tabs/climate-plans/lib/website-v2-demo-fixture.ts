@@ -338,11 +338,12 @@ export const WEBSITE_V2_DEMO_EMISSIONS: SectorYearEmissions[] = [
     byYear: {
       "2023": {
         Transporter: 120_000,
-        Energi: 40_000,
+        "El och fjärrvärme": 40_000,
         Jordbruk: 15_000,
         Industri: 25_000,
         Avfall: 8_000,
         "Egen uppvärmning": 18_000,
+        Arbetsmaskiner: 22_000,
       },
     },
   },
@@ -352,7 +353,7 @@ export const WEBSITE_V2_DEMO_EMISSIONS: SectorYearEmissions[] = [
       "2023": {
         Industri: 90_000,
         Transporter: 55_000,
-        Energi: 30_000,
+        "El och fjärrvärme": 30_000,
         Jordbruk: 12_000,
       },
     },
@@ -363,7 +364,7 @@ export const WEBSITE_V2_DEMO_EMISSIONS: SectorYearEmissions[] = [
       "2023": {
         Jordbruk: 22_000,
         Transporter: 18_000,
-        Energi: 9_000,
+        "El och fjärrvärme": 9_000,
       },
     },
   },
