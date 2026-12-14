@@ -284,6 +284,34 @@ function MunicipalityRow({
     onChanged(updated);
   };
 
+  // Plan <-> companion, e.g. for an upload that went in as the wrong type.
+  // A companion needs a title (it's what tells it apart from the plan), so
+  // an untitled row asks for one first.
+  const changeType = async (next: "manual" | "companion") => {
+    let documentTitle: string | undefined;
+    if (next === "companion" && !source.documentTitle?.trim()) {
+      const typed = window.prompt(
+        t("municipalitySources.sourceTypeNeedsTitle"),
+      );
+      if (!typed?.trim()) return;
+      documentTitle = typed.trim();
+    }
+    try {
+      await save({ source: next, ...(documentTitle ? { documentTitle } : {}) });
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "";
+      let message = raw;
+      try {
+        message = (JSON.parse(raw) as { error?: string }).error ?? raw;
+      } catch {
+        // Not JSON: show as is.
+      }
+      toast.error(
+        `${t("municipalitySources.sourceTypeError")}${message ? `: ${message}` : ""}`,
+      );
+    }
+  };
+
   const handleRun = async () => {
     if (!source.url) return;
     setIsRunning(true);
@@ -381,16 +409,38 @@ function MunicipalityRow({
             />
           </span>
         )}
-        {badge && (
-          <span
+        {source.source !== "seed" && badge ? (
+          <select
             className={cn(
-              "ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+              "ml-1.5 rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
               badge.className,
             )}
-            title={badge.hintKey ? t(badge.hintKey) : undefined}
+            value={source.source}
+            title={`${t("municipalitySources.sourceTypeTitle")}${badge.hintKey ? ` · ${t(badge.hintKey)}` : ""}`}
+            aria-label={t("municipalitySources.sourceTypeTitle")}
+            onChange={(e) =>
+              void changeType(e.target.value as "manual" | "companion")
+            }
           >
-            {t(badge.labelKey)}
-          </span>
+            <option value="manual">
+              {t("municipalitySources.sourceManual")}
+            </option>
+            <option value="companion">
+              {t("municipalitySources.sourceCompanion")}
+            </option>
+          </select>
+        ) : (
+          badge && (
+            <span
+              className={cn(
+                "ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+                badge.className,
+              )}
+              title={badge.hintKey ? t(badge.hintKey) : undefined}
+            >
+              {t(badge.labelKey)}
+            </span>
+          )
         )}
         {/* Own line under the name (lined up with it, past the status
             dot), so it doesn't widen or wrap the municipality line. */}

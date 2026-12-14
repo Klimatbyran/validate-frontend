@@ -34,6 +34,11 @@ import {
   useMunicipalitySources,
   createMunicipalitySource,
 } from "@/tabs/climate-pipeline/hooks/useMunicipalitySources";
+import {
+  registryRowForUpload,
+  type UploadDocumentChoice,
+  type UploadDocumentKind,
+} from "./lib/registryRowForUpload";
 
 const UPLOADED_PREFIX = "uploaded:";
 
@@ -89,6 +94,36 @@ export function UploadTab() {
   // for the exact url being run auto-approves it). Left unset, a plan
   // behaves exactly as it always has — a guess, then manual approval.
   const [selectedMunicipality, setSelectedMunicipality] = useState("");
+  // With a municipality picked: what the upload is to it (its plan or a
+  // companion document such as a handlingsplan), and optionally its year,
+  // so the registry row the upload creates says so.
+  const [documentKind, setDocumentKind] = useState<UploadDocumentKind>("plan");
+  const [documentYear, setDocumentYear] = useState("");
+  const [documentTitle, setDocumentTitle] = useState("");
+  const documentChoice = useMemo<UploadDocumentChoice>(
+    () => ({ kind: documentKind, year: documentYear, title: documentTitle }),
+    [documentKind, documentYear, documentTitle],
+  );
+  // Registering is best-effort and never blocks the upload itself, but a
+  // row that wasn't saved (e.g. a companion title the municipality already
+  // has) must not vanish silently: without it the run falls back to the
+  // municipality guess and manual approval.
+  const warnIfNotRegistered = useCallback(
+    (results: PromiseSettledResult<unknown>[]) => {
+      const failed = results.filter(
+        (r): r is PromiseRejectedResult => r.status === "rejected",
+      );
+      if (failed.length === 0) return;
+      const reason = failed[0]!.reason;
+      toast.warning(
+        t("upload.registryRowFailed", {
+          count: failed.length,
+          message: reason instanceof Error ? reason.message : String(reason),
+        }),
+      );
+    },
+    [t],
+  );
   const { sources: municipalitySources } = useMunicipalitySources("");
   const municipalityNames = useMemo(
     () => [...new Set(municipalitySources.map((s) => s.municipality))].sort(),
@@ -185,14 +220,20 @@ export function UploadTab() {
       // the upload that just succeeded. Only possible when the response
       // actually carries each file's real publicUrl (the envelope shape).
       if (selectedMunicipality && isUploadPdfsEnvelope(result)) {
-        await Promise.allSettled(
+        const registered = await Promise.allSettled(
           result.uploads.map((u) =>
-            createMunicipalitySource({
-              municipality: selectedMunicipality,
-              url: u.publicUrl,
-            }),
+            createMunicipalitySource(
+              registryRowForUpload(
+                selectedMunicipality,
+                u.publicUrl,
+                u.filename,
+                documentChoice,
+                result.uploads.length,
+              ),
+            ),
           ),
         );
+        warnIfNotRegistered(registered);
       }
 
       const newUrls: UrlInput[] = uploadedFiles.map(
@@ -240,6 +281,8 @@ export function UploadTab() {
     readImages,
     forceRedescribeImages,
     selectedMunicipality,
+    documentChoice,
+    warnIfNotRegistered,
     t,
     refetchBatches,
   ]);
@@ -397,14 +440,20 @@ export function UploadTab() {
       // succeeded. Falls back to today's guess-then-approve flow for
       // whichever urls didn't get registered rather than erroring.
       if (selectedMunicipality) {
-        await Promise.allSettled(
+        const registered = await Promise.allSettled(
           succeededUrls.map((url) =>
-            createMunicipalitySource({
-              municipality: selectedMunicipality,
-              url,
-            }),
+            createMunicipalitySource(
+              registryRowForUpload(
+                selectedMunicipality,
+                url,
+                url,
+                documentChoice,
+                succeededUrls.length,
+              ),
+            ),
           ),
         );
+        warnIfNotRegistered(registered);
       }
 
       if (Array.isArray(cached) && cached.length > 0) {
@@ -470,6 +519,8 @@ export function UploadTab() {
     readImages,
     forceRedescribeImages,
     selectedMunicipality,
+    documentChoice,
+    warnIfNotRegistered,
     t,
     refetchBatches,
   ]);
@@ -582,6 +633,50 @@ export function UploadTab() {
             ))}
           </select>
         </label>
+      )}
+      {isClimatePlansPipeline && selectedMunicipality && (
+        <div className="flex flex-wrap items-end gap-3 text-sm">
+          <label className="block">
+            <span className="text-gray-02">{t("upload.documentKind")}</span>
+            <select
+              className="mt-1 block h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2 text-sm text-gray-01"
+              value={documentKind}
+              onChange={(e) =>
+                setDocumentKind(e.target.value as UploadDocumentKind)
+              }
+            >
+              <option value="plan">{t("upload.documentKindPlan")}</option>
+              <option value="companion">
+                {t("upload.documentKindCompanion")}
+              </option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-gray-02">{t("upload.documentYear")}</span>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={1990}
+              max={2100}
+              placeholder={t("upload.documentYearPlaceholder")}
+              className="mt-1 block h-9 w-28 rounded-md border border-gray-03 bg-gray-04/40 px-2 text-sm text-gray-01"
+              value={documentYear}
+              onChange={(e) => setDocumentYear(e.target.value)}
+            />
+          </label>
+          {documentKind === "companion" && (
+            <label className="block min-w-[16rem] flex-1">
+              <span className="text-gray-02">{t("upload.documentTitle")}</span>
+              <input
+                type="text"
+                placeholder={t("upload.documentTitlePlaceholder")}
+                className="mt-1 block h-9 w-full rounded-md border border-gray-03 bg-gray-04/40 px-2 text-sm text-gray-01"
+                value={documentTitle}
+                onChange={(e) => setDocumentTitle(e.target.value)}
+              />
+            </label>
+          )}
+        </div>
       )}
       <Tabs
         value={uploadMode}
