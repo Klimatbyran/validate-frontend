@@ -79,7 +79,11 @@ export type MunicipalitySourceEdit = Partial<
     | "documentTitle"
     | "websitePrimary"
   >
->;
+> & {
+  /** Plan or companion. The municipality's main (seed) row keeps its type;
+   * the API refuses a companion without a title. */
+  source?: Exclude<MunicipalitySourceOrigin, "seed">;
+};
 
 export function useMunicipalitySources(county: string) {
   const [sources, setSources] = useState<MunicipalitySource[]>([]);
