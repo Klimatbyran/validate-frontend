@@ -900,10 +900,11 @@ function TaxonomyView({ data }: { data: MunicipalityMeasures[] }) {
 // ─── Root component ───────────────────────────────────────────────────────────
 
 export function ClimatePlansExplorer() {
-  const { data, isLoading, error } = useMeasures();
-  const [selectedId, setSelectedId] = useState<string | null>(null);
   const params = useClimatePlansExploreParams();
   const topView = params.tab;
+  // Only the measure and taxonomy views use this; Explore loads its own data.
+  const { data, isLoading, error } = useMeasures(topView !== "explore");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const municipality = useMemo(
     () =>

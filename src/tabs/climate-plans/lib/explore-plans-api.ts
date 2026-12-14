@@ -6,8 +6,9 @@
  *   1) fields=index → selected plan ids + meta
  *   2) ids=… detail batches → measures for a few plans at a time
  *
- * After a successful index, batch failures throw ExploreFetchError (do not
- * fall back to the legacy N+1 /plans path — that recreates OOM pressure).
+ * After a successful index, batch failures throw ExploreFetchError. There is
+ * no fallback to per-plan GET /plans/:id loads: that fan-out ran the API out
+ * of heap.
  */
 
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
@@ -202,7 +203,7 @@ function chunkPlanIds(ids: string[], size: number): string[][] {
   return chunks;
 }
 
-async function mapPool<T, R>(
+export async function mapPool<T, R>(
   items: T[],
   concurrency: number,
   fn: (item: T) => Promise<R>,
@@ -290,10 +291,10 @@ async function fetchExploreDetailBatch(
  *
  * - Old API (ignores `fields=index`, returns full `plans` without `planIds`):
  *   use that payload as-is.
- * - Index HTTP failure: return null (caller may use legacy) — do **not**
- *   one-shot the heavy detail path (that OOMs the API).
- * - After a successful new-API index: batch failures throw ExploreFetchError
- *   (caller must not fall back to legacy N+1).
+ * - Index HTTP failure: return null; the caller shows an error. Do **not**
+ *   one-shot the heavy detail path or fall back to per-plan loads (both OOM
+ *   the API).
+ * - After a successful new-API index: batch failures throw ExploreFetchError.
  */
 export async function fetchExplorePlans(
   options?: ExploreQueryOptions,
