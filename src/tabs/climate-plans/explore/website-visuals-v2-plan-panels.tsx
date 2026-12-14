@@ -172,9 +172,12 @@ export function TargetsSummaryV2({
 export function EmissionsVsActionsChartV2({
   rows,
   coverage,
+  uncountedShare,
 }: {
   rows: EmissionsVsActionsRow[];
   coverage: number | null;
+  /** Work machinery + product use as a share (0–1) of local emissions. */
+  uncountedShare: number | null;
 }) {
   if (rows.length === 0) {
     return (
@@ -271,6 +274,13 @@ export function EmissionsVsActionsChartV2({
           </div>
         ))}
       </div>
+      {uncountedShare != null ? (
+        <p className="border-t border-gray-03/40 pt-2 text-xs text-gray-02">
+          Not counted: {pct(uncountedShare)}% of local emissions come from work
+          machinery and product use. These don’t fit any of the six sectors, so
+          they are left out of the bars and of emissions coverage.
+        </p>
+      ) : null}
       <p className="text-[11px] text-gray-02">
         Emissions share = share of local emissions that map to these sectors
         (international transport, work machinery and product use left out).

@@ -152,6 +152,8 @@ describe("website v2 kpis", () => {
             "Utrikes transporter": 40,
             "El och fjärrvärme": 30,
             Industri: 10,
+            Arbetsmaskiner: 15,
+            "Produktanvändning (inkl. lösningsmedel)": 10,
           },
         },
       },
@@ -179,6 +181,8 @@ describe("website v2 kpis", () => {
       });
       // 60 / (60 + 30 + 10); Utrikes transporter is left out.
       expect(result.coverage).toBeCloseTo(0.6);
+      // (15 + 10) / (100 + 15 + 10): machinery and product use, not counted.
+      expect(result.uncountedShare).toBeCloseTo(0.2);
     });
 
     it("does not count vague shifts or repeats of the same shift", () => {

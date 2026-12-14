@@ -95,7 +95,7 @@ export const WEBSITE_V2_KPI_READING_GUIDE = {
   coverageMethod: {
     title: "How emissions coverage is calculated",
     steps: [
-      "Group local emissions into six sectors: SMHI territorial emissions for the latest year as transport, industry, agriculture & land use, buildings, energy and waste. International aviation and shipping is left out because municipalities cannot steer it. Work machinery and product use are left out because they cannot be reliably linked to one sector (typically around 12% of a municipality’s emissions).",
+      "Group local emissions into six sectors: SMHI territorial emissions for the latest year as transport, industry, agriculture & land use, buildings, energy and waste. International aviation and shipping is left out because municipalities cannot steer it. Work machinery and product use are left out because they cannot be reliably linked to one sector (typically around 12% of a municipality’s emissions). The chart shows that share for each municipality as “Not counted”.",
       "Find specific shifts: the same from → to shifts as Climate Plan Clarity. A shift is specific when at least one of its actions says what will actually be done (a concrete what), not only an intention — a deliberately lighter bar than Clarity, so coverage shows where the plan acts rather than how well it is worded. A shift linked to two sectors counts in both.",
       "Mark covered sectors: a sector is covered with at least 2 different specific shifts. A single specific shift is too thin to count as addressing a whole sector.",
       "Add up: the score is the share of six-sector emissions in covered sectors (0–100%). Without emissions data or sector-linked actions it shows as not enough data.",

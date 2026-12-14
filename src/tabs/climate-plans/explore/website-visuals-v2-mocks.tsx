@@ -862,6 +862,7 @@ export function MunicipalityDetailV2({
           <EmissionsVsActionsChartV2
             rows={emissionsVsActionsRows(bundle.coverage.rows)}
             coverage={coverage}
+            uncountedShare={bundle.coverage.uncountedShare}
           />
           <details className="rounded-xl border border-gray-03/40 bg-gray-04/40 px-3.5 py-3">
             <summary className="text-sm text-gray-01 cursor-pointer select-none">

@@ -59,6 +59,11 @@ export interface EmissionsCoverageRow extends SectorFocusRow {
 export interface EmissionsCoverageResult {
   /** Share (0–1) of mapped six-sector emissions in covered sectors; null when not assessable. */
   coverage: number | null;
+  /**
+   * Share (0–1) of local emissions (without international transport) in work
+   * machinery and product use, which no sector counts; null without emissions.
+   */
+  uncountedShare: number | null;
   rows: EmissionsCoverageRow[];
 }
 
@@ -127,7 +132,11 @@ export function computeEmissionsCoverage(
           0,
         )
       : null;
-  return { coverage, rows };
+  const uncountedShare =
+    gap.totalMappedTonnes > 0
+      ? gap.uncountedTonnes / (gap.totalMappedTonnes + gap.uncountedTonnes)
+      : null;
+  return { coverage, uncountedShare, rows };
 }
 
 /** Colour for a coverage share (0–1), matching the website's thresholds. */
