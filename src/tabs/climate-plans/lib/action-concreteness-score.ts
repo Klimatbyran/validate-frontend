@@ -57,6 +57,8 @@ export interface MeasureConcretenessBreakdown {
 
 /** Most specific measure for one distinct from → to activity shift. */
 export interface TransitionClarity {
+  /** Normalized from→to key (lowercase, collapsed whitespace). */
+  key: string;
   transition: string;
   measureCount: number;
   best: MeasureConcretenessBreakdown;
@@ -202,7 +204,7 @@ function evidenceFor(n: number): EvidenceVolume {
   return "broad";
 }
 
-function transitionOf(shift: {
+export function transitionOf(shift: {
   shift_from?: string | null;
   shift_to?: string | null;
 }): { key: string; label: string } | null {
@@ -229,7 +231,7 @@ export function bestMeasurePerTransition(
 ): TransitionClarity[] {
   const groups = new Map<
     string,
-    { label: string; members: Set<number>; best: number }
+    { key: string; label: string; members: Set<number>; best: number }
   >();
   measures.forEach((measure, index) => {
     for (const shift of measure.activity_shifts ?? []) {
@@ -238,6 +240,7 @@ export function bestMeasurePerTransition(
       const group = groups.get(t.key);
       if (!group) {
         groups.set(t.key, {
+          key: t.key,
           label: t.label,
           members: new Set([index]),
           best: index,
@@ -252,6 +255,7 @@ export function bestMeasurePerTransition(
   });
   return [...groups.values()]
     .map((g) => ({
+      key: g.key,
       transition: g.label,
       measureCount: g.members.size,
       best: breakdowns[g.best]!,

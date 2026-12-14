@@ -82,6 +82,8 @@ export interface EmissionFocusGapResult {
   /** Share of mapped six-sector emissions in sectors with no measures. Null if no emissions. */
   gapShare: number | null;
   totalMappedTonnes: number;
+  /** Work machinery + product use tonnes, outside the six mapped sectors. */
+  uncountedTonnes: number;
   missingSectors: TefSectorId[];
   rows: SectorFocusRow[];
   largestSectorId: TefSectorId | null;
@@ -237,6 +239,8 @@ export function emissionSharesForRecord(
 ): {
   bySector: Record<TefSectorId, { tonnes: number; share: number }>;
   totalTonnes: number;
+  /** Work machinery + product use: local emissions no TEF sector counts. */
+  uncountedTonnes: number;
   year: string | null;
 } {
   const tonnes = emptySectorCounts();
@@ -246,6 +250,7 @@ export function emissionSharesForRecord(
         TEF_SECTORS.map((s) => [s.id, { tonnes: 0, share: 0 }]),
       ) as Record<TefSectorId, { tonnes: number; share: number }>,
       totalTonnes: 0,
+      uncountedTonnes: 0,
       year: null,
     };
   }
@@ -260,6 +265,7 @@ export function emissionSharesForRecord(
         TEF_SECTORS.map((s) => [s.id, { tonnes: 0, share: 0 }]),
       ) as Record<TefSectorId, { tonnes: number; share: number }>,
       totalTonnes: 0,
+      uncountedTonnes: 0,
       year: null,
     };
   }
@@ -287,7 +293,9 @@ export function emissionSharesForRecord(
       },
     ]),
   ) as Record<TefSectorId, { tonnes: number; share: number }>;
-  return { bySector, totalTonnes, year };
+  const uncountedTonnes =
+    (bucketTonnes.machinery ?? 0) + (bucketTonnes.product ?? 0);
+  return { bySector, totalTonnes, uncountedTonnes, year };
 }
 
 /**
@@ -299,7 +307,10 @@ export function computeEmissionFocusGap(
   allEmissions: SectorYearEmissions[],
 ): EmissionFocusGapResult {
   const emissions = findSectorEmissions(allEmissions, record.name);
-  const { bySector, totalTonnes } = emissionSharesForRecord(record, emissions);
+  const { bySector, totalTonnes, uncountedTonnes } = emissionSharesForRecord(
+    record,
+    emissions,
+  );
   const measureCounts = measureCountsBySector(record.measures);
 
   const rows: SectorFocusRow[] = TEF_SECTORS.map((sector) => {
@@ -358,6 +369,7 @@ export function computeEmissionFocusGap(
   return {
     gapShare,
     totalMappedTonnes: totalTonnes,
+    uncountedTonnes,
     missingSectors: missing.map((m) => m.sectorId),
     rows,
     largestSectorId: largest?.sectorId ?? null,
