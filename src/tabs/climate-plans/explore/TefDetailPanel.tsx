@@ -107,7 +107,17 @@ export function TefDetailPanel({
           <span className="text-xs font-mono text-gray-02">
             {cell.index ?? cell.stableId}
           </span>
-          <span className="text-xs text-gray-02">· {cell.sectorLabel}</span>
+          <span
+            className="text-xs text-gray-02"
+            title={
+              cell.sectorFromGateDomain
+                ? "This TEF has no sector in the catalogue yet, so it is placed by the gate domain of the activity shifts that matched it."
+                : undefined
+            }
+          >
+            · {cell.sectorLabel}
+            {cell.sectorFromGateDomain ? " (from gate domain)" : ""}
+          </span>
           <span
             className={cn(
               "text-[10px] uppercase tracking-wide rounded-full border px-2 py-0.5",

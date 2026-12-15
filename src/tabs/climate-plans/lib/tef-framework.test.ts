@@ -204,3 +204,87 @@ describe("listScopePlaces", () => {
     expect(listScopePlaces(records, "region")).toEqual(["Jönköping"]);
   });
 });
+
+describe("sector for extended and shadow TEFs", () => {
+  const unclassified = {
+    sectorPath: "Shadow Proposals > Unclassified",
+    group: "Shadow Proposals",
+  };
+
+  it("places an unclassified extended TEF by its most common gate domain", () => {
+    const cells = buildTefFrameworkCells([
+      hit({
+        ...unclassified,
+        stableId: "shadow_reuse",
+        shortLabel: "STE-033 - Reuse of existing products",
+        municipalityName: "Alingsås",
+        source: "proposed",
+        gateDomain: "Waste",
+      }),
+      hit({
+        ...unclassified,
+        stableId: "shadow_reuse",
+        shortLabel: "STE-033 - Reuse of existing products",
+        municipalityName: "Borås",
+        measureText: "another measure",
+        source: "proposed",
+        gateDomain: "Waste",
+      }),
+      hit({
+        ...unclassified,
+        stableId: "shadow_reuse",
+        shortLabel: "STE-033 - Reuse of existing products",
+        municipalityName: "Mölndal",
+        measureText: "third measure",
+        source: "proposed",
+        gateDomain: "Industry",
+      }),
+    ]);
+    expect(cells[0].sectorId).toBe("waste");
+    expect(cells[0].sectorLabel).toBe("Waste");
+    expect(cells[0].sectorFromGateDomain).toBe(true);
+  });
+
+  it("places a shadow TEF by gate domain and keeps catalogue sectors as they are", () => {
+    const cells = buildTefFrameworkCells([
+      hit({
+        ...unclassified,
+        stableId: "runtime-shadow:abc",
+        shortLabel: "Shared cargo bikes",
+        municipalityName: "Lund",
+        source: "runtime-shadow",
+        gateDomain: "Transport",
+      }),
+      hit({
+        stableId: "biogas",
+        shortLabel: "STE-002 - Biogas production",
+        sectorPath: "Energy > Energy Supply > Biogas",
+        group: "Energy",
+        municipalityName: "Lund",
+        source: "proposed",
+        gateDomain: "Waste",
+      }),
+    ]);
+    const shadow = cells.find((c) => c.stableId === "runtime-shadow:abc")!;
+    const biogas = cells.find((c) => c.stableId === "biogas")!;
+    expect(shadow.sectorId).toBe("transport");
+    expect(shadow.sectorFromGateDomain).toBe(true);
+    expect(biogas.sectorId).toBe("energy");
+    expect(biogas.sectorFromGateDomain).toBe(false);
+  });
+
+  it("leaves a TEF in Other when no shift has a gate domain", () => {
+    const cells = buildTefFrameworkCells([
+      hit({
+        ...unclassified,
+        stableId: "shadow_food",
+        shortLabel: "STE-011 - Provision of locally produced food",
+        municipalityName: "Lund",
+        source: "proposed",
+        gateDomain: null,
+      }),
+    ]);
+    expect(cells[0].sectorId).toBe("other");
+    expect(cells[0].sectorFromGateDomain).toBe(false);
+  });
+});

@@ -10,6 +10,7 @@ import {
   type TefFrameworkSectorColumn,
   type TefSectorId,
 } from "../lib/tef-framework";
+import { TEF_SOURCE_LABEL } from "../lib/tef-hit-source";
 import { resolveTefIconKind } from "../lib/tef-icon-kind";
 import type {
   SectorEmissionShare,
@@ -515,7 +516,7 @@ function TefCubeGrid({
           <button
             key={cell.stableId}
             type="button"
-            title={`${cell.index ?? cell.stableId}: ${cell.title} (${valueLabel})`}
+            title={`${cell.index ?? cell.stableId}: ${cell.title} (${valueLabel} · ${TEF_SOURCE_LABEL[cell.source]})`}
             onClick={() => onSelectTefId(cell.stableId)}
             className={cn(
               "relative shrink-0 outline-none transition-transform hover:-translate-y-0.5",
@@ -546,6 +547,15 @@ function TefCubeGrid({
                 frontMeta={faceCode ? `${faceCode} · ${valueLabel}` : undefined}
               />
             </svg>
+            {cell.source !== "official" ? (
+              <span
+                className={cn(
+                  "absolute top-0 right-0 w-2 h-2 rounded-full ring-1 ring-black/40",
+                  cell.source === "proposed" ? "bg-orange-03" : "bg-pink-03",
+                )}
+                aria-hidden
+              />
+            ) : null}
           </button>
         );
       })}

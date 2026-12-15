@@ -74,11 +74,11 @@ const TYPE_META: Record<
   },
   "Resource Efficiency Shift": {
     shortLabel: "Resource eff.",
-    hint: "Same result with less of a resource (e.g. efficient heat pump).",
+    hint: "Same result with less of a resource (e.g. old street lights → LED street lights).",
   },
   "Carbon Shift": {
     shortLabel: "Carbon",
-    hint: "Sequester or utilise CO₂ (e.g. CCS).",
+    hint: "Sequester or utilise CO₂ (e.g. carbon capture and storage).",
   },
 };
 

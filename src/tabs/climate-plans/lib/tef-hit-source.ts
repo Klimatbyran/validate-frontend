@@ -1,11 +1,12 @@
 /**
  * Classify TEF hits for Explore visuals.
  *
- * - official: active catalogue TEFs (T-…-TE-…)
- * - proposed: catalogue shadow proposals (STE-*) already integrated into the
- *   matcher snapshot so they can be assigned like ordinary TEFs
- * - runtime-shadow: second-pass ShadowTransitionElement gaps (DB), before we
- *   decide whether to promote them into the catalogue
+ * - official ("Official TEF"): active catalogue TEFs (T-…-TE-…)
+ * - proposed ("Extended TEF"): catalogue shadow proposals (STE-*) already
+ *   integrated into the matcher snapshot so they can be assigned like ordinary
+ *   TEFs
+ * - runtime-shadow ("Shadow TEF"): second-pass ShadowTransitionElement gaps
+ *   (DB), before we decide whether to promote them into the catalogue
  */
 
 export type TefHitSource = "official" | "proposed" | "runtime-shadow";
@@ -75,9 +76,18 @@ export function dominantHitSource(
 }
 
 export const TEF_SOURCE_LABEL: Record<TefHitSource, string> = {
-  official: "Official",
-  proposed: "Proposed (STE)",
-  "runtime-shadow": "Shadow gap",
+  official: "Official TEF",
+  proposed: "Extended TEF",
+  "runtime-shadow": "Shadow TEF",
+};
+
+/** One-line explanation of each source, for legends and tooltips. */
+export const TEF_SOURCE_DESCRIPTION: Record<TefHitSource, string> = {
+  official: "From the official Transition Elements catalogue (T-…-TE-…).",
+  proposed:
+    "Our own additions to the catalogue (STE-…), matched like official TEFs.",
+  "runtime-shadow":
+    "Gaps the pipeline found while matching, not yet reviewed or added to the catalogue.",
 };
 
 export const TEF_SOURCE_FILTER_OPTIONS: {
@@ -85,7 +95,7 @@ export const TEF_SOURCE_FILTER_OPTIONS: {
   label: string;
 }[] = [
   { value: "all", label: "All sources" },
-  { value: "official", label: "Official" },
-  { value: "proposed", label: "Proposed STE" },
-  { value: "runtime-shadow", label: "Shadow gaps" },
+  { value: "official", label: "Official TEFs" },
+  { value: "proposed", label: "Extended TEFs" },
+  { value: "runtime-shadow", label: "Shadow TEFs" },
 ];

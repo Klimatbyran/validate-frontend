@@ -50,6 +50,7 @@ export function collectTefHits(measures: Measure[]): TefHit[] {
           ...(typeof match.explicit === "boolean"
             ? { explicit: match.explicit }
             : {}),
+          gateDomain: shift.transition_element_gate_domain ?? null,
           shiftFrom: shift.shift_from,
           shiftTo: shift.shift_to,
           need: shift.need,
@@ -80,6 +81,7 @@ export function collectTefHits(measures: Measure[]): TefHit[] {
         measureText: measure.measure_text,
         description: shift.shadow_element_description ?? "",
         source: "runtime-shadow",
+        gateDomain: shift.transition_element_gate_domain ?? null,
         shiftFrom: shift.shift_from,
         shiftTo: shift.shift_to,
         need: shift.need,
