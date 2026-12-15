@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/Klimatbyran/frontend",
-  "commit": "4ad9639f4a61ce241a650700e9797e00cea9497f",
-  "syncedAt": "2026-12-15T13:28:27.246Z",
+  "commit": "95bfebae48d0b6944af5de9c247ef49f99dc4893",
+  "syncedAt": "2026-12-15T15:13:03.714Z",
   "entries": [
     "pages/MunicipalityDetailPage.tsx",
     "contexts/ComparisonContext.tsx",
@@ -116,6 +116,7 @@
     "components/municipalities/climate-plan-website-kpis/ClimatePlanTargetsSummary.tsx",
     "components/municipalities/climate-plan-website-kpis/ClimatePlanWebsiteKpisSection.tsx",
     "components/municipalities/climate-plan-website-kpis/EmissionsVsActionsChart.tsx",
+    "components/municipalities/climate-plan-website-kpis/KpiExpander.tsx",
     "components/municipalities/climate-plan-website-kpis/PlanActionsBySectorCatalogue.tsx",
     "components/pageStates/Error.tsx",
     "components/pageStates/Loading.tsx",
@@ -193,6 +194,7 @@
     "lib/climate-plan-website-kpis/content.ts",
     "lib/climate-plan-website-kpis/index.ts",
     "lib/climate-plan-website-kpis/rollup.ts",
+    "lib/climate-plan-website-kpis/targetMarkers.ts",
     "lib/climate-plan-website-kpis/types.ts",
     "lib/climatePlanStatus.ts",
     "lib/constants/categories.ts",
