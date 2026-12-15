@@ -37,6 +37,7 @@ import {
   type TefImpliedFilter,
 } from "../lib/tef-detail-summary";
 import {
+  TEF_SOURCE_DESCRIPTION,
   TEF_SOURCE_FILTER_OPTIONS,
   TEF_SOURCE_LABEL,
   filterHitsBySource,
@@ -167,9 +168,9 @@ export function TefFrameworkView({
   return (
     <div className="space-y-4">
       <MethodologyPanel
-        data="Pipeline path: measure (plan statement) → activity_shifts[] (from/to/need) → transition_element_matches[] (TEF stable_id, confidence, optional explicit) including catalogue proposed STE-* shadows; runtime ShadowTransitionElement gaps attach after weak-match review. Gate domain from activity_shifts.transition_element_gate_domain. Sector emissions from Unearth / SMHI territorial series. Sector columns follow T-1 Transport … T-6 Waste; unclassified proposed/shadow cells land in Other."
+        data="Pipeline path: measure (plan statement) → activity_shifts[] (from/to/need) → transition_element_matches[] (TEF stable_id, confidence, optional explicit) including catalogue proposed STE-* shadows; runtime ShadowTransitionElement gaps attach after weak-match review. Gate domain from activity_shifts.transition_element_gate_domain. Sector emissions from Unearth / SMHI territorial series. Sector columns follow T-1 Transport … T-6 Waste. Extended and shadow TEFs without a catalogue sector are placed by the most common gate domain of the activity shifts that matched them; only those with no gate domain at all land in Other."
         calculation="Each cell is one TEF (stable_id) or runtime-shadow:<id>. Count = unique measures in scope that match this TEF (municipality + measure text) — not one row per activity shift. A measure with walking + cycling shifts that both match still counts once; the detail panel lists those activity shifts under the measure. Strength = Σ best confidence weight per measure (high=3, mid=2, low=1) / (3 × measures); runtime shadows default to mid. Places = distinct municipalities with ≥1 matching measure. Colour intensity scales the selected metric to the max cell in scope. Match rate on a header = gated shifts with ≥1 confirmed match in the same top domain / shifts gated to that domain. Optional emission bars = sector tonnes / sum of mapped buckets using each place’s latest year; machinery/product/other are excluded. 3D layout: SVG isometric pillars (height = emission share or relative tonnes); TEF cubes under each sector."
-        extra="Source filter: Official (active catalogue) · Proposed STE (catalogue shadows already integrable by the matcher) · Shadow gaps (runtime DB taxonomy before promotion). Scope mirrors the KPI map. When tePicker recorded explicit vs implied judgments, use All / Implied / Exclude implied; older runs may lack that field."
+        extra="Source filter: Official TEFs (official Transition Elements catalogue, T-…-TE-…) · Extended TEFs (our STE-… additions to the catalogue, matched like official TEFs) · Shadow TEFs (runtime gaps from the weak-match review, before promotion). Scope mirrors the KPI map. When tePicker recorded explicit vs implied judgments, use All / Implied / Exclude implied; older runs may lack that field."
       />
 
       <div className="flex flex-wrap gap-2 items-center">
@@ -294,6 +295,8 @@ export function TefFrameworkView({
         </span>
       </div>
 
+      <TefSourceLegend />
+
       {cells.length === 0 && !gateRates.hasAnyGateData ? (
         <p className="text-sm text-gray-02 rounded-lg border border-gray-03/30 bg-gray-04/40 p-4">
           No TEF matches in this scope yet. Run more plans through{" "}
@@ -366,7 +369,7 @@ export function TefFrameworkView({
                               <button
                                 key={cell.stableId}
                                 type="button"
-                                title={`${cell.index ?? cell.stableId}: ${cell.title} (${TEF_SOURCE_LABEL[cell.source]})`}
+                                title={`${cell.index ?? cell.stableId}: ${cell.title} (${TEF_SOURCE_LABEL[cell.source]}${cell.sectorFromGateDomain ? ", sector from gate domain" : ""})`}
                                 onClick={() => onSelectTefId(cell.stableId)}
                                 className={cn(
                                   "w-14 h-14 rounded-md border text-left p-1 flex flex-col justify-between transition-transform hover:scale-[1.03] relative",
@@ -443,6 +446,43 @@ export function TefFrameworkView({
           Click a TEF cell to see which municipalities and measures matched it.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+const SOURCE_SWATCH_CLASS = {
+  official: "border-black/20 bg-gray-03/60",
+  proposed: "border-dashed border-orange-03 bg-gray-03/30",
+  "runtime-shadow": "border-dashed border-pink-03 bg-gray-03/30",
+} as const;
+
+/**
+ * Explains the three TEF kinds. Catalogue cells use a dashed orange / pink
+ * border, 3D cubes a dot of the same colour.
+ */
+function TefSourceLegend() {
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-02">
+      {(["official", "proposed", "runtime-shadow"] as const).map((source) => (
+        <span
+          key={source}
+          className="inline-flex items-center gap-2"
+          title={TEF_SOURCE_DESCRIPTION[source]}
+        >
+          <span
+            className={cn(
+              "inline-block w-3.5 h-3.5 rounded-sm border-2",
+              SOURCE_SWATCH_CLASS[source],
+            )}
+          />
+          <span>
+            <span className="text-gray-01 font-medium">
+              {TEF_SOURCE_LABEL[source]}
+            </span>{" "}
+            · {TEF_SOURCE_DESCRIPTION[source]}
+          </span>
+        </span>
+      ))}
     </div>
   );
 }

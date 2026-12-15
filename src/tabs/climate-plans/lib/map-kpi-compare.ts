@@ -656,7 +656,7 @@ function tefRows(
     }),
     row({
       id: "proposedHits",
-      label: "Proposed STE measures",
+      label: "Extended TEF measures",
       primary: formatCount(primaryProposed),
       compareValue:
         compareProposed == null ? null : formatCount(compareProposed),
@@ -666,7 +666,7 @@ function tefRows(
     }),
     row({
       id: "shadowHits",
-      label: "Shadow gap measures",
+      label: "Shadow TEF measures",
       primary: formatCount(primaryShadows),
       compareValue: compare ? formatCount(compareShadows) : null,
       delta: deltaOf(primaryShadows, compareShadows),

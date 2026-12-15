@@ -150,8 +150,8 @@ export const ACTIVITY_SHIFT_CATEGORY_GUIDE = {
       id: "Resource Efficiency Shift",
       definition: "Less of a resource is used for each unit of output.",
       examples: [
-        "Older heat pump → more efficient heat pump",
         "Old street lights → LED street lighting",
+        "New building from virgin materials → same building with less concrete and steel",
       ],
     },
     {
@@ -159,7 +159,7 @@ export const ACTIVITY_SHIFT_CATEGORY_GUIDE = {
       definition:
         "Carbon is captured, stored or kept in place instead of released.",
       examples: [
-        "Waste incineration → incineration with carbon capture (CCS)",
+        "Waste incineration → incineration with carbon capture and storage",
         "Draining wetlands → restoring them",
       ],
     },

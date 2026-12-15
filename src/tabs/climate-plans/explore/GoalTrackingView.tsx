@@ -6,6 +6,7 @@ import {
   type GoalTrackStatus,
 } from "../lib/explore-goals";
 import {
+  GOAL_STATUS_DESCRIPTION,
   GOAL_STATUS_LABEL,
   type GoalAtlasItem,
 } from "../lib/explore-goal-groups";
@@ -111,8 +112,10 @@ export function GoalTrackingView({
       <MethodologyPanel
         data="Goals: pipeline Commitment rows with climateTarget === true (classifyCommitmentHistoric). Trajectory: sum of territorial sector tonnes for the closest year to baseYear and to now (Unearth/SMHI). Enabling / historic / emissionsBoundary come from the same climate-target marker."
         calculation="If a goal has a % reduction path (REDUCE_BY + % or net-zero-like type), baseYear, and climateTargetYear, and boundary is territorial or not stated: expected remaining share = 1 − (p/100) × elapsed. Actual remaining = latest total / baseline total. Off-track if actual remaining is >5pp above the linear path; ahead if >5pp below. Atlas clusters by reduction band, track status, deadline, emissions boundary, or target type."
-        extra={`Only ${classifiedCount} of ${dataset.municipalities.length} municipalities have climate-target classification yet — older runs show empty until re-processed. Consumption and municipal-organisation targets stay listed but are marked wrong-series against territorial totals.`}
+        extra={`Only ${classifiedCount} of ${dataset.municipalities.length} municipalities have climate-target classification yet — older runs show empty until re-processed. Consumption and municipal-organisation targets stay listed but are marked "Wrong emissions series" against territorial totals.`}
       />
+
+      <GoalStatusLegend />
 
       <div className="flex flex-wrap gap-2 items-center">
         <ViewModePills
@@ -210,9 +213,10 @@ function GoalCard({
         <p className="text-sm text-gray-01">{row.goal.description}</p>
         <span
           className={cn(
-            "shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border",
+            "shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border cursor-help",
             STATUS_CLASS[row.status],
           )}
+          title={GOAL_STATUS_DESCRIPTION[row.status]}
         >
           {GOAL_STATUS_LABEL[row.status]}
         </span>
@@ -271,5 +275,44 @@ function GoalCard({
       ) : null}
       <p className="text-xs text-gray-02">{row.explanation}</p>
     </div>
+  );
+}
+
+const LEGEND_ORDER: GoalTrackStatus[] = [
+  "on-track",
+  "ahead",
+  "off-track",
+  "too-early",
+  "missing-emissions",
+  "boundary-mismatch",
+  "historic",
+  "not-quantified",
+];
+
+/** What each status pill means; collapsed by default to keep the view short. */
+function GoalStatusLegend() {
+  return (
+    <details className="rounded-lg border border-gray-03/30 bg-gray-04/40 px-4 py-2 text-sm">
+      <summary className="cursor-pointer text-gray-01 select-none">
+        What do the statuses mean?
+      </summary>
+      <dl className="mt-3 mb-1 grid gap-x-4 gap-y-2 sm:grid-cols-[max-content_1fr]">
+        {LEGEND_ORDER.map((status) => (
+          <div key={status} className="contents">
+            <dt>
+              <span
+                className={cn(
+                  "inline-block text-xs font-semibold px-2 py-0.5 rounded-full border",
+                  STATUS_CLASS[status],
+                )}
+              >
+                {GOAL_STATUS_LABEL[status]}
+              </span>
+            </dt>
+            <dd className="text-gray-02">{GOAL_STATUS_DESCRIPTION[status]}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

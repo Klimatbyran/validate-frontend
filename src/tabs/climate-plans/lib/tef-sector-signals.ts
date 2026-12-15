@@ -16,8 +16,11 @@ import {
   parseTefIndex,
   sectorIdFromGroup,
   sectorIdFromIndex,
+  tefSectorFromGateDomain,
   type TefSectorId,
 } from "./tef-framework";
+
+export { tefSectorFromGateDomain };
 
 /** SMHI-style buckets that feed each TEF column header. */
 export const TEF_SECTOR_EMISSION_BUCKETS: Record<
@@ -49,24 +52,6 @@ export function filterRecordsByScope(
     if (!region) return false;
     return foldRegionName(region) === target;
   });
-}
-
-/** Map pipeline gate-domain strings ("Waste", "T-6", "transport") to a TEF sector. */
-export function tefSectorFromGateDomain(
-  value: string | null | undefined,
-): TefSectorId | null {
-  if (value == null) return null;
-  const trimmed = value.trim();
-  if (!trimmed) return null;
-
-  const indexMatch = trimmed.match(/^T-(\d)/i);
-  if (indexMatch) {
-    const id = sectorIdFromIndex(`T-${indexMatch[1]}`);
-    return id === "other" ? null : id;
-  }
-
-  const fromGroup = sectorIdFromGroup(trimmed);
-  return fromGroup === "other" ? null : fromGroup;
 }
 
 /** Top TEF sector for a confirmed match (index first, else sector_path group). */

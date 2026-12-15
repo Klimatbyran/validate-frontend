@@ -72,6 +72,25 @@ export const GOAL_STATUS_LABEL: Record<GoalTrackStatus, string> = {
   "not-quantified": "Not quantified",
 };
 
+/** Plain-language meaning of each status, for the legend and hover text. */
+export const GOAL_STATUS_DESCRIPTION: Record<GoalTrackStatus, string> = {
+  ahead:
+    "Emissions have fallen more than 5 percentage points faster than a straight line to the target.",
+  "on-track":
+    "Emissions are within 5 percentage points of a straight line from the baseline to the target.",
+  "off-track":
+    "Emissions have fallen more than 5 percentage points slower than a straight line to the target.",
+  "too-early":
+    "Too little of the time between the baseline and target year has passed to judge.",
+  "missing-emissions":
+    "We have no territorial emissions data for this municipality near the baseline or latest year.",
+  "boundary-mismatch":
+    "The target covers consumption-based or the municipal organisation's own emissions, but we only have territorial emissions (what is emitted inside the municipality), so we can't score it.",
+  historic: "A past target or closed period, not an active target.",
+  "not-quantified":
+    "The target lacks a % reduction, a baseline year or a target year, so there is no path to measure against.",
+};
+
 const STATUS_ACCENT: Record<GoalTrackStatus, number> = {
   ahead: 0.9,
   "on-track": 0.7,

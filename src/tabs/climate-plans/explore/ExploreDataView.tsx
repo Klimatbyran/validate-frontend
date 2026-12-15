@@ -17,7 +17,7 @@ const VIEW_OPTIONS: { value: ExploreViewId; label: string }[] = [
   { value: "shifts", label: "Shifts & interventions" },
   { value: "tef-framework", label: "TEF framework" },
   { value: "anatomy", label: "Plan anatomy" },
-  { value: "website", label: "Website visuals" },
+  { value: "website", label: "Not Used Website Ideas" },
   { value: "website-v2", label: "Website visuals v2" },
 ];
 

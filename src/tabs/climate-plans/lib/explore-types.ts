@@ -32,6 +32,12 @@ export interface TefHit {
    * = DB ShadowTransitionElement attached after weak-match review.
    */
   source: TefHitSource;
+  /**
+   * Pipeline gate domain for the activity shift (activity_shifts
+   * .transition_element_gate_domain, e.g. "Waste"). Used to place extended and
+   * shadow TEFs whose catalogue entry has no sector yet.
+   */
+  gateDomain?: string | null;
   shiftFrom: string;
   shiftTo: string;
   need: string;

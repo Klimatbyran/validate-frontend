@@ -4,6 +4,7 @@ import { ViewModePills } from "@/ui/view-mode-pills";
 import type { GoalsGroupById } from "../lib/explore-types";
 import {
   clusterGoalAtlas,
+  GOAL_STATUS_DESCRIPTION,
   GOAL_STATUS_LABEL,
   layoutClusterNodes,
   type GoalAtlasItem,
@@ -162,8 +163,9 @@ export function GoalAtlasView({
             </div>
             <span
               className={cn(
-                "shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border border-gray-03/40 text-gray-01",
+                "shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full border border-gray-03/40 text-gray-01 cursor-help",
               )}
+              title={GOAL_STATUS_DESCRIPTION[selected.row.status]}
             >
               {GOAL_STATUS_LABEL[selected.row.status]}
             </span>
