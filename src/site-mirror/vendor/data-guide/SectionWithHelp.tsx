@@ -1,0 +1,42 @@
+// @ts-nocheck -- copied from Klimatbyran/frontend by scripts/sync-site-mirror.mjs
+import { DataGuideItemId } from "@/site-mirror/vendor/data-guide/items";
+import { cn } from "@/site-mirror/vendor/lib/utils";
+import { dataGuideFeatureFlagEnabled } from "@/site-mirror/shims/feature-flags";
+import { ProgressiveDataGuide } from "./ProgressiveDataGuide";
+
+type SectionWithHelpProps = {
+  children: React.ReactNode;
+  helpItems: DataGuideItemId[];
+  className?: string;
+  compactLayout?: boolean;
+};
+
+export const SectionWithHelp = ({
+  children,
+  helpItems,
+  className,
+  compactLayout = false,
+}: SectionWithHelpProps) => {
+  const showDataGuide = dataGuideFeatureFlagEnabled() && helpItems.length > 0;
+
+  return (
+    <div
+      className={cn(
+        "bg-black-2",
+        "rounded-level-3 md:rounded-level-1",
+        !compactLayout && "py-4 md:py-8",
+        !compactLayout && "px-4 md:px-8",
+        className,
+      )}
+    >
+      <div className={cn(!showDataGuide && !compactLayout && "md:mb-8 pb-8")}>
+        {children}
+      </div>
+      {showDataGuide && (
+        <div className="mt-2 md:mt-3 pt-0 px-2 md:px-0">
+          <ProgressiveDataGuide items={helpItems} style="sectionFooter" />
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,76 @@
+// @ts-nocheck -- copied from Klimatbyran/frontend by scripts/sync-site-mirror.mjs
+import { useTranslation } from "react-i18next";
+import { GitCompareArrows } from "lucide-react";
+import { cn } from "@/site-mirror/vendor/lib/utils";
+import { useComparison } from "@/site-mirror/vendor/contexts/ComparisonContext";
+import {
+  COMPARISON_MAX,
+  isComparisonViewed,
+  type ComparisonEntityVariant,
+} from "@/site-mirror/vendor/utils/compare/comparisonUtils";
+import { useComparisonPickerTrigger } from "@/site-mirror/vendor/hooks/compare/useComparisonPickerTrigger";
+import { ComparisonPickerDialog } from "./ComparisonPickerDialog";
+
+interface ComparisonDetailChipProps {
+  linkTo: string;
+  variant: ComparisonEntityVariant;
+  name?: string;
+  className?: string;
+}
+
+export function ComparisonDetailChip({
+  linkTo,
+  variant,
+  name,
+  className,
+}: ComparisonDetailChipProps) {
+  const { t } = useTranslation();
+  const { selectedCount, isSelected } = useComparison();
+  const { openPicker, dialogProps } = useComparisonPickerTrigger({
+    entityVariant: variant,
+    prefillOnOpen: { linkTo, variant, name },
+    showViewComparison: true,
+    sheetOnMobile: true,
+  });
+  const isCurrentSelected = isSelected(linkTo);
+  const hasSelection = selectedCount > 0 && !isComparisonViewed();
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={openPicker}
+        aria-label={
+          hasSelection
+            ? t("explorePage.comparison.chipAriaWithCount", {
+                count: selectedCount,
+                max: COMPARISON_MAX,
+              })
+            : t("explorePage.comparison.compare")
+        }
+        className={cn(
+          "inline-flex h-8 min-h-8 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-sm leading-none transition-colors",
+          hasSelection
+            ? "bg-blue-5/25 text-blue-2 hover:bg-blue-5/35"
+            : "bg-black-1 text-white hover:bg-black-2",
+          className,
+        )}
+      >
+        <GitCompareArrows className="h-3.5 w-3.5 shrink-0" />
+        <span className="font-medium tabular-nums">
+          {hasSelection
+            ? `${selectedCount}/${COMPARISON_MAX}`
+            : t("explorePage.comparison.compare")}
+        </span>
+        <span
+          className={cn(
+            "h-1.5 w-1.5 shrink-0 rounded-full",
+            hasSelection && isCurrentSelected ? "bg-blue-2" : "bg-transparent",
+          )}
+          aria-hidden
+        />
+      </button>
+      <ComparisonPickerDialog {...dialogProps} />
+    </>
+  );
+}

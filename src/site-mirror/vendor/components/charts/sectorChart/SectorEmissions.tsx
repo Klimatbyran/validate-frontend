@@ -1,0 +1,93 @@
+// @ts-nocheck -- copied from Klimatbyran/frontend by scripts/sync-site-mirror.mjs
+import { useTranslation } from "react-i18next";
+import { CardHeader } from "@/site-mirror/vendor/components/layout/CardHeader";
+import { SectionWithHelp } from "@/site-mirror/vendor/data-guide/SectionWithHelp";
+import { DetailPieSectorGrid } from "@/site-mirror/vendor/components/detail/DetailGrid";
+import { DataGuideItemId } from "@/site-mirror/vendor/data-guide/items";
+import { SectorInfo } from "@/site-mirror/vendor/types/charts";
+import { SectorEmissions } from "@/site-mirror/vendor/types/emissions";
+import SectorPieChart from "./SectorPieChart";
+import SectorPieLegend from "./SectorPieLegend";
+
+interface SectorEmissionsProps {
+  sectorEmissions: SectorEmissions | null;
+  availableYears: number[];
+  currentYear: number;
+  getSectorInfo: (name: string) => SectorInfo;
+  filteredSectors: Set<string>;
+  onFilteredSectorsChange: (sectors: Set<string>) => void;
+  helpItems: DataGuideItemId[];
+  sectionClassName?: string;
+  showHeader?: boolean;
+  compactLayout?: boolean;
+}
+
+export function SectorEmissionsChart({
+  sectorEmissions,
+  availableYears,
+  currentYear,
+  getSectorInfo,
+  filteredSectors,
+  onFilteredSectorsChange,
+  helpItems,
+  sectionClassName,
+  showHeader = true,
+  compactLayout = false,
+}: SectorEmissionsProps) {
+  const { t } = useTranslation();
+
+  if (!sectorEmissions?.sectors || availableYears.length === 0) {
+    return null;
+  }
+
+  const yearData = sectorEmissions.sectors[currentYear] || {};
+  const hasData = Object.keys(yearData).length > 0;
+
+  return (
+    <SectionWithHelp
+      helpItems={helpItems}
+      compactLayout={compactLayout}
+      className={
+        compactLayout
+          ? `${sectionClassName ?? ""} !rounded-none !px-0 !py-0`
+          : sectionClassName
+      }
+    >
+      {showHeader && (
+        <CardHeader
+          title={t("detailPage.sectorEmissions")}
+          className="gap-8 md:gap-16"
+        />
+      )}
+
+      <DetailPieSectorGrid>
+        <SectorPieChart
+          sectorEmissions={sectorEmissions}
+          year={currentYear}
+          getSectorInfo={getSectorInfo}
+          filteredSectors={filteredSectors}
+          onFilteredSectorsChange={onFilteredSectorsChange}
+        />
+        {hasData && (
+          <SectorPieLegend
+            data={Object.entries(yearData as Record<string, number>).map(
+              ([sector, value]) => ({
+                key: sector,
+                name: sector,
+                value,
+                color: "",
+              }),
+            )}
+            total={Object.values(yearData as Record<string, number>).reduce(
+              (sum, value) => sum + value,
+              0,
+            )}
+            getSectorInfo={getSectorInfo}
+            filteredSectors={filteredSectors}
+            onFilteredSectorsChange={onFilteredSectorsChange}
+          />
+        )}
+      </DetailPieSectorGrid>
+    </SectionWithHelp>
+  );
+}
