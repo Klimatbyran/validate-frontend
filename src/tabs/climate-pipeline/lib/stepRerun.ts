@@ -21,7 +21,9 @@ export function stepRerunUrl(
   mode: StepRerunMode,
 ): string {
   if (mode === "markerOnly" && !supportsMarkerOnlyRerun(step)) {
-    throw new Error(`A marker-only rerun is only possible for ${MARKER_ONLY_STEP}`);
+    throw new Error(
+      `A marker-only rerun is only possible for ${MARKER_ONLY_STEP}`,
+    );
   }
   const base = `${apiUrl}/plans/${encodeURIComponent(planId)}/rerun/${encodeURIComponent(step)}`;
   if (mode === "markerOnly") return `${base}?noCascade=true&markerOnly=true`;
