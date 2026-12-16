@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/Klimatbyran/frontend",
-  "commit": "95bfebae48d0b6944af5de9c247ef49f99dc4893",
-  "syncedAt": "2026-12-15T15:13:03.714Z",
+  "commit": "71cdacf2988d837fe3600bafa00d252e0428e251",
+  "syncedAt": "2026-12-16T15:37:08.444Z",
   "entries": [
     "pages/MunicipalityDetailPage.tsx",
     "contexts/ComparisonContext.tsx",
