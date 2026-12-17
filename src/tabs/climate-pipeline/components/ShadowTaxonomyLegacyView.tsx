@@ -13,6 +13,7 @@ const STATUS_STYLE: Record<ShadowElementStatus, string> = {
   promoted: "border-green-03/40 bg-green-03/10 text-green-03",
   rejected: "border-gray-03 bg-gray-03/40 text-gray-02",
   merged: "border-gray-03 bg-gray-03/20 text-gray-02/80",
+  superseded: "border-green-03/30 bg-green-03/5 text-gray-02",
 };
 
 const QUALITY_STYLE: Record<ShadowElementQuality, string> = {
