@@ -1,25 +1,28 @@
 import { useCallback, useEffect, useState } from "react";
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
-import { authenticatedFetch } from "@/lib/api-helpers";
 import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 
 /** One run of a shadow-TEF handoff import (pipeline: scripts/shadowHandoff/). */
 export interface ShadowHandoffRun {
   runId: string;
   createdAt: string | null;
-  /** Rows per kind: teAdded, move, wait, left, elementSuperseded. */
+  /** Rows per kind (ShadowHandoffKind). */
   counts: Record<string, number>;
   /** Rows per check status other than unchecked: ok, wrong. */
   checked: Record<string, number>;
 }
 
+/** What one logged row records. Step 1 writes these kinds. */
 export type ShadowHandoffKind =
+  /** A reviewed shadow TE added. */
   | "teAdded"
+  /** A reviewed shadow TE we had, new version with the reviewers' wording. */
+  | "teReworded"
+  /** A reviewed shadow TE we had, same wording, scope and sector added. */
+  | "teAligned"
+  /** One of our AI shifts in a reviewed commitment; the row is unchanged. */
   | "replaced"
-  | "move"
-  | "wait"
-  | "left"
-  | "nextRound"
+  /** An AI shadow element whose shifts all sit in reviewed commitments. */
   | "elementSuperseded";
 
 export type ShadowHandoffCheck = "unchecked" | "ok" | "wrong";
@@ -28,7 +31,6 @@ export type ShadowHandoffCheck = "unchecked" | "ok" | "wrong";
 export interface ShadowHandoffChange {
   id: string;
   kind: ShadowHandoffKind;
-  /** Moves: single | consensus | elementReplacement | sameName. Left: ambiguous | noSpecificTe | weakEvidence. */
   rule: string | null;
   caseId: string | null;
   evidence: number | null;
@@ -115,36 +117,6 @@ export function useShadowHandoffChanges(runId: string | null) {
   return { changes, setChanges, isLoading, error, refresh };
 }
 
-/** Records a second person's verdict on one row. Never changes the shift. */
-export async function setShadowHandoffCheck(
-  id: string,
-  checkStatus: ShadowHandoffCheck,
-  checkedBy: string | null,
-  checkNote: string | null,
-): Promise<
-  Pick<
-    ShadowHandoffChange,
-    "id" | "checkStatus" | "checkNote" | "checkedBy" | "checkedAt"
-  >
-> {
-  const res = await authenticatedFetch(
-    `${api()}/shadow-handoff/changes/${encodeURIComponent(id)}/check`,
-    {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ checkStatus, checkedBy, checkNote }),
-    },
-  );
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(text || `${res.status} ${res.statusText}`);
-  }
-  return (await res.json()) as Pick<
-    ShadowHandoffChange,
-    "id" | "checkStatus" | "checkNote" | "checkedBy" | "checkedAt"
-  >;
-}
-
 /** One of the reviewers' shifts for a reviewed commitment. */
 export interface ReviewedShiftView {
   entityId: string | null;
@@ -188,6 +160,8 @@ export interface AlternativeGroupView {
 }
 
 export interface ReviewedCommitmentView {
+  /** exact: same text as ours; contains: inside a longer commitment of ours; notInExtraction: we no longer have it. */
+  matchedBy: "exact" | "contains" | "notInExtraction";
   /** How many things the commitment counts as, alternatives counted once. */
   countedUnits: number | null;
   alternativeGroups: AlternativeGroupView[];

@@ -173,7 +173,11 @@ function ReviewedCard({ item }: { item: ReviewedCommitmentView }) {
           </div>
           {item.ours.length === 0 && (
             <div className="text-sm text-gray-02">
-              Our AI found no shifts here.
+              {item.matchedBy === "contains"
+                ? "The reviewed text is part of a longer commitment of ours. Our shifts there may come from a neighbouring sentence the reviewers never saw, so they are left as they are and not compared."
+                : item.matchedBy === "notInExtraction"
+                  ? "Our current extraction no longer has this commitment. The review is kept so it is not lost."
+                  : "Our AI found no shifts here."}
             </div>
           )}
           {item.ours.map((o) => (
