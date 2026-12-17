@@ -102,6 +102,7 @@ const STATUS_STYLE: Record<ShadowElementStatus, string> = {
   promoted: "border-green-03/40 bg-green-03/10 text-green-03",
   rejected: "border-gray-03 bg-gray-03/40 text-gray-02",
   merged: "border-gray-03 bg-gray-03/20 text-gray-02/80",
+  superseded: "border-green-03/30 bg-green-03/5 text-gray-02",
 };
 
 const QUALITY_STYLE: Record<ShadowElementQuality, string> = {
@@ -659,6 +660,9 @@ function ShadowElementCard({
               {t(
                 `shadowTaxonomy.status${element.status[0].toUpperCase()}${element.status.slice(1)}`,
               )}
+              {element.status === "superseded" && element.supersededByTe
+                ? ` → ${element.supersededByTe}`
+                : ""}
             </span>
             <span className="inline-flex items-center rounded-full border border-blue-03/30 bg-blue-03/10 px-2 py-0.5 text-[11px] font-medium text-blue-03">
               {element.activityShiftCategory}
@@ -1303,7 +1307,9 @@ function visibleShadowElements(
       .filter((element) =>
         statusFilter
           ? element.status === statusFilter
-          : element.status !== "merged" && element.status !== "rejected",
+          : element.status !== "merged" &&
+            element.status !== "rejected" &&
+            element.status !== "superseded",
       )
       .filter(
         (element) => !qualityFilter || element.qualityGrade === qualityFilter,
@@ -2444,6 +2450,9 @@ export function ShadowTaxonomyTab() {
                     </option>
                     <option value="merged">
                       {t("shadowTaxonomy.statusMerged")}
+                    </option>
+                    <option value="superseded">
+                      {t("shadowTaxonomy.statusSuperseded")}
                     </option>
                   </select>
                 </label>

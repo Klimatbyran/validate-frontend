@@ -11,6 +11,7 @@ export const TOP_LEVEL_TAB_SEGMENTS = [
   "climate-qa-reviews",
   "municipality-sources",
   "shadow-taxonomy",
+  "shadow-handoff",
   "taxonomy",
 ] as const;
 

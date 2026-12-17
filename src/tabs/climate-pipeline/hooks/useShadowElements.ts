@@ -6,11 +6,15 @@ import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 // "merged" is set only via confirmShadowElementMerges below, never via
 // updateShadowElementStatus's PATCH -- it always comes with a mergedIntoId,
 // which that endpoint doesn't accept.
+// "superseded" is set only by the shadow-TEF handoff import (pipeline
+// scripts/shadowHandoff/): the element was replaced by a reviewed TE
+// (supersededByTe). Like merged and rejected, hidden by default.
 export type ShadowElementStatus =
   | "preliminary"
   | "promoted"
   | "rejected"
-  | "merged";
+  | "merged"
+  | "superseded";
 
 // Set once by the mint check at creation time -- see reviewWeakMatch.ts's
 // buildMintCheckPrompt. "specific": tied to one measurable activity, no
@@ -59,6 +63,8 @@ export interface ShadowElement {
   activityShiftCategory: string;
   sectorPath: string | null;
   status: ShadowElementStatus;
+  /** Set with status superseded: the reviewed TE that replaced the element. */
+  supersededByTe?: string | null;
   qualityGrade: ShadowElementQuality;
   /** Reviewer note from the shadow-taxonomy UI; independent of status. */
   comment: string | null;
