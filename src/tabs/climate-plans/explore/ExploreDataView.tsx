@@ -3,16 +3,22 @@ import { ViewModePills } from "@/ui/view-mode-pills";
 import { useExploreDataset } from "../hooks/useExploreDataset";
 import type { ExploreViewId } from "../lib/explore-types";
 import { MapKpiView } from "./MapKpiView";
+import { GoalTrackingView } from "./GoalTrackingView";
 import { ShiftsInterventionsView } from "./ShiftsInterventionsView";
 import { TefFrameworkView } from "./TefFrameworkView";
 import { PlanAnatomyView } from "./PlanAnatomyView";
+import { WebsiteVisualsView } from "./WebsiteVisualsView";
+import { WebsiteVisualsV2View } from "./WebsiteVisualsV2View";
 import type { useClimatePlansExploreParams } from "../hooks/useClimatePlansExploreParams";
 
 const VIEW_OPTIONS: { value: ExploreViewId; label: string }[] = [
   { value: "map", label: "KPI map" },
+  { value: "goals", label: "Goal tracking" },
   { value: "shifts", label: "Shifts & interventions" },
   { value: "tef-framework", label: "TEF framework" },
   { value: "anatomy", label: "Plan anatomy" },
+  { value: "website", label: "Not Used Website Ideas" },
+  { value: "website-v2", label: "Website visuals v2" },
 ];
 
 export function ExploreDataView({
@@ -65,6 +71,24 @@ export function ExploreDataView({
           onTefGroupChange={params.setTefGroup}
           selectedName={params.selectedName}
           onSelectName={params.setSelectedName}
+          compareName={params.compareName}
+          onCompareNameChange={params.setCompareName}
+          tefImplied={params.tefImplied}
+          onTefImpliedChange={params.setTefImplied}
+          sectorEmissions={data.sectorEmissions}
+        />
+      ) : null}
+      {params.view === "goals" ? (
+        <GoalTrackingView
+          dataset={data}
+          selectedName={params.selectedName}
+          onSelectName={params.setSelectedName}
+          layout={params.goalsLayout}
+          onLayoutChange={params.setGoalsLayout}
+          groupBy={params.goalsGroupBy}
+          onGroupByChange={params.setGoalsGroupBy}
+          atlasScope={params.goalsAtlasScope}
+          onAtlasScopeChange={params.setGoalsAtlasScope}
         />
       ) : null}
       {params.view === "shifts" ? (
@@ -74,6 +98,8 @@ export function ExploreDataView({
           onLayoutChange={params.setShiftsLayout}
           selectedName={params.selectedName}
           onSelectName={params.setSelectedName}
+          balanceScope={params.shiftsScope}
+          onBalanceScopeChange={params.setShiftsScope}
         />
       ) : null}
       {params.view === "tef-framework" ? (
@@ -94,10 +120,31 @@ export function ExploreDataView({
           onHeightModeChange={params.setTefHeight}
           selectedTefId={params.selectedTefId}
           onSelectTefId={params.setSelectedTefId}
+          tefImplied={params.tefImplied}
+          onTefImpliedChange={params.setTefImplied}
+          tefSource={params.tefSource}
+          onTefSourceChange={params.setTefSource}
         />
       ) : null}
       {params.view === "anatomy" ? (
         <PlanAnatomyView records={data.municipalities} />
+      ) : null}
+      {params.view === "website" ? (
+        <WebsiteVisualsView
+          records={data.municipalities}
+          sectorEmissions={data.sectorEmissions}
+          selectedName={params.selectedName}
+          onSelectName={params.setSelectedName}
+        />
+      ) : null}
+      {params.view === "website-v2" ? (
+        <WebsiteVisualsV2View
+          records={data.municipalities}
+          sectorEmissions={data.sectorEmissions}
+          selectedName={params.selectedName}
+          onSelectName={params.setSelectedName}
+          demo={params.demo}
+        />
       ) : null}
     </div>
   );

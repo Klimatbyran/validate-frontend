@@ -1,5 +1,6 @@
 import React from "react";
 import { getProdUnearthUrl } from "@/config/api-env";
+import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 
 /**
  * Shared API helpers for fetching company reference data (used by scope sections
@@ -10,7 +11,7 @@ export async function fetchCompanyById(
   companyId: string,
   signal: AbortSignal,
 ): Promise<any> {
-  const response = await fetch(
+  const response = await garboAuthFetch(
     getProdUnearthUrl(`/api/companies/${encodeURIComponent(companyId)}`),
     { signal },
   );

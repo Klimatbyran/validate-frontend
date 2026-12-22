@@ -22,6 +22,12 @@ export function commitmentParts(commitment: Commitment): string[] {
 // defining here.
 export const CLIMATE_PASSED_COLOR = "rgba(34, 197, 94, 0.45)";
 
+// An add-on run's PDF view: what it added in green, what the plan already
+// had in the usual yellow (VERIFIED_COLOR in PdfHighlightViewer), so one
+// pass shows both "everything is covered" and "this is what was added".
+export const ADDED_COLOR = "rgba(34, 197, 94, 0.45)";
+export const EXISTING_COLOR = "rgba(250, 204, 21, 0.45)";
+
 export type PdfViewerState =
   | { mode: "focused"; commitment: Commitment }
   | { mode: "all" }
@@ -30,4 +36,9 @@ export type PdfViewerState =
   // passed the climate filter instead of the usual flat yellow (see
   // CLIMATE_PASSED_COLOR above; the gray side reuses PdfHighlightViewer's
   // own default secondary color).
-  | { mode: "all-climate" };
+  | { mode: "all-climate" }
+  // Only from an add-on run's step: "all-added" marks the run's additions
+  // green and every other verified commitment yellow; "added-only" just
+  // the additions.
+  | { mode: "all-added" }
+  | { mode: "added-only" };

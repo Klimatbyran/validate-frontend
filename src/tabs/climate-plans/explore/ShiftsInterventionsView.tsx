@@ -4,11 +4,12 @@ import { ViewModePills } from "@/ui/view-mode-pills";
 import { MethodologyPanel } from "./MethodologyPanel";
 import type {
   ExploreMunicipalityRecord,
+  ShiftsBalanceScope,
   ShiftsLayoutId,
 } from "../lib/explore-types";
 import { namesMatch } from "../lib/municipality-names";
 import {
-  buildShiftFlows,
+  buildActivityShiftFromGroups,
   collectMeasurePoints,
   dimensionPresent,
   interventionTypeBuckets,
@@ -16,6 +17,7 @@ import {
   tefHitInterventionCoverage,
   type MeasureShiftInterventionPoint,
 } from "../lib/explore-shifts";
+import { ActivityShiftBalanceHexagon } from "./ActivityShiftBalanceHexagon";
 
 const LAYOUTS: { id: ShiftsLayoutId; label: string; hint: string }[] = [
   {
@@ -24,14 +26,19 @@ const LAYOUTS: { id: ShiftsLayoutId; label: string; hint: string }[] = [
     hint: "TEF matching rides on activity shifts; interventions are who/what/when/how",
   },
   {
-    id: "flows",
-    label: "Activity flows",
-    hint: "Most common shift_from → shift_to pairs across extracts (top 12)",
+    id: "shifts",
+    label: "Activity shifts",
+    hint: "Most common activity shifts grouped by shift_from (top 12); destinations listed, not grouped",
   },
   {
     id: "types",
     label: "Intervention types",
     hint: "direct / indirect / enabling / none mix and score",
+  },
+  {
+    id: "balance",
+    label: "Type balance",
+    hint: "Hexagon of the six activity-shift categories (Type / Resource / Utilisation / efficiencies / Carbon) at all / region / kommun scope",
   },
 ];
 
@@ -41,16 +48,23 @@ export function ShiftsInterventionsView({
   onLayoutChange,
   selectedName,
   onSelectName,
+  balanceScope,
+  onBalanceScopeChange,
 }: {
   records: ExploreMunicipalityRecord[];
   layout: ShiftsLayoutId;
   onLayoutChange: (layout: ShiftsLayoutId) => void;
   selectedName: string | null;
   onSelectName: (name: string) => void;
+  balanceScope: ShiftsBalanceScope;
+  onBalanceScopeChange: (scope: ShiftsBalanceScope) => void;
 }) {
   const summaries = useMemo(() => summarizeMunicipalities(records), [records]);
   const points = useMemo(() => collectMeasurePoints(records), [records]);
-  const flows = useMemo(() => buildShiftFlows(records), [records]);
+  const shiftFromGroups = useMemo(
+    () => buildActivityShiftFromGroups(records),
+    [records],
+  );
   const types = useMemo(() => interventionTypeBuckets(records), [records]);
   const allHits = useMemo(() => records.flatMap((r) => r.tefHits), [records]);
   const tefCoverage = useMemo(
@@ -77,8 +91,8 @@ export function ShiftsInterventionsView({
   return (
     <div className="space-y-4">
       <MethodologyPanel
-        data="Per measure: activity_shift_score + activity_shifts[] (from/to/need + TEF matches) versus intervention_who/when/what/how + intervention_score + intervention_type. TEF framework hits are produced from activity shifts — interventions are a separate specificity axis."
-        calculation="Present = score > 1. Municipality averages are mean scores across measures. Flow edges count identical shift_from→shift_to pairs (empty none→none pairs omitted). Type buckets group intervention_type (none/direct/indirect/enabling)."
+        data="Per measure: activity_shift_score + activity_shifts[] (from/to/need + type + TEF matches) versus intervention_who/when/what/how + intervention_score + intervention_type. TEF framework hits are produced from activity shifts — interventions are a separate specificity axis."
+        calculation="Present = score > 1. Municipality averages are mean scores across measures. Activity-shift groups count identical shift_from values (empty/unspecified from omitted; destinations listed per group). Intervention type buckets group intervention_type (none/direct/indirect/enabling). Type balance hexagon counts typed activity_shifts[] by ScoreShiftType; spoke length = count / max in scope."
         extra={layoutMeta.hint}
       />
 
@@ -95,36 +109,48 @@ export function ShiftsInterventionsView({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <StatCard
-          label="Avg activity-shift score"
-          value={formatAvg(points.map((p) => p.activityShiftScore))}
-          hint="Clarity of from→to in the measure text"
-        />
-        <StatCard
-          label="Avg intervention score"
-          value={formatAvg(points.map((p) => p.interventionScore))}
-          hint="Specificity of who / when / what / how"
-        />
-        <StatCard
-          label="TEF hits naming who / what"
-          value={`who ${tefCoverage.withInterventionWho} · what ${tefCoverage.withInterventionWhat}`}
-          hint={`of ${tefCoverage.total} TEF-linked measure hits`}
-        />
-      </div>
+      {layout !== "balance" ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <StatCard
+            label="Avg activity-shift score"
+            value={formatAvg(points.map((p) => p.activityShiftScore))}
+            hint="Clarity of from→to in the measure text"
+          />
+          <StatCard
+            label="Avg intervention score"
+            value={formatAvg(points.map((p) => p.interventionScore))}
+            hint="Specificity of who / when / what / how"
+          />
+          <StatCard
+            label="TEF hits naming who / what"
+            value={`who ${tefCoverage.withInterventionWho} · what ${tefCoverage.withInterventionWhat}`}
+            hint={`of ${tefCoverage.total} TEF-linked measure hits`}
+          />
+        </div>
+      ) : null}
 
       {layout === "compare" ? (
         <CompareLayout
           summaries={summaries}
-          points={points}
           matchedMunicipality={matchedMunicipality}
           selectedName={selectedName}
           onSelectName={onSelectName}
         />
       ) : null}
-      {layout === "flows" ? <FlowsLayout flows={flows} /> : null}
+      {layout === "shifts" ? (
+        <ActivityShiftsLayout groups={shiftFromGroups} />
+      ) : null}
       {layout === "types" ? (
         <TypesLayout types={types} points={points} />
+      ) : null}
+      {layout === "balance" ? (
+        <ActivityShiftBalanceHexagon
+          records={records}
+          scope={balanceScope}
+          onScopeChange={onBalanceScopeChange}
+          placeName={selectedName}
+          onPlaceNameChange={onSelectName}
+        />
       ) : null}
     </div>
   );
@@ -160,21 +186,15 @@ function StatCard({
 
 function CompareLayout({
   summaries,
-  points,
   matchedMunicipality,
   selectedName,
   onSelectName,
 }: {
   summaries: ReturnType<typeof summarizeMunicipalities>;
-  points: MeasureShiftInterventionPoint[];
   matchedMunicipality: string | null;
   selectedName: string | null;
   onSelectName: (name: string) => void;
 }) {
-  const selectedPoints = matchedMunicipality
-    ? points.filter((p) => namesMatch(p.municipalityName, matchedMunicipality))
-    : points;
-
   const staleSelection = Boolean(selectedName && !matchedMunicipality);
 
   return (
@@ -258,20 +278,6 @@ function CompareLayout({
           </tbody>
         </table>
       </div>
-
-      <div className="rounded-lg border border-gray-03/30 bg-gray-05/30 p-4 space-y-3">
-        <div className="flex items-baseline justify-between gap-2 flex-wrap">
-          <h3 className="text-sm font-semibold text-gray-01">
-            Measure scatter (shift score × intervention score)
-          </h3>
-          <span className="text-xs text-gray-02">
-            {matchedMunicipality
-              ? matchedMunicipality
-              : `${selectedPoints.length} measures (bubble = count at score pair)`}
-          </span>
-        </div>
-        <ScoreScatter points={selectedPoints} />
-      </div>
     </div>
   );
 }
@@ -313,124 +319,62 @@ function DualScoreBar({
   );
 }
 
-function ScoreScatter({ points }: { points: MeasureShiftInterventionPoint[] }) {
-  const bubbles = useMemo(() => {
-    const byKey = new Map<
-      string,
-      {
-        activityShiftScore: number;
-        interventionScore: number;
-        count: number;
-        withTef: number;
-        typed: number;
-        sample: string;
-      }
-    >();
-    for (const point of points) {
-      const key = `${point.activityShiftScore}:${point.interventionScore}`;
-      const existing = byKey.get(key) ?? {
-        activityShiftScore: point.activityShiftScore,
-        interventionScore: point.interventionScore,
-        count: 0,
-        withTef: 0,
-        typed: 0,
-        sample: point.measureText,
-      };
-      existing.count += 1;
-      if (point.tefMatchCount > 0) existing.withTef += 1;
-      if (point.interventionType !== "none") existing.typed += 1;
-      byKey.set(key, existing);
-    }
-    return [...byKey.values()];
-  }, [points]);
-
-  if (points.length === 0) {
-    return (
-      <p className="text-sm text-gray-02">No measures in this selection.</p>
-    );
-  }
-
-  const maxCount = Math.max(...bubbles.map((b) => b.count), 1);
-
-  return (
-    <div className="relative h-56 rounded-md border border-gray-03/30 bg-gray-04/40">
-      <div className="absolute left-8 right-3 top-3 bottom-8 border-l border-b border-gray-03/40">
-        {bubbles.map((bubble) => {
-          const x = ((bubble.activityShiftScore - 1) / 6) * 100;
-          const y = ((bubble.interventionScore - 1) / 6) * 100;
-          const size = 8 + (bubble.count / maxCount) * 16;
-          return (
-            <div
-              key={`${bubble.activityShiftScore}:${bubble.interventionScore}`}
-              className={cn(
-                "absolute rounded-full -translate-x-1/2 translate-y-1/2 border border-black/20",
-                bubble.withTef > 0 ? "bg-blue-03/80" : "bg-gray-02/70",
-                bubble.typed > 0 && "ring-1 ring-orange-03/60",
-              )}
-              style={{
-                left: `${x}%`,
-                bottom: `${y}%`,
-                width: size,
-                height: size,
-              }}
-              title={`shift ${bubble.activityShiftScore} × intervention ${bubble.interventionScore}: ${bubble.count} measures\n${bubble.sample.slice(0, 120)}`}
-            />
-          );
-        })}
-      </div>
-      <span className="absolute left-1/2 -translate-x-1/2 bottom-1 text-[10px] text-gray-02">
-        Activity shift score →
-      </span>
-      <span className="absolute left-1 top-1/2 -translate-y-1/2 -rotate-90 origin-left text-[10px] text-gray-02 whitespace-nowrap">
-        Intervention score →
-      </span>
-      <div className="absolute right-3 top-3 text-[10px] text-gray-02 space-y-1">
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-blue-03" /> TEF match
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-gray-02/70 ring-1 ring-orange-03/60" />{" "}
-          typed intervention
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function FlowsLayout({ flows }: { flows: ReturnType<typeof buildShiftFlows> }) {
-  if (flows.length === 0) {
+function ActivityShiftsLayout({
+  groups,
+}: {
+  groups: ReturnType<typeof buildActivityShiftFromGroups>;
+}) {
+  if (groups.length === 0) {
     return (
       <p className="text-sm text-gray-02 rounded-lg border border-gray-03/30 p-4">
-        No activity shifts with from/to pairs in the loaded extracts yet.
+        No activity shifts with a shift_from in the loaded extracts yet.
       </p>
     );
   }
-  const maxCount = Math.max(...flows.map((f) => f.count), 1);
+  const maxCount = Math.max(...groups.map((g) => g.count), 1);
   return (
     <div className="space-y-2">
-      <p className="text-xs text-gray-02">Top {flows.length} activity flows</p>
-      {flows.map((flow) => (
+      <p className="text-xs text-gray-02">
+        Top {groups.length} activity shifts by what they move from
+      </p>
+      {groups.map((group) => (
         <div
-          key={`${flow.from}→${flow.to}`}
+          key={group.from}
           className="rounded-lg border border-gray-03/30 bg-gray-04/40 px-4 py-3 space-y-2"
         >
           <div className="flex items-center gap-2 flex-wrap text-sm">
-            <span className="text-gray-01 font-medium">{flow.from}</span>
-            <span className="text-gray-02">→</span>
-            <span className="text-gray-01 font-medium">{flow.to}</span>
+            <span className="text-[10px] uppercase tracking-wide text-gray-02">
+              From
+            </span>
+            <span className="text-gray-01 font-medium">{group.from}</span>
             <span className="ml-auto text-xs tabular-nums text-gray-02">
-              ×{flow.count} · avg score {flow.avgShiftScore.toFixed(1)} · TEF on{" "}
-              {flow.withTefMatch}/{flow.count}
+              ×{group.count} · avg score {group.avgShiftScore.toFixed(1)} · TEF
+              on {group.withTefMatch}/{group.count}
             </span>
           </div>
+          {group.destinations.length > 0 ? (
+            <div className="flex flex-wrap gap-1.5 items-center">
+              <span className="text-[10px] uppercase tracking-wide text-gray-02">
+                To
+              </span>
+              {group.destinations.map((to) => (
+                <span
+                  key={to}
+                  className="text-[11px] px-2 py-0.5 rounded-md border border-gray-03/40 text-gray-01"
+                >
+                  {to}
+                </span>
+              ))}
+            </div>
+          ) : null}
           <div className="h-1.5 rounded-full bg-gray-03/30 overflow-hidden">
             <div
               className="h-full rounded-full bg-blue-03/70"
-              style={{ width: `${(flow.count / maxCount) * 100}%` }}
+              style={{ width: `${(group.count / maxCount) * 100}%` }}
             />
           </div>
           <div className="text-[11px] text-gray-02">
-            {flow.municipalities.join(", ")}
+            {group.municipalities.join(", ")}
           </div>
         </div>
       ))}

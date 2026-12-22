@@ -23,6 +23,7 @@ import {
   legacyExportTag,
   matchMechanismLine,
   matchOutcomeLabel,
+  normalizeGroupKind,
   reviewerChosenStableId,
   shiftTypesAgree,
   tefCategoryOf,
@@ -102,9 +103,15 @@ function ExplicitBadge({ explicit }: { explicit: boolean | undefined }) {
 }
 
 function outcomeTone(kind: string | null | undefined): MetaChipTone {
-  if (kind === "specific" || kind === "multiple_specific") return "relevance";
-  if (kind === "ambiguous") return "score";
-  if (kind === "too_narrow" || kind === "none") return "type";
+  const normalized = kind ? normalizeGroupKind(kind) : kind;
+  if (
+    normalized === "match_is_specific" ||
+    normalized === "multiple_specific_matches"
+  )
+    return "relevance";
+  if (normalized === "match_is_ambiguous") return "score";
+  if (normalized === "match_is_too_narrow" || normalized === "no_match_found")
+    return "type";
   return "neutral";
 }
 
@@ -240,7 +247,11 @@ function ReviewVerdictPill({ category }: { category: string }) {
 function reviewVerdictClass(category: string): string {
   if (category === "JUDGE_ERROR")
     return "border-orange-03/50 bg-orange-03/15 text-orange-03";
-  if (category === "RETRIEVAL_MISS")
+  if (
+    category === "RETRIEVAL_MISS" ||
+    category === "USE_EXISTING" ||
+    category === "BROADEN"
+  )
     return "border-blue-03/50 bg-blue-03/15 text-blue-03";
   if (category === "TAXONOMY_GAP")
     return "border-purple-03/40 bg-purple-03/10 text-purple-03";
@@ -363,7 +374,8 @@ function MatchOutcomeNotes({
   groupKind: string | null | undefined;
   groupLabel: string | null | undefined;
 }) {
-  if (groupKind === "too_narrow" && groupLabel) {
+  const normalized = groupKind ? normalizeGroupKind(groupKind) : groupKind;
+  if (normalized === "match_is_too_narrow" && groupLabel) {
     return (
       <p className="text-sm text-orange-03 bg-orange-03/10 border border-orange-03/20 rounded-md px-2.5 py-2">
         Match is narrower than the shift's own wording — a broader TE (&ldquo;
@@ -371,7 +383,7 @@ function MatchOutcomeNotes({
       </p>
     );
   }
-  if (groupKind === "ambiguous" && groupLabel) {
+  if (normalized === "match_is_ambiguous" && groupLabel) {
     return (
       <p className="text-sm text-blue-03 bg-blue-03/10 border border-blue-03/20 rounded-md px-2.5 py-2">
         Several candidates cluster under &ldquo;{groupLabel}&rdquo; — the
@@ -379,7 +391,7 @@ function MatchOutcomeNotes({
       </p>
     );
   }
-  if (groupKind === "multiple_specific") {
+  if (normalized === "multiple_specific_matches") {
     return (
       <p className="text-sm text-gray-02 bg-gray-03/20 border border-gray-03/30 rounded-md px-2.5 py-2">
         This shift names several distinct destinations — each match below is
@@ -414,7 +426,12 @@ function ProposedElementCard({
 
 function opinionFrameClass(category: string | null | undefined): string {
   if (category === "JUDGE_ERROR") return "border-orange-03/25";
-  if (category === "RETRIEVAL_MISS") return "border-blue-03/25";
+  if (
+    category === "RETRIEVAL_MISS" ||
+    category === "USE_EXISTING" ||
+    category === "BROADEN"
+  )
+    return "border-blue-03/25";
   if (category === "TAXONOMY_GAP") return "border-purple-03/25";
   if (category === "ENABLING_NOT_SHIFT") return "border-teal-03/25";
   return "border-gray-03/50";
@@ -479,6 +496,7 @@ function recoveredMatchToShow(
 
 function TeMatchAddSlots({
   shiftId,
+  measureText,
   matchedIds,
   allCandidates,
   suggestedNew,
@@ -488,6 +506,7 @@ function TeMatchAddSlots({
   pendingSlotIds,
 }: {
   shiftId: string;
+  measureText: string;
   matchedIds: Set<string>;
   allCandidates: Array<{ stableId: string; shortLabel: string; score: number }>;
   suggestedNew: { shortLabel: string; description: string } | null;
@@ -574,6 +593,7 @@ function TeMatchAddSlots({
                 entityType="teMatchAdd"
                 entityId={entityId}
                 reviewedSnapshot={{
+                  measureText,
                   activityShiftId: shiftId,
                   currentMatchIds: [...matchedIds],
                   addableCandidates,
@@ -636,6 +656,7 @@ function ListedTeMatch({
   match,
   shiftKey,
   shiftType,
+  measureText,
   matchSource,
   allCandidates,
   canAddMore,
@@ -645,6 +666,7 @@ function ListedTeMatch({
   match: TransitionElementMatch;
   shiftKey: string;
   shiftType: string;
+  measureText: string;
   matchSource: MatchSource | null;
   allCandidates: Array<{ stableId: string; shortLabel: string; score: number }>;
   canAddMore: boolean;
@@ -667,6 +689,7 @@ function ListedTeMatch({
           entityType="teMatch"
           entityId={entityId}
           reviewedSnapshot={{
+            measureText,
             activityShiftId: shiftKey,
             match,
             candidates: allCandidates,
@@ -979,6 +1002,7 @@ function ActivityShiftTeBlock({
       {showMatches && !hideAddSlots && (
         <TeMatchAddSlots
           shiftId={shiftKey}
+          measureText={shift.measureText}
           matchedIds={matchedIds}
           allCandidates={allCandidates}
           suggestedNew={suggestedNew}
@@ -1020,6 +1044,7 @@ function ListedMatches({
           match={match}
           shiftKey={shiftKey}
           shiftType={shift.type}
+          measureText={shift.measureText}
           matchSource={listedMatchSource(
             labelSources,
             reviewerPickId,

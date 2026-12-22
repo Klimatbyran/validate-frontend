@@ -23,6 +23,7 @@ function hit(
     confidence: "high",
     measureText: "example measure",
     description: "Shift passenger trips from car to rail.",
+    source: "official",
     shiftFrom: "car",
     shiftTo: "train",
     need: "mobility",
@@ -47,6 +48,7 @@ describe("TEF index parsing", () => {
     ).toBe("Shift from car to railway");
     expect(sectorIdFromIndex("T-4B1b-TE-1")).toBe("buildings");
     expect(sectorIdFromIndex("T-6A1-TE-2")).toBe("waste");
+    expect(parseTefIndex("STE-002 - Biogas production")).toBe("STE-002");
   });
 });
 
@@ -74,7 +76,7 @@ describe("TEF framework aggregation", () => {
     expect(filterHitsByScope(hits, "municipality", null)).toHaveLength(0);
   });
 
-  it("builds sector columns with hit and strength metrics", () => {
+  it("builds sector columns with measure and strength metrics", () => {
     const hits = [
       hit({
         stableId: "rail",
@@ -114,6 +116,31 @@ describe("TEF framework aggregation", () => {
     expect(columns.find((c) => c.sectorId === "industry")?.cells).toHaveLength(
       0,
     );
+  });
+
+  it("counts one measure when several activity shifts match the same TEF", () => {
+    const hits = [
+      hit({
+        stableId: "walk",
+        shortLabel: "T-1A2a-TE-1 - Active travel",
+        municipalityName: "Umeå",
+        measureText: "Favor walking and cycling",
+        shiftTo: "walking",
+        confidence: "high",
+      }),
+      hit({
+        stableId: "walk",
+        shortLabel: "T-1A2a-TE-1 - Active travel",
+        municipalityName: "Umeå",
+        measureText: "Favor walking and cycling",
+        shiftTo: "cycling",
+        confidence: "mid",
+      }),
+    ];
+    const cell = buildTefFrameworkCells(hits)[0];
+    expect(cell?.hitCount).toBe(1);
+    expect(cell?.hits).toHaveLength(2);
+    expect(cell?.weightedStrength).toBe(1);
   });
 });
 
@@ -160,8 +187,11 @@ describe("listScopePlaces", () => {
         adaptationCommitmentCount: null,
         ownCommitmentCount: null,
         companionReferenceCount: null,
+        climateTargetCount: null,
+        quantifiedClimateTargetCount: null,
         markdownChars: null,
         tefHits: [],
+        goals: [],
         documentTitle: null,
         adoptedYear: null,
         sourceUrl: null,
@@ -172,5 +202,89 @@ describe("listScopePlaces", () => {
     expect(recordHasTefFrameworkSignal(records[0]!)).toBe(true);
     expect(listScopePlaces(records, "municipality")).toEqual(["Vaggeryd"]);
     expect(listScopePlaces(records, "region")).toEqual(["Jönköping"]);
+  });
+});
+
+describe("sector for extended and shadow TEFs", () => {
+  const unclassified = {
+    sectorPath: "Shadow Proposals > Unclassified",
+    group: "Shadow Proposals",
+  };
+
+  it("places an unclassified extended TEF by its most common gate domain", () => {
+    const cells = buildTefFrameworkCells([
+      hit({
+        ...unclassified,
+        stableId: "shadow_reuse",
+        shortLabel: "STE-033 - Reuse of existing products",
+        municipalityName: "Alingsås",
+        source: "proposed",
+        gateDomain: "Waste",
+      }),
+      hit({
+        ...unclassified,
+        stableId: "shadow_reuse",
+        shortLabel: "STE-033 - Reuse of existing products",
+        municipalityName: "Borås",
+        measureText: "another measure",
+        source: "proposed",
+        gateDomain: "Waste",
+      }),
+      hit({
+        ...unclassified,
+        stableId: "shadow_reuse",
+        shortLabel: "STE-033 - Reuse of existing products",
+        municipalityName: "Mölndal",
+        measureText: "third measure",
+        source: "proposed",
+        gateDomain: "Industry",
+      }),
+    ]);
+    expect(cells[0].sectorId).toBe("waste");
+    expect(cells[0].sectorLabel).toBe("Waste");
+    expect(cells[0].sectorFromGateDomain).toBe(true);
+  });
+
+  it("places a shadow TEF by gate domain and keeps catalogue sectors as they are", () => {
+    const cells = buildTefFrameworkCells([
+      hit({
+        ...unclassified,
+        stableId: "runtime-shadow:abc",
+        shortLabel: "Shared cargo bikes",
+        municipalityName: "Lund",
+        source: "runtime-shadow",
+        gateDomain: "Transport",
+      }),
+      hit({
+        stableId: "biogas",
+        shortLabel: "STE-002 - Biogas production",
+        sectorPath: "Energy > Energy Supply > Biogas",
+        group: "Energy",
+        municipalityName: "Lund",
+        source: "proposed",
+        gateDomain: "Waste",
+      }),
+    ]);
+    const shadow = cells.find((c) => c.stableId === "runtime-shadow:abc")!;
+    const biogas = cells.find((c) => c.stableId === "biogas")!;
+    expect(shadow.sectorId).toBe("transport");
+    expect(shadow.sectorFromGateDomain).toBe(true);
+    expect(biogas.sectorId).toBe("energy");
+    expect(biogas.sectorFromGateDomain).toBe(false);
+  });
+
+  it("leaves a TEF in Other when no shift has a gate domain", () => {
+    const cells = buildTefFrameworkCells([
+      hit({
+        ...unclassified,
+        stableId: "shadow_food",
+        shortLabel: "STE-011 - Provision of locally produced food",
+        municipalityName: "Lund",
+        source: "proposed",
+        gateDomain: null,
+      }),
+    ]);
+    expect(cells[0].sectorId).toBe("other");
+    expect(cells[0].sectorFromGateDomain).toBe(false);
   });
 });

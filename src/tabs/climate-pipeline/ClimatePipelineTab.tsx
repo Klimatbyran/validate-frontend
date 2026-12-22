@@ -7,12 +7,19 @@ import {
   FileText,
   Loader2,
   RefreshCw,
+  RotateCw,
 } from "lucide-react";
+import { toast } from "sonner";
 import { useI18n } from "@/contexts/I18nContext";
 import { StatusPill } from "@/components/StatusPill";
 import { Button } from "@/ui/button";
 import type { QueueJob } from "@/lib/types";
 import { getQueueDisplayName } from "@/lib/workflow-config";
+import {
+  getClimatePlansPipelineWebhookUrl,
+  CLIMATE_PLANS_PIPELINE_REPORT_TYPE_SLUG,
+} from "@/config/api-env";
+import { createJobsFromUrls } from "@/tabs/upload/lib/upload-api";
 import { JobDetailsDialog } from "@/tabs/jobbstatus/components/job-details/JobDetailsDialog";
 import {
   useClimatePipelinePlans,
@@ -21,6 +28,8 @@ import {
   type PipelineStepRun,
 } from "./hooks/useClimatePipelinePlans";
 import { StepResultDialog } from "./components/StepResultDialog";
+import { AddMissingCommitmentsButton } from "./components/AddMissingCommitmentsButton";
+import { SUPPLEMENT_STEP } from "./lib/supplementRun";
 import {
   usePdfParsingJobs,
   derivePdfJobStatus,
@@ -39,6 +48,11 @@ const COMMITMENT_STEPS = [
   "groupDocumentReferences",
   "filterCommitmentsClimate",
   "filterCommitmentsActionable",
+  // Parallel branch off filterCommitmentsClimate, alongside
+  // filterCommitmentsActionable -- marks (never filters) a commitment
+  // reporting an already-closed outcome. Not part of the
+  // groupCommitmentsSimilar/Themes chain -- see startWorkers.ts.
+  "classifyCommitmentHistoric",
   "groupCommitmentsSimilar",
   "groupCommitmentsThemes",
 ] as const;
@@ -50,6 +64,17 @@ const MEASURE_STEPS = [
   "matchTransitionElements",
 ] as const;
 
+/** COMMITMENT_STEPS, plus the add-on run's step (right after
+ * extractCommitments) when `runs` include one -- only plans that have had
+ * an add-on run show its pill. */
+function commitmentStepsFor(runs: PipelineStepRun[]): string[] {
+  if (!runs.some((r) => r.step === SUPPLEMENT_STEP))
+    return [...COMMITMENT_STEPS];
+  const steps: string[] = [...COMMITMENT_STEPS];
+  steps.splice(steps.indexOf("extractCommitments") + 1, 0, SUPPLEMENT_STEP);
+  return steps;
+}
+
 /** Not a real BullMQ step — a synthetic pseudo-step id StepResultDialog
  * recognizes to show extractCommitments' collected document-reference
  * side-output as its own flat list, opened from the badge below rather
@@ -59,7 +84,7 @@ const DOCUMENT_REFERENCES_STEP = "documentReferences";
 /** Swimlane order for StepResultDialog prev/next arrows (PDF-parse pills
  * use a different dialog and are not included). */
 function detailViewSteps(plan: ClimatePipelinePlan): string[] {
-  const steps: string[] = [...COMMITMENT_STEPS];
+  const steps: string[] = commitmentStepsFor(plan.pipelineSteps);
   if (plan.documentReferenceCount > 0) {
     steps.push(DOCUMENT_REFERENCES_STEP);
   }
@@ -101,23 +126,51 @@ interface PlanRowProps {
     runId?: string,
   ) => void;
   onPdfJobClick: (job: QueueJob, planId: string) => void;
+  /** Bulk-rerun selection -- a checkbox on every row, independent of
+   * municipality grouping, so a reviewer can pick several documents
+   * across different municipalities in one pass. */
+  selected: boolean;
+  onToggleSelect: (planId: string) => void;
+  /** True from the moment "Rerun selected" was clicked for this plan
+   * until its garboThreadId actually changes -- see
+   * ClimatePipelineTab's rerunningPlanIds. The real pipeline-api/garbo
+   * job can take a few seconds to even get queued, so this is the only
+   * way to show "it's running" before any real status exists yet. */
+  isRerunning: boolean;
+  /** Reload the plan list, e.g. after starting an add-on run. */
+  onRefresh: () => void;
 }
 
 function StepStatusPill({
   step,
   run,
   isRerun,
+  awaitingApproval,
   onClick,
 }: {
   step: string;
   run?: PipelineStepRun;
   isRerun?: boolean;
+  /** The plan is PENDING_APPROVAL: its municipality is an unconfirmed
+   * guess. Shown on a completed extractMunicipality step only, as the
+   * shared orange "Awaiting Approval" pill (approve from its dialog). */
+  awaitingApproval?: boolean;
   onClick: () => void;
 }) {
+  const status = toSwimlaneStatus(run?.status);
+  const needsApproval =
+    awaitingApproval &&
+    step === "extractMunicipality" &&
+    status === "completed";
   return (
     <StatusPill
       label={step}
-      status={toSwimlaneStatus(run?.status)}
+      status={needsApproval ? "needs_approval" : status}
+      title={
+        needsApproval
+          ? "Awaiting approval: confirm the municipality in this step"
+          : undefined
+      }
       isActive={run?.status === "running"}
       jobExists={run !== undefined}
       isRerun={isRerun}
@@ -158,11 +211,32 @@ interface MunicipalityGroup {
   plans: ClimatePipelinePlan[];
 }
 
-/** Groups in the order each municipality first appears in `plans` (which
- * the API already returns newest-first) — Map preserves insertion order,
- * so this needs no separate sort. displayName prefers an approved plan's
- * municipality.name (the canonical, human-confirmed spelling) over a raw
- * extractedMunicipalityName when both exist in the group. */
+/** Newest startedAt across every step a plan has ever run, regardless of
+ * runId grouping (older rows predate runId and would otherwise be
+ * invisible to this) -- null for a plan that's never run at all. Used
+ * both to sort the list (most recently active first, so a just-triggered
+ * rerun surfaces immediately instead of waiting to be found) and, inside
+ * PlanRow, to decide when to clear the optimistic "Rerunning" badge. */
+function getLastRanAt(plan: ClimatePipelinePlan): string | null {
+  return plan.pipelineSteps.reduce<string | null>(
+    (latest, s) =>
+      !latest || new Date(s.startedAt) > new Date(latest)
+        ? s.startedAt
+        : latest,
+    null,
+  );
+}
+
+/** Groups by municipality, then sorts groups by their most recently active
+ * plan first -- GET /plans has no explicit orderBy on the backend, so
+ * relying on whatever order it happens to return (as this used to) breaks
+ * exactly when it matters most: a rerun UPDATEs an existing ClimatePlan
+ * row rather than inserting a new one, so it doesn't move at all in
+ * whatever default order the DB happens to return. Sorting here by actual
+ * activity is what makes a just-triggered rerun actually surface at the
+ * top. displayName prefers an approved plan's municipality.name (the
+ * canonical, human-confirmed spelling) over a raw extractedMunicipalityName
+ * when both exist in the group. */
 function groupPlansByMunicipality(
   plans: ClimatePipelinePlan[],
 ): MunicipalityGroup[] {
@@ -190,7 +264,24 @@ function groupPlansByMunicipality(
       });
     }
   }
-  return [...groups.values()];
+  return [...groups.values()].sort((a, b) => {
+    const aLatest = a.plans.reduce<string | null>((latest, p) => {
+      const ranAt = getLastRanAt(p);
+      return !latest || (ranAt && new Date(ranAt) > new Date(latest))
+        ? ranAt
+        : latest;
+    }, null);
+    const bLatest = b.plans.reduce<string | null>((latest, p) => {
+      const ranAt = getLastRanAt(p);
+      return !latest || (ranAt && new Date(ranAt) > new Date(latest))
+        ? ranAt
+        : latest;
+    }, null);
+    if (!aLatest && !bLatest) return 0;
+    if (!aLatest) return 1;
+    if (!bLatest) return -1;
+    return new Date(bLatest).getTime() - new Date(aLatest).getTime();
+  });
 }
 
 function stepsByRun(rows: PipelineStepRun[]): Map<string, PipelineStepRun[]> {
@@ -205,9 +296,16 @@ function PlanRow({
   county,
   onStepClick,
   onPdfJobClick,
+  selected,
+  onToggleSelect,
+  isRerunning,
+  onRefresh,
 }: PlanRowProps) {
   const [isExpanded, setIsExpanded] = useState(false);
-  const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(plan.garboThreadId);
+  const { jobsByQueue: pdfJobsByQueue } = usePdfParsingJobs(
+    plan.garboThreadId,
+    { pipelineStarted: plan.pipelineSteps.length > 0 },
+  );
 
   // pipelineSteps is ordered newest-first per step. Group all runs per step
   // so the pill can show the latest status plus an isRerun flag when a step
@@ -242,8 +340,21 @@ function PlanRow({
     <div className="bg-gray-04/80 backdrop-blur-sm rounded-[20px] p-4 space-y-3">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0 flex-1 flex items-center gap-3">
+          <input
+            type="checkbox"
+            checked={selected}
+            onChange={() => onToggleSelect(plan.id)}
+            className="shrink-0 h-4 w-4 accent-blue-03"
+            aria-label={`Select ${title} for bulk rerun`}
+          />
           <div className="min-w-0">
             <div className="flex items-center gap-2">
+              {isRerunning && (
+                <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-blue-03/40 bg-blue-03/10 px-2 py-0.5 text-[11px] font-medium text-blue-03">
+                  <RotateCw className="w-3 h-3 animate-spin" />
+                  Rerunning — new parse queued
+                </span>
+              )}
               <h3 className="font-bold text-gray-01 truncate">{title}</h3>
               {county && (
                 <span className="shrink-0 inline-flex items-center rounded-full border border-blue-03/30 bg-blue-03/10 px-2 py-0.5 text-[11px] font-medium text-blue-03">
@@ -286,7 +397,27 @@ function PlanRow({
             </Button>
           )}
         </div>
-        <span className="text-xs text-gray-02 shrink-0">{plan.status}</span>
+        <div className="flex flex-col items-end gap-0.5 shrink-0">
+          {plan.pipelineSteps.some((s) => s.step === "extractCommitments") && (
+            <AddMissingCommitmentsButton
+              planId={plan.id}
+              title={title}
+              isRunning={
+                runsByStep.get(SUPPLEMENT_STEP)?.[0]?.status === "running"
+              }
+              onStarted={onRefresh}
+            />
+          )}
+          <span className="text-xs text-gray-02">{plan.status}</span>
+          <span
+            className="text-[11px] text-gray-02/70"
+            title="Most recent pipeline activity across every step"
+          >
+            {getLastRanAt(plan)
+              ? `Last ran ${new Date(getLastRanAt(plan)!).toLocaleString()}`
+              : "Never run"}
+          </span>
+        </div>
       </div>
       {plan.garboThreadId && (
         <div className="flex flex-wrap gap-1.5 pb-2 border-b border-gray-03/50">
@@ -310,12 +441,13 @@ function PlanRow({
         </div>
       )}
       <div className="flex flex-wrap items-center gap-1.5">
-        {COMMITMENT_STEPS.map((step) => (
+        {commitmentStepsFor(plan.pipelineSteps).map((step) => (
           <StepStatusPill
             key={step}
             step={step}
             run={runsByStep.get(step)?.[0]}
             isRerun={(runsByStep.get(step)?.length ?? 0) > 1}
+            awaitingApproval={plan.status === "PENDING_APPROVAL"}
             onClick={() => onStepClick(plan, step)}
           />
         ))}
@@ -339,6 +471,7 @@ function PlanRow({
             step={step}
             run={runsByStep.get(step)?.[0]}
             isRerun={(runsByStep.get(step)?.length ?? 0) > 1}
+            awaitingApproval={plan.status === "PENDING_APPROVAL"}
             onClick={() => onStepClick(plan, step)}
           />
         ))}
@@ -366,14 +499,16 @@ function PlanRow({
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-1.5 p-3 bg-gray-05/50 opacity-75 rounded-lg">
-                  {[...COMMITMENT_STEPS, ...MEASURE_STEPS].map((step) => (
-                    <StepStatusPill
-                      key={step}
-                      step={step}
-                      run={runStepMap.get(step)?.[0]}
-                      onClick={() => onStepClick(plan, step, runId)}
-                    />
-                  ))}
+                  {[...commitmentStepsFor(rows), ...MEASURE_STEPS].map(
+                    (step) => (
+                      <StepStatusPill
+                        key={step}
+                        step={step}
+                        run={runStepMap.get(step)?.[0]}
+                        onClick={() => onStepClick(plan, step, runId)}
+                      />
+                    ),
+                  )}
                 </div>
               </div>
             );
@@ -407,6 +542,77 @@ export function ClimatePipelineTab() {
     pdfJob?.queueId === "doclingParsePDF" ? pdfJobPlanId : null,
   );
   const appliedDeepLinkRef = useRef<string | null>(null);
+
+  // Bulk rerun — checkboxes across the whole list, independent of
+  // municipality grouping.
+  const [selectedPlanIds, setSelectedPlanIds] = useState<Set<string>>(
+    new Set(),
+  );
+  // planId -> that plan's garboThreadId at the moment rerun was clicked.
+  // A real new parse job changes garboThreadId once pipeline-api/garbo
+  // actually pick it up (a few seconds, not instant) -- until then there
+  // is no real status to show yet, so this is what drives the optimistic
+  // "Rerunning" badge. Cleared the moment the live poll shows a
+  // different garboThreadId than what's recorded here.
+  const [rerunningPlanIds, setRerunningPlanIds] = useState<
+    Map<string, string | null>
+  >(new Map());
+  const [isRerunningSelected, setIsRerunningSelected] = useState(false);
+
+  useEffect(() => {
+    if (rerunningPlanIds.size === 0) return;
+    setRerunningPlanIds((prev) => {
+      let changed = false;
+      const next = new Map(prev);
+      for (const plan of plans) {
+        if (next.has(plan.id) && next.get(plan.id) !== plan.garboThreadId) {
+          next.delete(plan.id);
+          changed = true;
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [plans, rerunningPlanIds.size]);
+
+  const toggleSelectPlan = (planId: string) => {
+    setSelectedPlanIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(planId)) next.delete(planId);
+      else next.add(planId);
+      return next;
+    });
+  };
+
+  const handleRerunSelected = async () => {
+    const targets = plans.filter((p) => selectedPlanIds.has(p.id));
+    if (targets.length === 0) return;
+    setIsRerunningSelected(true);
+    try {
+      await createJobsFromUrls({
+        urls: targets.map((p) => p.url),
+        callbackUrl: getClimatePlansPipelineWebhookUrl(),
+        reportTypeSlug: CLIMATE_PLANS_PIPELINE_REPORT_TYPE_SLUG,
+        readImages: true,
+        forceRedescribeImages: true,
+      });
+      setRerunningPlanIds((prev) => {
+        const next = new Map(prev);
+        for (const p of targets) next.set(p.id, p.garboThreadId);
+        return next;
+      });
+      setSelectedPlanIds(new Set());
+      toast.success(
+        `Rerun queued for ${targets.length} plan${targets.length === 1 ? "" : "s"} — new PDF parse, new indexing, everything.`,
+      );
+      refresh();
+    } catch (err) {
+      toast.error(
+        `Failed to queue rerun: ${err instanceof Error ? err.message : "Unknown error"}`,
+      );
+    } finally {
+      setIsRerunningSelected(false);
+    }
+  };
 
   // Apply ?planId=&step= once per deep-link value. Do not re-apply on every
   // plans poll (5s), or the open dialog gets yanked back to the URL step.
@@ -459,6 +665,19 @@ export function ClimatePipelineTab() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          {selectedPlanIds.size > 0 && (
+            <Button
+              size="sm"
+              onClick={handleRerunSelected}
+              disabled={isRerunningSelected}
+              title="Rerun from scratch: new PDF parse, new indexing, everything — same as pasting these URLs into the upload tab"
+            >
+              <RotateCw
+                className={`w-4 h-4 mr-2 ${isRerunningSelected ? "animate-spin" : ""}`}
+              />
+              Rerun selected ({selectedPlanIds.size})
+            </Button>
+          )}
           <ReviewingAsField />
           <button
             onClick={refresh}
@@ -520,6 +739,10 @@ export function ClimatePipelineTab() {
                       setPdfJob(job);
                       setPdfJobPlanId(planId);
                     }}
+                    selected={selectedPlanIds.has(plan.id)}
+                    onToggleSelect={toggleSelectPlan}
+                    isRerunning={rerunningPlanIds.has(plan.id)}
+                    onRefresh={refresh}
                   />
                 ))}
               </div>
@@ -534,6 +757,10 @@ export function ClimatePipelineTab() {
                   setPdfJob(job);
                   setPdfJobPlanId(planId);
                 }}
+                selected={selectedPlanIds.has(group.plans[0].id)}
+                onToggleSelect={toggleSelectPlan}
+                isRerunning={rerunningPlanIds.has(group.plans[0].id)}
+                onRefresh={refresh}
               />
             ),
           )}

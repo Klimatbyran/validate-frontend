@@ -61,6 +61,8 @@ describe("tab segment lists after Goffer migration slim", () => {
       "climate-qa-reviews",
       "municipality-sources",
       "shadow-taxonomy",
+      "shadow-handoff",
+      "taxonomy",
     ]);
   });
 });

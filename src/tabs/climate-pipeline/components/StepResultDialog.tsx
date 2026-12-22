@@ -1,14 +1,26 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Code, Copy, FileText, Loader2, Tags } from "lucide-react";
+import {
+  Code,
+  Copy,
+  FileText,
+  History,
+  Loader2,
+  SearchCheck,
+  Tags,
+} from "lucide-react";
 import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 import { Modal } from "@/ui/modal";
 import { CollapsibleSection } from "@/ui/collapsible-section";
 import { MarkdownVectorPagesDisplay } from "@/ui/markdown-display";
 import { PdfHighlightViewer, PdfHighlightPanel } from "./PdfHighlightViewer";
 import { ResizableSplitView } from "./ResizableSplitView";
 import { RecoveredImagesGallery } from "./RecoveredImagesGallery";
+import { TefMatchLegacyView } from "./TefMatchLegacyView";
+import { TefMatchDiffView } from "./TefMatchDiffView";
 import { Button } from "@/ui/button";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
+import { useTefFreezeStatus } from "../hooks/useShadowElementSnapshots";
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import { StatusPill } from "@/components/StatusPill";
 import {
@@ -23,10 +35,8 @@ import {
 } from "../hooks/useClimatePlanDetail";
 import {
   indexReviewsByEntity,
-  reviewKey,
   type PipelineReview,
 } from "../hooks/usePipelineReviews";
-import { ReviewControls } from "./ReviewControls";
 import { StepReviewMode } from "./StepReviewMode";
 import { QaReviewToolbar } from "./QaReviewToolbar";
 import { StepReviewItemCard } from "./StepReviewItemCard";
@@ -45,21 +55,29 @@ import {
   type StepViewMode,
 } from "../lib/stepReviewQueue";
 import type { ReviewContext } from "./reviewContext";
-import { MetaChip, QaFooter } from "./stepResultListUi";
 import { TransitionElementsView } from "./TransitionElementsList";
 import { CommitmentsList, DocumentReferencesList } from "./CommitmentsList";
 import {
+  ADDED_COLOR,
   CLIMATE_PASSED_COLOR,
+  EXISTING_COLOR,
   commitmentParts,
   type PdfViewerState,
 } from "./commitmentPdf";
+import {
+  SUPPLEMENT_STEP,
+  addOnAdditions,
+  commitmentsAddedInRun,
+  onlyAddOnAdditions,
+  stableIdRange,
+} from "../lib/supplementRun";
 import { MeasuresList } from "./MeasuresList";
 import {
-  ApproveButton,
   PreviousStepRuns,
   RerunButton,
   StepNavArrow,
 } from "./stepResultDialogChrome";
+import { MunicipalityStepResult } from "./MunicipalityStepResult";
 
 /** Count of items shown in each step's dialog — same filters the dialog
  * content itself applies, so the title badge always matches what's below. */
@@ -106,8 +124,35 @@ export function StepResultDialog({
   adjacentSteps,
   onNavigateStep,
 }: StepResultDialogProps) {
-  const { detail, isLoading, error, refresh } = useClimatePlanDetail(
-    open ? (plan?.id ?? null) : null,
+  const {
+    detail: fullDetail,
+    isLoading,
+    error,
+    refresh,
+  } = useClimatePlanDetail(open ? (plan?.id ?? null) : null);
+  // What the plan's add-on runs (Add missing commitments) added: badged in
+  // the commitment lists, and with "only added" on, every step view shows
+  // just those rows -- what the later steps did with the added ones alone.
+  const addOn = useMemo(
+    () =>
+      fullDetail && plan
+        ? addOnAdditions(
+            plan.pipelineSteps,
+            fullDetail.commitments,
+            fullDetail.extractedMeasures,
+          )
+        : null,
+    [fullDetail, plan],
+  );
+  const [onlyAdded, setOnlyAdded] = useState(false);
+  // The add-on step's own view always compares against the whole plan.
+  const showOnlyAdded = onlyAdded && addOn !== null && step !== SUPPLEMENT_STEP;
+  const detail = useMemo(
+    () =>
+      fullDetail && addOn && showOnlyAdded
+        ? onlyAddOnAdditions(fullDetail, addOn)
+        : fullDetail,
+    [fullDetail, addOn, showOnlyAdded],
   );
   const [localReviews, setLocalReviews] = useState<Map<
     string,
@@ -127,6 +172,21 @@ export function StepResultDialog({
   const [viewMode, setViewMode] = useState<StepViewMode>("list");
   const [qaFilter, setQaFilter] = useState<QaStatusFilter>("all");
   const [reviewIndex, setReviewIndex] = useState(0);
+  // Only matters below isLargeScreen, where current and legacy TEF
+  // matches can't both fit -- picks which one the narrow single-column
+  // layout shows.
+  const [tefMatchPane, setTefMatchPane] = useState<"current" | "legacy">(
+    "current",
+  );
+  // "off" (default) shows just the current matches, full width, with no
+  // snapshot comparison mounted at all -- "list" is the current/legacy
+  // split above; "diff" classifies each match as new/same/removed
+  // against the frozen snapshot instead (only meaningful once one
+  // exists).
+  const [tefCompareMode, setTefCompareMode] = useState<"off" | "list" | "diff">(
+    "off",
+  );
+  const { status: tefFreezeStatus } = useTefFreezeStatus();
 
   const reviewsByEntity = useMemo(() => {
     if (localReviews) return localReviews;
@@ -149,8 +209,21 @@ export function StepResultDialog({
   useEffect(() => {
     setViewMode("list");
     setQaFilter("all");
+    setOnlyAdded(false);
     setReviewIndex(0);
+    setTefMatchPane("current");
+    setTefCompareMode("off");
   }, [plan?.id, step, open]);
+
+  // A snapshot deleted while diff mode is open would otherwise leave the
+  // view stuck showing stale diff output against a comparison that no
+  // longer exists. Only steps out of "diff" specifically -- never
+  // overrides an explicit "off".
+  useEffect(() => {
+    if (tefCompareMode === "diff" && !tefFreezeStatus?.exists) {
+      setTefCompareMode("list");
+    }
+  }, [tefFreezeStatus?.exists, tefCompareMode]);
 
   // Changing filter or entering review mode restarts at the first item.
   useEffect(() => {
@@ -184,6 +257,22 @@ export function StepResultDialog({
     const el = document.getElementById(`commitment-${pdfViewer.commitment.id}`);
     el?.scrollIntoView({ block: "center" });
   }, [pdfViewer]);
+
+  // The plan detail is fetched once when the dialog opens. A dialog opened
+  // on a step that is still running would otherwise keep showing the data
+  // from before the step wrote anything (e.g. an add-on run reading
+  // "+0 added") after the list's polling flips the step to completed.
+  // Refetch whenever the shown step's latest run changes status.
+  const latestRunOfStep = plan?.pipelineSteps.find((s) => s.step === step);
+  const latestRunKey = latestRunOfStep
+    ? `${latestRunOfStep.runId}:${latestRunOfStep.status}:${latestRunOfStep.completedAt ?? ""}`
+    : "";
+  const [seenRunKey, setSeenRunKey] = useState(latestRunKey);
+  useEffect(() => {
+    if (latestRunKey === seenRunKey) return;
+    setSeenRunKey(latestRunKey);
+    if (open) void refresh();
+  }, [latestRunKey, seenRunKey, open, refresh]);
 
   if (!plan || !step) return null;
 
@@ -267,6 +356,19 @@ export function StepResultDialog({
   const climateFilteredOutPhrases = verifiedCommitments
     .filter((c) => !c.climateRelevant)
     .flatMap(commitmentParts);
+  // An add-on run's step: the commitments that run added (green in the
+  // PDF) and every other verified one (yellow), so the PDF shows both
+  // what was added and whether the plan is now covered.
+  const isAddedStep = step === SUPPLEMENT_STEP;
+  const addedCommitments =
+    isAddedStep && detail ? commitmentsAddedInRun(detail.commitments, run) : [];
+  const addedIds = new Set(addedCommitments.map((c) => c.id));
+  const addedPhrases = verifiedCommitments
+    .filter((c) => addedIds.has(c.id))
+    .flatMap(commitmentParts);
+  const existingPhrases = verifiedCommitments
+    .filter((c) => !addedIds.has(c.id))
+    .flatMap(commitmentParts);
   const pdfUrl = detail
     ? `${getClimatePlansPipelineApiUrl()}/plans/${detail.id}/pdf`
     : "";
@@ -337,12 +439,20 @@ export function StepResultDialog({
     pdfMissingPhrases,
     setPdfViewer,
     optionCommitments,
+    addedIds: addOn?.commitmentIds,
   };
 
   function renderCommitmentsList(
     commitments: Commitment[],
-    columns: "extract" | "climate" | "actionable" | "similar" | "themes",
+    columns:
+      | "extract"
+      | "climate"
+      | "actionable"
+      | "historic"
+      | "similar"
+      | "themes",
     documentReferences?: DocumentReference[],
+    readOnly?: boolean,
   ) {
     const filtered = filterCommitmentsByQaStatus(
       commitments,
@@ -360,6 +470,7 @@ export function StepResultDialog({
         commitments={filtered}
         documentReferences={documentReferences}
         columns={columns}
+        readOnly={readOnly}
         {...sharedCommitmentListProps}
       />
     );
@@ -450,81 +561,82 @@ export function StepResultDialog({
             documentReferences={detail.documentReferences}
           />
         );
-      case "extractMunicipality": {
-        const entityKey = reviewKey(step, "municipality", plan.id);
-        const snapshot = {
-          extractedMunicipalityName: detail.extractedMunicipalityName,
-          approvedMunicipalityName: detail.municipality?.name ?? null,
-        };
-        const adoptedDisplay = detail.adoptedAt
-          ? new Date(detail.adoptedAt).toLocaleDateString()
-          : detail.adoptedAtText;
-        const coverageDisplay =
-          detail.coveragePeriodText ??
-          (detail.coveragePeriodStart
-            ? `${detail.coveragePeriodStart}–${detail.coveragePeriodEnd ?? "?"}`
-            : null);
+      case "extractMunicipality":
         return (
-          <div className="space-y-4 text-sm min-w-0">
-            <div className="space-y-2">
-              <h3 className="text-lg font-semibold text-gray-01 break-words">
-                {detail.documentTitle ?? "Untitled document"}
-              </h3>
-              <div className="flex flex-wrap items-center gap-1.5">
-                <MetaChip label="Municipality" tone="relevance">
-                  {detail.municipality?.name ??
-                    detail.extractedMunicipalityName ??
-                    "—"}
-                </MetaChip>
-                {adoptedDisplay && (
-                  <MetaChip label="Adopted" tone="score">
-                    {adoptedDisplay}
-                  </MetaChip>
-                )}
-                {coverageDisplay && (
-                  <MetaChip label="Covers" tone="type">
-                    {coverageDisplay}
-                  </MetaChip>
-                )}
-                <ApproveButton
-                  planId={plan.id}
-                  extractedName={detail.extractedMunicipalityName}
-                  approvedName={detail.municipality?.name ?? null}
-                  onApproved={refresh}
-                />
-              </div>
-              {/* Only shown when it actually differs — the common case
-                  (approval just confirmed the extraction) doesn't need two
-                  near-identical lines competing for attention. */}
-              {detail.municipality &&
-                detail.extractedMunicipalityName &&
-                detail.municipality.name !==
-                  detail.extractedMunicipalityName && (
-                  <p className="text-xs text-gray-02">
-                    Originally extracted as &ldquo;
-                    {detail.extractedMunicipalityName}&rdquo;
-                  </p>
-                )}
-            </div>
-            {detail.documentDescription && (
-              <p className="text-sm text-gray-01 border-l-2 border-gray-03 pl-3 italic">
-                {detail.documentDescription}
+          <MunicipalityStepResult
+            planId={plan.id}
+            detail={detail}
+            step={step}
+            reviewCtx={reviewCtx}
+            onSaved={refresh}
+          />
+        );
+      case SUPPLEMENT_STEP: {
+        if (run?.status !== "completed") {
+          return (
+            <p className="text-sm text-gray-02">
+              {run?.status === "failed"
+                ? "This add-on run failed, so it added nothing. The plan's commitments are as they were."
+                : "This add-on run hasn't finished yet. Its added commitments show here once it has."}
+            </p>
+          );
+        }
+        const range = stableIdRange(addedCommitments.map((c) => c.stableId));
+        const relevant = addedCommitments.filter((c) => c.climateRelevant);
+        const actionable = relevant.filter((c) => c.actionable);
+        const targets = addedCommitments.filter((c) => c.climateTarget);
+        return (
+          <div className="space-y-3 min-w-0">
+            <div className="rounded-md border border-green-03/30 bg-green-03/10 p-3 space-y-1.5">
+              <p className="text-sm font-medium text-gray-01">
+                +{addedCommitments.length} commitment
+                {addedCommitments.length === 1 ? "" : "s"} added
+                {range ? ` (${range})` : ""}
               </p>
-            )}
-            <QaFooter>
-              <ReviewControls
-                planId={plan.id}
-                step={step}
-                entityType="municipality"
-                entityId={plan.id}
-                reviewedSnapshot={snapshot}
-                review={reviewsByEntity.get(entityKey)}
-                defaultSuggestedValue={{
-                  municipalityName: detail.extractedMunicipalityName ?? "",
-                }}
-                onChanged={(next) => reviewCtx.onReviewChanged(next, entityKey)}
-              />
-            </QaFooter>
+              <p className="text-xs text-gray-02">
+                The plan now has {detail.commitments.length} commitments.
+                {addedCommitments.length > 0 &&
+                  ` Of the added: ${relevant.length} climate-relevant, ${actionable.length} of those actionable, ${targets.length} climate target${targets.length === 1 ? "" : "s"}.`}{" "}
+                Nothing existing was deleted or changed.
+              </p>
+              {addedCommitments.length === 0 && (
+                <p className="text-xs text-gray-02">
+                  Either the plan already had everything this run found, or a
+                  later full run has replaced the plan's commitments since.
+                </p>
+              )}
+              {addedPhrases.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs w-auto min-w-0"
+                    onClick={() => setPdfViewer({ mode: "all-added" })}
+                    title="Every verified commitment: added in green, the ones the plan already had in yellow"
+                  >
+                    <SearchCheck className="w-3.5 h-3.5 mr-1.5" />
+                    PDF: added (green) + existing (yellow)
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="h-7 px-2.5 text-xs w-auto min-w-0"
+                    onClick={() => setPdfViewer({ mode: "added-only" })}
+                    title="Only the commitments this run added"
+                  >
+                    <SearchCheck className="w-3.5 h-3.5 mr-1.5" />
+                    PDF: only added
+                  </Button>
+                </div>
+              )}
+            </div>
+            {addedCommitments.length > 0 &&
+              renderCommitmentsList(
+                addedCommitments,
+                "extract",
+                undefined,
+                true,
+              )}
           </div>
         );
       }
@@ -541,14 +653,34 @@ export function StepResultDialog({
           detail.commitments.filter((c) => c.climateRelevant),
           "actionable",
         );
+      // Runs between filterCommitmentsActionable and groupCommitmentsSimilar
+      // -- same climate-relevant subset basis as the worker's own query
+      // (see classifyCommitmentHistoric.ts). Reuses the "extract" list
+      // view for its layout, but with readOnly=true: there's no backend
+      // endpoint for a human to correct historic/targetYear, so mounting
+      // extract's normal ReviewControls here would let a reviewer "save"
+      // a correction (e.g. foundInDocument) that has nothing to apply to
+      // for this step. The inline "Historic" flag (see CommitmentsList)
+      // already surfaces the marking regardless of which step page is open.
+      case "classifyCommitmentHistoric":
+        return renderCommitmentsList(
+          detail.commitments.filter((c) => c.climateRelevant),
+          "historic",
+          undefined,
+          true,
+        );
       case "groupCommitmentsSimilar":
         return renderCommitmentsList(
-          detail.commitments.filter((c) => c.climateRelevant && c.actionable),
+          detail.commitments.filter(
+            (c) => c.climateRelevant && c.actionable && !c.historic,
+          ),
           "similar",
         );
       case "groupCommitmentsThemes":
         return renderCommitmentsList(
-          detail.commitments.filter((c) => c.climateRelevant && c.actionable),
+          detail.commitments.filter(
+            (c) => c.climateRelevant && c.actionable && !c.historic,
+          ),
           "themes",
         );
       case "extractMeasures": {
@@ -599,16 +731,136 @@ export function StepResultDialog({
             reviewsByEntity,
             qaFilter,
           );
-        return renderFilteredOrEmpty(
-          measures.length === 0,
-          <TransitionElementsView
-            measures={measures}
-            reviewCtx={reviewCtx}
-            visibleMatchIdsByShiftKey={
-              qaFilter === "all" ? undefined : visibleMatchIdsByShiftKey
-            }
-          />,
-        );
+        // The legacy comparison is a frozen snapshot, independent of the
+        // live QA filter -- it must never sit inside renderFilteredOrEmpty,
+        // which can replace its whole argument with "No items match this
+        // filter," hiding a frozen comparison that still exists.
+        {
+          const currentPane = renderFilteredOrEmpty(
+            measures.length === 0,
+            <TransitionElementsView
+              measures={measures}
+              reviewCtx={reviewCtx}
+              visibleMatchIdsByShiftKey={
+                qaFilter === "all" ? undefined : visibleMatchIdsByShiftKey
+              }
+            />,
+          );
+          const legacyPane = <TefMatchLegacyView planId={plan.id} />;
+
+          // Both lists can run to hundreds of items -- side by side only
+          // once there's room for two columns; below that, a long scroll
+          // of current-then-legacy is unusable, so a tab picks one at a
+          // time instead.
+          const listView = isLargeScreen ? (
+            <div className="grid grid-cols-2 gap-4 items-start min-w-0">
+              <div className="min-w-0 space-y-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-02">
+                  Current
+                </h3>
+                {currentPane}
+              </div>
+              <div className="min-w-0 space-y-2">
+                <h3 className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-purple-03">
+                  <History className="w-3.5 h-3.5" />
+                  Legacy matches (frozen snapshot)
+                </h3>
+                {legacyPane}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3 min-w-0">
+              <div className="flex gap-2 border-b border-gray-03 pb-2">
+                <button
+                  type="button"
+                  onClick={() => setTefMatchPane("current")}
+                  className={cn(
+                    "px-3 py-1.5 text-sm rounded-md",
+                    tefMatchPane === "current"
+                      ? "bg-blue-03/15 text-blue-03 font-medium"
+                      : "text-gray-02 hover:text-gray-01",
+                  )}
+                >
+                  Current
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTefMatchPane("legacy")}
+                  className={cn(
+                    "px-3 py-1.5 text-sm rounded-md flex items-center gap-1.5",
+                    tefMatchPane === "legacy"
+                      ? "bg-purple-03/15 text-purple-03 font-medium"
+                      : "text-gray-02 hover:text-gray-01",
+                  )}
+                >
+                  <History className="w-3.5 h-3.5" />
+                  Legacy snapshot
+                </button>
+              </div>
+              {tefMatchPane === "current" ? currentPane : legacyPane}
+            </div>
+          );
+
+          return (
+            <div className="space-y-3 min-w-0">
+              <div className="flex rounded-md border border-gray-03 overflow-hidden w-fit">
+                <button
+                  type="button"
+                  onClick={() => setTefCompareMode("off")}
+                  title="Hide the snapshot comparison entirely"
+                  className={cn(
+                    "px-3 py-1.5 text-sm",
+                    tefCompareMode === "off"
+                      ? "bg-gray-03/40 text-gray-01 font-medium"
+                      : "text-gray-02 hover:text-gray-01",
+                  )}
+                >
+                  Off
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTefCompareMode("list")}
+                  className={cn(
+                    "px-3 py-1.5 text-sm border-l border-gray-03",
+                    tefCompareMode === "list"
+                      ? "bg-blue-03/15 text-blue-03 font-medium"
+                      : "text-gray-02 hover:text-gray-01",
+                  )}
+                >
+                  List
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTefCompareMode("diff")}
+                  disabled={!tefFreezeStatus?.exists}
+                  title={
+                    tefFreezeStatus?.exists
+                      ? undefined
+                      : "No snapshot exists yet -- take one to compare against"
+                  }
+                  className={cn(
+                    "px-3 py-1.5 text-sm border-l border-gray-03 disabled:opacity-40 disabled:cursor-not-allowed",
+                    tefCompareMode === "diff"
+                      ? "bg-purple-03/15 text-purple-03 font-medium"
+                      : "text-gray-02 hover:text-gray-01",
+                  )}
+                >
+                  Diff vs snapshot
+                </button>
+              </div>
+              {tefCompareMode === "diff" ? (
+                <TefMatchDiffView
+                  planId={plan.id}
+                  measures={detail.extractedMeasures}
+                />
+              ) : tefCompareMode === "off" ? (
+                currentPane
+              ) : (
+                listView
+              )}
+            </div>
+          );
+        }
       }
       default:
         return (
@@ -643,6 +895,28 @@ export function StepResultDialog({
       />
     </div>
   ) : null;
+
+  const addOnToggle =
+    addOn && stepId !== SUPPLEMENT_STEP ? (
+      <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-xs text-gray-01">
+        <input
+          type="checkbox"
+          checked={onlyAdded}
+          onChange={(e) => setOnlyAdded(e.target.checked)}
+          className="accent-green-03"
+        />
+        Only what add-on runs added ({addOn.commitmentIds.size} commitments
+        {addOn.measureIds.size > 0 ? `, ${addOn.measureIds.size} measures` : ""}
+        )
+      </label>
+    ) : null;
+  const listToolbar =
+    qaToolbar || addOnToggle ? (
+      <div>
+        {addOnToggle}
+        {qaToolbar}
+      </div>
+    ) : null;
 
   // Keep interactive controls out of DialogTitle / <h2> for a11y.
   const dialogTitle = (
@@ -828,7 +1102,7 @@ export function StepResultDialog({
                     {dialogDescription}
                   </div>
                 )}
-                {qaToolbar}
+                {listToolbar}
               </div>
               <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                 {content}
@@ -850,12 +1124,29 @@ export function StepResultDialog({
               // green/gray passed/filtered-out split instead of flat
               // yellow (see isClimateStep above).
               verifiedPhrases={
-                isClimateStep ? climatePassedPhrases : allVerifiedPhrases
+                isAddedStep
+                  ? addedPhrases
+                  : isClimateStep
+                    ? climatePassedPhrases
+                    : allVerifiedPhrases
               }
-              verifiedColor={isClimateStep ? CLIMATE_PASSED_COLOR : undefined}
+              verifiedColor={
+                isAddedStep
+                  ? ADDED_COLOR
+                  : isClimateStep
+                    ? CLIMATE_PASSED_COLOR
+                    : undefined
+              }
               secondaryPhrases={
-                isClimateStep ? climateFilteredOutPhrases : undefined
+                isAddedStep
+                  ? pdfViewer?.mode === "added-only"
+                    ? undefined
+                    : existingPhrases
+                  : isClimateStep
+                    ? climateFilteredOutPhrases
+                    : undefined
               }
+              secondaryColor={isAddedStep ? EXISTING_COLOR : undefined}
               focusedPhrase={
                 pdfViewer?.mode === "focused"
                   ? pdfViewer.commitment.text
@@ -873,14 +1164,14 @@ export function StepResultDialog({
         />
       ) : viewMode === "review" ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <div className="mb-3 shrink-0">{qaToolbar}</div>
+          <div className="mb-3 shrink-0">{listToolbar}</div>
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {content}
           </div>
         </div>
       ) : (
         <>
-          {qaToolbar}
+          {listToolbar}
           <div className="mt-4 min-w-0 overflow-x-hidden">
             {content}
             {sourceMarkdownSection}
@@ -896,20 +1187,32 @@ export function StepResultDialog({
               verifiedPhrases={
                 pdfViewer.mode === "all-climate"
                   ? climatePassedPhrases
-                  : pdfViewer.mode === "all"
-                    ? allVerifiedPhrases
-                    : []
+                  : isAddedStep &&
+                      (pdfViewer.mode === "all-added" ||
+                        pdfViewer.mode === "added-only" ||
+                        pdfViewer.mode === "all")
+                    ? addedPhrases
+                    : pdfViewer.mode === "all"
+                      ? allVerifiedPhrases
+                      : []
               }
               verifiedColor={
                 pdfViewer.mode === "all-climate"
                   ? CLIMATE_PASSED_COLOR
-                  : undefined
+                  : isAddedStep && pdfViewer.mode !== "focused"
+                    ? ADDED_COLOR
+                    : undefined
               }
               secondaryPhrases={
                 pdfViewer.mode === "all-climate"
                   ? climateFilteredOutPhrases
-                  : undefined
+                  : isAddedStep &&
+                      (pdfViewer.mode === "all-added" ||
+                        pdfViewer.mode === "all")
+                    ? existingPhrases
+                    : undefined
               }
+              secondaryColor={isAddedStep ? EXISTING_COLOR : undefined}
               focusedPhrase={
                 pdfViewer.mode === "focused"
                   ? pdfViewer.commitment.text

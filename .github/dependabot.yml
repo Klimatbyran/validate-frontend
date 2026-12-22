@@ -1,0 +1,46 @@
+version: 2
+# UN-46: weekly Dependabot for npm, Docker, and GitHub Actions.
+# Note: Dependabot schema here rejects draft: true — bump PRs open ready-for-review.
+# Enable Dependabot alerts/security updates in repo settings separately.
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    # Held back: these majors need their own migration PRs and break the
+    # grouped dev bump when bundled in. Remove an entry once it is migrated.
+    # - typescript 7: typescript-eslint and react-i18next 15 don't support it yet.
+    # - tailwindcss 4: CSS-first config; the site mirror vendors Klimatkollen's v3 config.
+    # - tailwind-merge 3: built for Tailwind 4; keep 2.x while on Tailwind 3.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: tailwindcss
+        update-types: ["version-update:semver-major"]
+      - dependency-name: tailwind-merge
+        update-types: ["version-update:semver-major"]
+    groups:
+      production-npm:
+        dependency-type: production
+      development-npm:
+        dependency-type: development
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - '*'

@@ -1,0 +1,2801 @@
+{
+  "yes": "Yes",
+  "no": "No",
+  "unknown": "Unknown",
+  "na": "N/A",
+  "all": "All",
+  "emissionsUnit": "tCO₂e",
+  "noData": "No data available",
+  "header": {
+    "data": "Data",
+    "companies": "Companies",
+    "explore": "Explore",
+    "exploreAllData": "Explore all data",
+    "territories": "Places",
+    "municipalities": "Municipalities",
+    "nation": "Sweden",
+    "regions": "Regions",
+    "valet2026": "Election 2026",
+    "about": "About",
+    "aboutUs": "About Us",
+    "insights": "Insights",
+    "methodology": "Sources and Method",
+    "support": "Support Us",
+    "dataDownload": "Download Our Data",
+    "newsletter": "Newsletter",
+    "openMenu": "Open Menu",
+    "closeMenu": "Close Menu",
+    "articles": "Articles",
+    "reports": "Reports",
+    "learnMore": "Learn More",
+    "newsletterArchive": "Newsletter Archive",
+    "press": "Press"
+  },
+  "footer": {
+    "login": "Login",
+    "logout": "Logout",
+    "welcome": "Welcome",
+    "contactUs": "Contact Us",
+    "description": "Klimatkollen is a citizen platform that provides climate data and is developed with open <0>source code</0>.",
+    "privacyTerms": "Privacy & Terms",
+    "supporters": "Supporters and Partners",
+    "internationalLicense": "International Licence",
+    "ccBySa": "CC BY-SA - Attribution-ShareAlike 4.0"
+  },
+  "components": {
+    "error": {
+      "title": "Unable to retrieve information",
+      "description": "Please try again later"
+    },
+    "noData": {
+      "title": "No Data Available",
+      "description": "There is currently no data available for this page."
+    }
+  },
+  "newsletter": {
+    "subscribe": "Subscribe to our newsletter",
+    "description": "Stay informed with our newsletter—get the latest updates on emissions delivered straight to your inbox.",
+    "emailPlaceholder": "Your email address",
+    "subscribeButton": "Subscribe",
+    "privacyNotice": "When you submit your details, they will be processed by Klimatbyrån, the non-profit association behind Klimatkollen. You have the right to information on how",
+    "privacyLink": "your personal data is processed.",
+    "errorEmptyEmail": "Please enter a valid email address.",
+    "errorInvalidEmail": "Please enter a valid email address.",
+    "errorGeneric": "An error occurred. Please try again later.",
+    "successMessage": "Thank you! You have now subscribed to our newsletter."
+  },
+  "landingPage": {
+    "metaTitle": "Open climate data for citizens",
+    "metaDescription": "Track emissions and climate transition progress for companies and municipalities in Sweden. Open climate data for citizens.",
+    "typewriter": {
+      "scope3Emissions": "scope 3 emissions?",
+      "reduceEmissions": "reducing emissions?",
+      "meetParisAgreement": "meeting the Paris Agreement?",
+      "climateActions": "the climate action?",
+      "climatePlans": "the climate plans?"
+    },
+    "title": "How is it going with",
+    "searchPlaceholder": "Search for a company...",
+    "placeholder": "Search for a company",
+    "heroSearchPlaceholder": "Search companies, municipalities & regions...",
+    "heroSearchLabel": "Search for a company, municipality, or region",
+    "heroSearchLoadingText": "Searching...",
+    "sectionLoading": "Loading...",
+    "heroSearchEmptyText": "No matches found. Try another name.",
+    "popularLabel": "Popular:",
+    "searchResultType": {
+      "company": "Company",
+      "municipality": "Municipality",
+      "region": "Region",
+      "nation": "Nation"
+    },
+    "aboutUsContent": "Klimatkollen is a citizen platform that provides climate data and builds support for reducing emissions in line with the Paris Agreement. We believe in the power of simple, engaging data visualisation to enhance knowledge and drive participation in the climate conversation.",
+    "reportCorrection": "Report a data correction",
+    "questionPlaceholder": "Please tell us what data value needs to be modified and where on site",
+    "questionMissing": "Please enter a comment",
+    "submitQuestion": "Submit",
+    "emailTitle": "Suggestion for",
+    "ctaSection": {
+      "description": "Start your journey into climate data. Search for companies, municipalities, regions, and countries. Explore rankings and discover who's leading the fight against climate change."
+    },
+    "valet2026Banner": {
+      "badge": "News!",
+      "title": "Explore Sweden's actual emissions"
+    },
+    "companiesSection": {
+      "title": "How's it going with company emissions?",
+      "description": "Explore over 400 companies and access detailed data on reported emissions and whether they are aligned with the Paris Agreement.",
+      "exploreButton": "Explore Companies",
+      "currentlyViewing": "Currently viewing:",
+      "noEmissionsData": "No emissions data available."
+    },
+    "municipalitiesSection": {
+      "title": "How is your municipality performing?",
+      "description": "Explore emissions data from municipalities and track changes over time. Discover key metrics that show progress in the transition and compare with other municipalities.",
+      "exploreButton": "Explore Municipalities"
+    },
+    "regionsSection": {
+      "title": "How is your region performing?",
+      "description": "Explore emissions data from counties and track changes over time. See where emissions come from and compare with other counties.",
+      "exploreButton": "Explore Regions"
+    },
+    "countriesSection": {
+      "title": "Sweden's emissions are larger than we think",
+      "description": "The figure we usually discuss covers only part of the picture. The full story includes production abroad, consumption, and biogenic sources.",
+      "exploreButton": "Explore the story"
+    },
+    "partnersSection": {
+      "title": "Trusted by Supporters and Partners"
+    },
+    "missionSection": {
+      "title": "About Us",
+      "button": "About Us"
+    }
+  },
+  "aboutPage": {
+    "header": {
+      "title": "About Us",
+      "description": "Klimatkollen is a citizen platform that provides climate data. Click on the headings to learn more."
+    },
+    "metaDescription": "Learn about Klimatkollen and our mission to provide open climate data for citizens.",
+    "mainContent": {
+      "title": "What is Klimatkollen?",
+      "paragraph1": "Klimatkollen (eng, Climate Checker) is an open-source citizen platform that helps individuals, businesses and organisations track the climate transition by using Al to collect, analyse and spread key climate data.",
+      "paragraph2": "We provide a clear picture of how emissions are progressing compared to where they need to be. By making this information accessible, we empower the public, contribute to fact-based discussions, and strengthen support for climate action.",
+      "paragraph3": "Our vision is for decision-makers in politics and business to be guided by an informed and engaged public, leading to actions that reduce emissions in line with the Paris Agreement.",
+      "paragraph4": "Launched in March 2022, Klimatkollen is operated by the non-profit association Klimatbyrån. It was founded by Ola Spännar and Frida Berry Eklund. Initially focused on local climate data for Swedish municipalities, the platform expanded in 2024 to include corporate climate data."
+    },
+    "ourApproachSection": {
+      "title": "Our Approach",
+      "paragraph1": "Open climate data increases transparency and accountability. With climate data on hand, we can hold decision-makers in politics and business accountable for their promises to reduce emissions and fulfil the Paris Agreement.",
+      "paragraph2": "Klimatkollen has developed Garbo AI for data collection and analysis. This enables us to present climate data for an increasing number of Swedish municipalities and companies.",
+      "paragraph3": "We do not claim to be flawless, this is brand new technology and tricky data even for those reporting it. But the more we test, develop and learn, the better Garbo AI and our data will become.",
+      "paragraph4": "Klimatkollen complements the public sector. Authorities can – and should – only publish carefully processed data. This has many advantages. At the same time, the process can be slow, and correcting errors can take time.",
+      "paragraph5": "We want to be faster. Wikipedia is updated daily by civil society. Klimatkollen works in the same spirit.",
+      "paragraph6": "That is why we are grateful for feedback and suggestions. Do you see an error? Email us at <0>hej@klimatkollen.se</0> and we'll check it out and change.",
+      "paragraph7": "Together, we make emissions data available to citizens. Everyone has the right to know how emissions are progressing and whether they are decreasing fast enough."
+    },
+    "teamSection": {
+      "title": "Our Team"
+    },
+    "boardSection": {
+      "title": "Our Board",
+      "links": {
+        "stadgar": "Here you can find our",
+        "stadgarLink": "statutes",
+        "uppforandekodLink": "code of conduct",
+        "and": "and",
+        "antikorruptionspolicyLink": "anti-corruption policy"
+      }
+    },
+    "emissionsSection": {
+      "title": "Our Emissions",
+      "paragraph1": "As we work for climate transparency and show emissions from other organisations, we think it's important to be open about our own climate impact. We work continuously to measure the emissions linked to our operations and look for ways to reduce them. We report emissions in accordance with the EU's Corporate Sustainability Reporting Directive (CSRD).",
+      "paragraph2": "Klimatkollen's greenhouse gas emissions come mainly from travel and AI services, but also from meals, office operations and other parts of our work. To see our full emissions report, including a description of our methodology, read our report <0>here</0>.",
+      "paragraph3": "If you have questions about our climate reporting, get in touch with us at <0>hej@klimatkollen.se</0>."
+    },
+    "financingSection": {
+      "title": "How We Are Funded",
+      "paragraph1": "From November 2025 to the end of 2026, Klimatkollen will receive financial support from Postkodstiftelsen for the project 'AI for local climate influence'.",
+      "paragraph2": "In 2024 and 2025, Klimatkollen received financial support from Google.org as one of two Swedish recipients of the Google.org Impact Challenge: Tech for Social Good. This funding has allowed us to expand our corporate emissions data collection and analysis efforts.",
+      "paragraph3": "In 2023, Klimatkollen was funded by Postkodstiftelsen. Our 2022 launch was made possible through support from WWF Sweden, ClimateView, We Don't Have Time, and Argand Partners.",
+      "paragraph4": "Much of our work relies on voluntary efforts, and we welcome new partners and financial support to help us scale up!",
+      "donate": "Would you like to support our work?",
+      "donateDescription": "Every donation helps us expand and share more data.",
+      "bankgiro": "Bankgiro: 5793-3178",
+      "swish": "Swish: 123 384 67 48"
+    },
+    "previousProjectsSection": {
+      "title": "Previous Projects",
+      "kommunprojektetTitle": "Municipality Project 2023",
+      "kommunprojektetDescription": "In 2023, Klimatkollen received support from Postkodstiftelsen to evaluate the progress of the climate transition in municipalities. In addition to emissions data, we also highlight the actions municipalities are taking to reduce them by presenting key statistics on various transition areas.",
+      "riksdagsvaletTitle": "Parliamentary Election 2022",
+      "riksdagsvaletDescription": "Before the 2022 parliamentary election, Klimatkollen was responsible for two unique projects:",
+      "klimatmalTitle": "Climate Goals",
+      "klimatmalText": "An analysis of the political parties' climate goals for Sweden",
+      "utslappsberakningTitle": "Emission Calculation",
+      "utslappsberakningText": "A projection of how emissions would increase or decrease under each party's policies."
+    }
+  },
+  "dataDownloadPage": {
+    "title": "Download Database Extract",
+    "description": "Download free Swedish climate data from Klimatkollen for companies, municipalities, or regions in your preferred format.",
+    "freeAccess": {
+      "title": "Free Database Extract",
+      "description": "Swedish climate data from Klimatkollen for research and analysis.",
+      "export": "Static 2024 data",
+      "license": "Free for commercial and non-commercial use",
+      "requestAccess": "Get Data"
+    },
+    "availableExtracts": "What's included",
+    "chooseFormat": "Choose a format",
+    "requestAccess": {
+      "title": "Request Access",
+      "emailLabel": "Email",
+      "reasonLabel": "Reason for data access",
+      "submit": "Request Access",
+      "cancel": "Cancel",
+      "successMessage": "Check your inbox — we've sent you a link to download the data.",
+      "errorMessage": "Failed to send access request",
+      "reasonWork": "Work",
+      "reasonHobby": "Hobby",
+      "reasonCuriosity": "Curiosity",
+      "errorGeneric": "An error occurred. Please try again later.",
+      "errorEmptyEmail": "Please enter a valid email address.",
+      "errorInvalidEmail": "Please enter a valid email address."
+    },
+    "included": {
+      "companies": {
+        "summary": "Company files include identity and industry codes, reporting period dates, report links, and emissions totals with units.",
+        "one": {
+          "title": "Emissions 2024",
+          "description": "Scope 1, 2 (market/location/unknown), scope 3 stated total, and category breakdowns where available."
+        },
+        "two": {
+          "title": "Company & industry",
+          "description": "Name, Wikidata ID, and GICS sector/group/industry codes."
+        },
+        "three": {
+          "title": "Reporting context",
+          "description": "Period start/end dates and a link to the source sustainability report when available."
+        }
+      },
+      "municipalities": {
+        "summary": "Municipality files include name, region, 2024 emissions, sector breakdowns, and climate plan details.",
+        "one": {
+          "title": "Emissions 2024",
+          "description": "Total municipal emissions for the extract year."
+        },
+        "two": {
+          "title": "Sectors",
+          "description": "Breakdown of emissions by sector where available."
+        },
+        "three": {
+          "title": "Climate plans",
+          "description": "Link and year for the municipality's climate plan when available."
+        }
+      },
+      "regions": {
+        "summary": "Region files include the region name, 2024 emissions, sector breakdowns, and the list of municipalities in the region.",
+        "one": {
+          "title": "Emissions 2024",
+          "description": "Total regional emissions for the extract year."
+        },
+        "two": {
+          "title": "Sectors",
+          "description": "Breakdown of emissions by sector where available."
+        },
+        "three": {
+          "title": "Municipalities",
+          "description": "The municipalities that belong to the region."
+        }
+      }
+    },
+    "unearthCta": {
+      "title": "Need more data points or API access?",
+      "body": "Unearth offers an expanded climate data universe beyond this free extract — more companies and years, international coverage, dataset analysis for the climate transition, and API access for integration into your own tools and reports.",
+      "action": "Contact Unearth",
+      "emailSubject": "Unearth – Klimatkollen data download"
+    }
+  },
+  "downloadsPage": {
+    "title": "Download Database Extract",
+    "description": "Download free Swedish climate data from Klimatkollen for companies, municipalities, or regions in your preferred format.",
+    "csvFormat": "CSV Format",
+    "csvDescription": "Download the database extract as a CSV file, ideal for use in Python, R, Excel, or Google Sheets. All fields are comma-separated.",
+    "excelFormat": "Excel Format",
+    "excelDescription": "Download the database extract in Excel (XLSX) format, perfect for analysis in Microsoft Excel or Google Sheets. All fields are preserved in spreadsheet structure.",
+    "jsonFormat": "JSON Format",
+    "jsonDescription": "Download the database extract in JSON format, ideal for developers and data analysis in tools like Python or R. Structured for easy parsing and programmatic access.",
+    "selectType": "Select Data Type",
+    "companies": "Companies",
+    "municipalities": "Municipalities",
+    "regions": "Regions",
+    "download": "Download",
+    "downloadError": "Failed to download file. Please try again.",
+    "downloadInformation": "Download Information",
+    "dataStructure": "Data Structure",
+    "dataStructureDescription": "All download formats share the same database structure, with consistent field names and data types. For details about individual fields, refer to our API documentation.",
+    "fileSizeAndFormat": "File Size and Format",
+    "fileSizeAndFormatDescription": {
+      "csv": "CSV: UTF-8 encoded with comma-separated values. This is the smallest format and loads quickly in most spreadsheet tools. Ideal for general analysis and widely compatible with Excel, Google Sheets, Python, and R.",
+      "excel": "Excel: XLSX format with multiple sheets. Slightly larger than CSV due to built-in formatting. Best for users who want a clean, structured spreadsheet view right away in Excel or Google Sheets.",
+      "json": "JSON: UTF-8 encoded structured data. Tends to be the largest file due to detailed key-value formatting. Best for developers or analysts working with code, APIs, or automation in tools like Python or JavaScript."
+    },
+    "usageLicense": "Usage Licence",
+    "usageLicenseDescription": "The downloaded data is licenced under the Creative Commons Attribution 4.0 International Licence (CC BY 4.0). You are free to use, modify, and share the data for both commercial and non-commercial purposes, as long as you credit Klimatkollen and include a link to the licence."
+  },
+  "insightsPage": {
+    "title": "Articles",
+    "description": "Articles and updates about Klimatkollen and the climate transition.",
+    "readMore": "Read more"
+  },
+  "learnMoreOverview": {
+    "title": "Learn More",
+    "description": "Find pages below to help you learn more about climate actions and climate data.",
+    "reporting": {
+      "title": "Understanding Climate Reporting",
+      "excerpt": "Learn about the importance of climate reporting, its impact on businesses and communities, and how it drives climate action."
+    }
+  },
+  "reportsPage": {
+    "title": "Reports",
+    "description": "In-depth analyses and reports on Sweden's climate transition.",
+    "readMore": "Read more",
+    "openReport": "Open Report",
+    "reportCategories": {
+      "report": "Report"
+    }
+  },
+  "blogDetailPage": {
+    "loading": "Loading...",
+    "postNotFound": "Article not found",
+    "back": "Back",
+    "share": "Share",
+    "linkCopied": "Link copied!",
+    "shareText": "Check out this blog post!",
+    "relatedArticles": "Related Articles"
+  },
+  "companiesOverviewPage": {
+    "paris": {
+      "title": "Which big Swedish companies are doing enough about the climate?",
+      "lead": "Meeting the Paris Agreement means cutting emissions roughly in half this decade. Here is how Sweden's largest companies are doing.",
+      "explainerTitle": "How do we decide if a company is on track?",
+      "explainerBudget": "We use the Carbon Law to calculate whether a company is cutting its emissions fast enough. Read more about the Carbon Law <0>here</0>.",
+      "explainerVerdict": "Fast enough is <strong>on track</strong>. Too slow, or not cutting at all, is <strong>off track</strong>. Companies that haven't reported enough years yet are shown as <strong>not enough data</strong>.",
+      "industryLabel": "Sector",
+      "allIndustries": "All sectors",
+      "showMore": "Show more",
+      "showLess": "Show less",
+      "loading": "Loading company climate data",
+      "kicker": "The short answer",
+      "scopeAll": "we track",
+      "scopeIndustry": "we track in the {{industry}}",
+      "companyNoun_one": "company",
+      "companyNoun_other": "companies",
+      "headingVerb_one": "is cutting",
+      "headingVerb_other": "are cutting",
+      "heading": "of the {{total}} Swedish {{companies}} {{scope}} {{verb}} emissions fast enough for the Paris goal.",
+      "share": "That is {{percent}}% of Sweden's {{count}} largest companies.",
+      "shareSector": "That is {{percent}}% of the {{count}} companies in the {{sector}}.",
+      "tooLittle_one": "{{count}} company reports too little to judge.",
+      "tooLittle_other": "{{count}} companies report too little to judge.",
+      "dotNote": "Each dot is one company",
+      "onTrack": "On track",
+      "dotHint": "Point at a dot to see the company.",
+      "offTrack": "Off track",
+      "emptyHeading": "No companies match this combination.",
+      "emptyBody": "Try removing a filter to widen the selection again.",
+      "doingWellTitle": "Cutting the fastest",
+      "fallingBehindTitle": "Not cutting fast enough",
+      "reportingTitle": "How many companies have reported enough?",
+      "reportingDescription": "Reading whether a company is cutting emissions fast enough takes at least {{min}} years of figures. Companies with fewer years, including those that have not reported, cannot be judged. That lack of reporting is a problem in itself. Without the figures, it is not possible to see if they are cutting fast enough.",
+      "reportingEnough": "Enough reporting to judge",
+      "reportingTooLittle": "Not enough reporting to judge",
+      "reportingAria": "{{enough}} companies ({{enoughPercent}}%) have enough to judge ({{min}}+ years). {{tooLittle}} companies ({{tooLittlePercent}}%) have too little (under {{min}} years, including no report).",
+      "industriesTitle": "Which sectors matter most?",
+      "industriesDescription": "Each slice is a sector, sized by its share of total emissions.",
+      "rampLow": "Hardly any on track",
+      "rampHigh": "Most on track",
+      "everyCompanyTitle": "Every company in this view",
+      "everyCompanyDescription": "Search for a company, or click a column heading to sort. Click any name for its full history.",
+      "searchPlaceholder": "Search companies (separate w/ commas)",
+      "showColumn": "Also show",
+      "colCompany": "Company",
+      "colIndustry": "Sector",
+      "colEmissions": "Last reported emissions",
+      "colChange": "Change so far",
+      "colOnTrack": "On track for Paris?",
+      "badgeOnTrack": "On track",
+      "badgeOffTrack": "Off track",
+      "badgeNoData": "No data",
+      "noData": "No data",
+      "noComparableData": "Not enough data",
+      "tableLoading": "Loading companies…",
+      "tableError": "Could not load the company list. Try again later.",
+      "tableEmpty": "No companies match this search.",
+      "showMoreRows": "Show {{count}} more",
+      "showingCount": "Showing {{shown}} of {{total}} companies in view"
+    },
+    "errorTitle": "Failed to retrieve company information",
+    "errorDescription": "Please try again later",
+    "selectIndustry": "Select industry",
+    "visualizations": {
+      "noVisualizationAvailable": "No visualization available for this KPI",
+      "noDataAvailable": "No data available",
+      "emissionsChange": {
+        "title": "Emissions Change from Base Year",
+        "description": "Only companies with a defined base year and comparable follow-up emissions data are ranked.",
+        "noComparableData": "No companies in this sector with comparable emissions change data.",
+        "unknown": "Unknown"
+      },
+      "meetsParis": {
+        "legend": {
+          "belowBudget": "Below budget",
+          "aboveBudget": "Above budget"
+        },
+        "budgetThreshold": "Budget threshold (0{{unit}})",
+        "description": "Tonnes over or under each company's carbon budget. We estimate future emissions with an LAD trendline and compare cumulative 2025–2050 emissions to a Carbon Law path (11.7% yearly reduction).",
+        "learnMore": "Learn more",
+        "tooltip": {
+          "underBudget": "under carbon budget",
+          "overBudget": "over carbon budget",
+          "onBudget": "on carbon budget"
+        }
+      },
+      "beeswarm": {
+        "capped": "(capped)",
+        "companiesShown": "{{count}} companies shown",
+        "companiesShown_plural": "{{count}} companies shown",
+        "showingFirst": "(showing first {{count}})",
+        "tooltip": {
+          "actual": "Actual:",
+          "cappedAt": "Capped at",
+          "forChartVisibility": "for chart visibility",
+          "reduction": "Reduction",
+          "increase": "Increase"
+        }
+      }
+    }
+  },
+  "companyDetailPage": {
+    "metaTitle": "Data on emissions and transition",
+    "metaDescription": "View emissions data and climate transition progress for {{company}} on Klimatkollen.",
+    "errorTitle": "Unable to retrieve company information",
+    "errorDescription": "Please try again later",
+    "emissionsHistoryErrorTitle": "Emissions history could not be loaded",
+    "turnoverHistoryErrorTitle": "Turnover comparison could not be loaded",
+    "scope3ErrorTitle": "Scope 3 data could not be loaded",
+    "notFoundTitle": "Company not found",
+    "notFoundDescription": "Check if the company ID is correct",
+    "noEmissionsDataTitle": "No emissions data yet",
+    "noEmissionsDataDescription": "This company has no reported emissions data on Klimatkollen yet.",
+    "billion": "billion",
+    "sectorGraphs": {
+      "yearRange": "Base year: {{baseYear}} → Current: {{currentYear}}",
+      "noCompaniesInSector": "No companies in this category",
+      "emissionsTrendAnalysis": "Emissions Trend Analysis",
+      "fromBaseYear": "(From base year)",
+      "decreasing": "Companies Reducing Emissions",
+      "increasing": "Companies Increasing Emissions",
+      "noComparable": "No Comparable Data",
+      "pie": "Pie",
+      "stackedTotal": "Stacked Total",
+      "back": "Back",
+      "sectorTotal": "Sector Total Emissions",
+      "total": "Total Emissions",
+      "emissionsUnit": "ton CO₂e",
+      "noDataAvailablePieChart": "No data available for this year",
+      "pieLegendCompany": "View company details",
+      "pieLegendSector": "View sector details",
+      "restPieSliceName": "Other companies"
+    }
+  },
+  "methodsPage": {
+    "header": {
+      "title": "Sources and Method",
+      "description": "Our starting point is the Paris Agreement's 1.5°C target, and all our data sources are publicly available. Click on the dropdown to learn more."
+    },
+    "metaDescription": "Learn about the methodology and data sources used by Klimatkollen to track emissions and climate transition.",
+    "dataSelector": {
+      "label": "Select what you want to learn about"
+    },
+    "methodNotFound": "Method not found",
+    "noResultsFound": "No results found",
+    "categories": {
+      "general": "General Information",
+      "municipalityAndRegion": "Municipality and Region Data",
+      "company": "Company Data",
+      "nation": "Nation Data"
+    },
+    "general": {
+      "parisAgreement": {
+        "title": "Klimatkollen and the Paris Agreement",
+        "description": "Learn about how Klimatkollen aligns with the Paris Agreement's climate goals",
+        "paragraph1": "The Paris Agreement is a legally binding international treaty between the world's nations, aimed at limiting global warming to well below 2°C, with a target of 1.5°C.",
+        "paragraph2": "To meet this target, global greenhouse gas emissions must be halved by 2030 (compared to 1990 levels) and reduced to near-zero by 2050. However, emissions are <0>still increasing</0> worldwide.",
+        "paragraph3": "Under the Paris Agreement, wealthier nations must take greater responsibility, as their historically high emissions mean they have already used a significant share of the remaining carbon budget needed to limit global warming. Sweden is among these countries and should lead the way in reducing emissions while also supporting more vulnerable nations in their transition.",
+        "link": {
+          "title": "Paris Agreement",
+          "text": "Read more about the Paris Agreement on the Swedish Environmental Protection Agency's website."
+        }
+      },
+      "carbonLaw": {
+        "title": "Carbon Law",
+        "description": "Understand how Klimatkollen applies Carbon Law to company and municipality data",
+        "paragraph1": "Carbon Law helps companies and governments to have a target for reducing their carbon emissions; it's a rule of thumb all entities of any size can use (world, country, company, municipality, individual, etc.). The original carbon law stated that emissions needed to be reduced by 7% per year starting in 2020, in other words, halving emissions every decade. It is based on the Paris Agreement's goal of limiting global warming to well below 2°C, with a target of 1.5°C and the carbon budgets identified by the IPCC.",
+        "paragraph2": "We use a revised version of the original Carbon Law to display a needed trajectory line on each company's or municipality's historic data graphs. This line shows the required emissions reduction for the company or municipality to stay in line with the Paris Agreement.",
+        "paragraph3": "A revised Carbon Law is necessary due to failure to meet the original carbon law's targets to reduce emissions by 7% per year starting in 2020. Taking into account the carbon budget as it now stands, a steeper trajectory is needed to meet the Paris Agreement's goal. The new rule of thumb is that emissions need to be reduced by 12% per year starting in 2025.",
+        "paragraph4": "Using the Carbon Law, we show the required emissions-reduction pathway on each company’s or municipality’s emissions-development graph. This “Paris Line” illustrates how much they need to reduce their emissions to align with the Paris Agreement.",
+        "link": {
+          "title": "Applying Carbon Law From 2025",
+          "text": "Read more about the Applying Carbon Law From 2025 from Klimatkollen's white paper."
+        }
+      },
+      "trendline": {
+        "title": "How We Calculate the Trendline",
+        "description": "Learn about how we calculate the trendline",
+        "paragraph1": "The trendline shows how an organisation’s emissions are expected to develop based on its historical data. It is not a forecast of planned climate action, but a statistical continuation of past behaviour.",
+        "paragraph2": "The trendline is used for two purposes:\n1. To estimate missing recent years (for example if the latest reported data is from 2022 and we need values for 2023–2025).\n2. To project emissions from 2025–2050 for Paris-alignment calculations.",
+        "whenCalculated": {
+          "title": "When a Trendline Is Calculated",
+          "paragraph1": "A trendline is only generated when there is enough valid historical data to make a meaningful projection.",
+          "companies": {
+            "intro": "For companies, we calculate a trendline only if:",
+            "point1": "at least three valid years of emissions data exist after filtering by base year,",
+            "point2": "we can identify a consistent emissions series (prioritising scope 3, otherwise scope 1 and 2), and",
+            "point3": "the remaining data after filtering is sufficient to compute a robust trend."
+          },
+          "municipalities": {
+            "intro": "For municipalities:",
+            "point1": "we use emissions from 2015 onwards, aligning with the start of the Paris Agreement period, and",
+            "point2": "we centre the regression on the last observed year to improve numerical stability."
+          },
+          "paragraph2": "If an organisation does not meet these requirements, the trendline is not calculated and Paris alignment cannot be assessed."
+        },
+        "whyLad": {
+          "title": "Why LAD (Least Absolute Deviations)?",
+          "paragraph1": "We use LAD (Least Absolute Deviations), or median regression, to make the trendline more robust and reliable.",
+          "point1": "LAD is less sensitive to extreme values than ordinary least squares.",
+          "point2": "It handles real-world volatility and jumps in climate data better.",
+          "point3": "It captures the long-term direction instead of reacting strongly to single-year spikes.",
+          "point4": "It produces a steady annual change in tonnes per year, rather than enforcing a fixed percentage.",
+          "paragraph2": "This aligns with our goal of capturing the underlying behaviour of emissions, rather than year-to-year noise."
+        },
+        "howComputed": {
+          "title": "How the Trendline Is Computed",
+          "paragraph1": "The LAD trendline works by fitting a straight line through the historical emissions data, minimising the absolute difference to each year.",
+          "step1": "We identify usable historical emissions data (filtered by base year and scope logic for companies, or 2015 onwards for municipalities).",
+          "step2": "We centre the years around the last observed year to improve numerical stability and comparability.",
+          "step3": "We apply LAD/median regression to estimate the slope (change in tonnes per year).",
+          "step4": "We anchor the trendline to the last reported emissions value so the model connects smoothly to the latest real data.",
+          "step5": "We apply a zero floor so projected values never become negative.",
+          "paragraph2": "The final output is a slope in tonnes per year (for example −1,540 tonnes per year), indicating the expected annual change.",
+          "paragraph3": "We then use this slope to generate missing estimated years up to 2025 and to project emissions through to 2050. As new real data becomes available for future years, it replaces modelled values and the remaining future trend is recalculated from the updated historical record."
+        },
+        "represents": {
+          "title": "What the Trendline Represents",
+          "paragraph1": "In summary, the trendline represents:",
+          "point1": "a linear continuation of past behaviour,",
+          "point2": "a projection of absolute annual change (tonnes per year), not a fixed percentage,",
+          "point3": "an estimate of what future emissions might look like if no major changes occur, and",
+          "point4": "a necessary component for calculating total emissions from 2025–2050 for Paris alignment.",
+          "paragraph2": "It does not represent:",
+          "notPoint1": "a forecast of specific planned climate measures,",
+          "notPoint2": "a prediction that an organisation will comply with regulations or goals, or",
+          "notPoint3": "an endorsement of the organisation’s current pathway.",
+          "paragraph3": "It simply answers the question: “If this organisation continues as it has so far, what does its expected emissions pathway look like?”"
+        },
+        "whyWorks": {
+          "title": "Why a Linear Trendline Works for Paris Alignment",
+          "paragraph1": "Paris alignment is based on total cumulative emissions from 2025–2050 — the organisation’s carbon budget for a 1.5°C pathway with around 50% probability.",
+          "point1": "The linear trendline allows us to estimate whether the projected pathway stays within this carbon budget.",
+          "point2": "If the trendline stays within the budget, emissions will necessarily approach very low levels well before 2050.",
+          "point3": "Using the same method for all municipalities and companies enables fair, comparable assessments.",
+          "paragraph2": "Even though a linear trendline does not mirror the exponential shape of the Carbon Law curve, it can still result in cumulative emissions that are lower than the Paris-aligned budget. In those cases, the organisation is considered to be on a Paris-aligned trajectory given its current trend."
+        }
+      },
+      "parisAlignment": {
+        "title": "Paris Alignment",
+        "description": "Learn about how we calculate if a municipality or company is on track to meet the Paris Agreement",
+        "intro": {
+          "paragraph1": "“On Track for Paris Agreement” indicates that an organisation’s total projected emissions from 2025–2050 are compatible with a Paris-aligned carbon budget for around a 50% chance of limiting warming to 1.5°C.",
+          "paragraph2": "Rather than checking whether every year follows the exact –11.72% Paris Path, we evaluate the whole emissions pathway and ask: does this combination of past data and future trend stay within a fair carbon budget on the way towards net-zero around 2050?"
+        },
+        "carbonBudget": {
+          "title": "Carbon budgets and Paris alignment",
+          "paragraph1": "A carbon budget is the total amount of greenhouse gases that can be emitted over a given period while still keeping within a specific temperature target. In our case, we use Paris-aligned budgets that correspond to a 1.5°C pathway with roughly 50% probability.",
+          "paragraph2": "For each municipality or company, we construct a Paris-aligned carbon budget for the period 2025–2050. This budget is not a prediction of what will happen, but a benchmark that answers: how much can this actor emit on the way to net-zero if we want to stay within a 1.5°C pathway?",
+          "list1": {
+            "item1": "The budget is defined as the area under a Paris Path curve (Carbon Law) from 2025–2050.",
+            "item2": "The closer and earlier an actor brings its annual emissions towards (near) zero, the more likely it is to stay within this budget."
+          }
+        },
+        "anchorYear": {
+          "title": "Anchor year and which data we use",
+          "paragraph1": "We use 2025 as a common anchor year for comparing the Paris Path and the trendline projection. If the most recent measured emissions year is earlier than 2025, we estimate the 2025 value using the historical trend.",
+          "paragraph2": "When new emissions data beyond 2025 becomes available, we always prioritise the measured values. The trendline is then used only to fill in missing and future years up to 2050. Over time, the assessment of Paris alignment is therefore driven more by real-world data and less by projections."
+        },
+        "parisPath": {
+          "title": "Paris Path (Carbon Law)",
+          "paragraph1": "The Paris Path is based on the Carbon Law: an exponential reduction of emissions of about –11.72% per year. Starting from the 2025 anchor value, this creates a smooth, continuously declining pathway from 2025 to 2050.",
+          "paragraph2": "By integrating (summing) this Paris Path over 2025–2050, we obtain a Paris-aligned carbon budget for that actor. The Paris Path is therefore used as a reference trajectory that defines a budget, not as the only valid way to reduce emissions year by year."
+        },
+        "trendline": {
+          "title": "Trendline projection (LAD)",
+          "paragraph1": "To estimate how emissions may develop if current patterns continue, we use a linear trendline based on the Least Absolute Deviations (LAD) method. This trendline is calculated using the relevant historical data available for each actor.",
+          "paragraph2": "The LAD trendline represents a steady change in tonnes per year, not a fixed percentage change. In practice, this means the same absolute reduction can correspond to smaller percentages when emissions are high and larger percentages when emissions are low.",
+          "paragraph3": "For municipalities we typically use all available historical data that meet our quality criteria. For companies we may restrict the period (for example from a defined base year) so that the trendline reflects current operations rather than outdated business models. The details of how we calculate LAD are described in the trendline section of the methods page."
+        },
+        "comparison": {
+          "title": "Comparing pathways and deciding “On Track for Paris”",
+          "paragraph1": "Once we have both a Paris Path and a trendline projection anchored in 2025, we compare the total emissions from 2025–2050 along each pathway. In both cases we look at the cumulative emissions, i.e. the area under the curve over time.",
+          "list1": {
+            "item1": "The Paris-aligned carbon budget is the total emissions allowed along the Paris Path from 2025–2050.",
+            "item2": "The trendline total is the sum of measured emissions (for years where data exists) plus projected emissions from the trendline for missing and future years up to 2050."
+          },
+          "paragraph2": "If the trendline total is lower than the Paris-aligned carbon budget, we classify the actor as “On Track for Paris”. If the trendline total is higher than the budget, the actor is classified as “Not On Track”. Because the Paris budget is tight, a pathway that stays within it will almost always require emissions to approach very low levels or near-zero by 2050."
+        },
+        "limitations": {
+          "title": "Limitations and interpretation",
+          "paragraph1": "The trendline is not a forecast of planned measures, but a statistical extrapolation of recent behaviour. Real emissions may end up higher or lower depending on policy decisions, investments, technology changes and broader economic trends.",
+          "paragraph2": "Our Paris alignment assessment focuses on the total emissions on the way towards net-zero, not on matching a specific percentage every year. It does not capture all aspects of fairness, responsibility or feasibility. It should therefore be interpreted as one important benchmark among several when evaluating whether an actor’s emissions pathway is compatible with the Paris Agreement."
+        }
+      },
+      "interpretingOnTrack": {
+        "title": "How to Interpret “On Track for Paris”",
+        "description": "Learn about how to interpret the “On Track for Paris” status",
+        "paragraph1": "The Paris status on Klimatkollen is designed to answer a narrow but important question:",
+        "question": "“If this organisation continues along its current path, will its total emissions from 2025–2050 fit within a Paris-aligned carbon budget and approach net zero in time?”",
+        "paragraph2": "It is not a full judgement of all climate work, but a specific indicator based on reported emissions.",
+        "statuses": {
+          "title": "What the Different Statuses Mean",
+          "onTrack": {
+            "title": "On Track for Paris",
+            "paragraph1": "The organisation’s projected emissions pathway (trendline plus all available reported emissions data):",
+            "point1": "stays within the Paris-aligned carbon budget for 2025–2050, and",
+            "point2": "brings emissions close to zero well before 2050 if the trend continues.",
+            "paragraph2": "This means that, mathematically, the current rate of absolute reductions is sufficient to stay within a 1.5°C-aligned budget (50% chance) — assuming no major reversal in trend."
+          },
+          "notOnTrack": {
+            "title": "Not On Track for Paris",
+            "paragraph1": "The organisation’s projected emissions:",
+            "point1": "exceed the Paris-aligned carbon budget for 2025–2050,",
+            "point2": "or do not fall fast enough to reasonably approach net zero in time.",
+            "paragraph2": "This does not mean the organisation is doing nothing, only that the current pace of reductions is too slow to be consistent with a Paris-aligned path."
+          },
+          "noAssessment": {
+            "title": "No Assessment",
+            "paragraph1": "We show “No Paris assessment” when:",
+            "point1": "there is not enough reliable historical data to calculate a trendline, or",
+            "point2": "the underlying data is too incomplete or inconsistent for a robust projection.",
+            "paragraph2": "In these cases, we prefer transparency over a potentially misleading label."
+          }
+        },
+        "scope": {
+          "title": "What This Indicator Does and Does Not Say",
+          "paragraph1": "The Paris status is a focused indicator. It tells you something important about the overall pathway, but it does not capture everything.",
+          "doesTitle": "The Paris status does:",
+          "does": {
+            "point1": "focus on cumulative emissions between 2025 and 2050,",
+            "point2": "use a consistent method across all municipalities and companies,",
+            "point3": "provide a simple, comparable signal of whether the current path fits within a 1.5°C-aligned budget."
+          },
+          "doesNotTitle": "The Paris status does not:",
+          "doesNot": {
+            "point1": "guarantee that the organisation will actually implement future measures,",
+            "point2": "assess all climate policies, investments, or adaptation work,",
+            "point3": "include consumption-based emissions or indirect effects beyond the chosen scope,",
+            "point4": "reflect every source of uncertainty in future projections."
+          },
+          "paragraph2": "In other words, it is a useful, comparable climate signal, but not the whole story."
+        },
+        "changes": {
+          "title": "Why the Status Can Change Over Time",
+          "paragraph1": "The Paris assessment can change when:",
+          "point1": "new historical emissions data is reported,",
+          "point2": "a stronger or weaker trend emerges in the updated data,",
+          "point3": "reporting scopes or base years change for companies,",
+          "point4": "methodological improvements are introduced.",
+          "paragraph2": "As more 2025+ real data becomes available, modelled trend years are gradually replaced by actual emissions, and the assessment becomes more tightly anchored in observed reality. For a detailed description of the underlying calculations, see Section 3: “How We Calculate ‘On Track for Paris’” and Section 4: “How We Calculate the Trendline”."
+        },
+        "historicVsParis": {
+          "title": "Historic % Change, Paris Path and Paris Alignment",
+          "paragraph1": "Klimatkollen shows several different metrics that are easy to confuse: the historic % change, the Paris Path (Carbon Law) and the “On Track for Paris” indicator. They are related, but they describe different parts of the story.",
+          "paragraph2": "The historic % change describes how fast emissions have changed on average during a past period (for example 2015–2023). The Paris Path describes an idealised exponential reduction rate (–11.72% per year) that would, if followed exactly, lead to a Paris-aligned emissions pathway. The “On Track for Paris” indicator instead focuses on the total cumulative emissions from 2025–2050 compared to a Paris-aligned carbon budget.",
+          "paragraph3": "Because the trendline is based on absolute tonnes per year, the implied % changes are small when emissions are high and naturally become steeper as emissions fall. This means that a modest historic % change can still be compatible with a future pathway where cumulative emissions stay within the Paris-aligned budget.",
+          "paragraph4": "In other words: a low historic % does not automatically mean “off track”, and a high historic % does not automatically mean “on track”. What ultimately matters for Paris alignment is whether the entire expected emissions pathway from 2025–2050 fits within the available carbon budget. For an intuitive explanation, see the data guide analogies linked from the emissions graph."
+        }
+      },
+      "emissionTypes": {
+        "title": "Different Types of Emissions",
+        "description": "Learn about the various types of emissions and how they are measured",
+        "paragraph1": "Klimatkollen is an independent fact-based platform that follows established standards for emissions reporting. The climate data we present reflects the boundaries used in official territorial emissions inventories. For municipalities and regions, we show emissions of all greenhouse gases (CO₂e) — including gases such as methane and nitrous oxide — sourced from SMHI's National Emissions Database.",
+        "paragraph2": "Some municipalities have unusually high emissions due to large industrial facilities, including cement production. This particularly affects municipalities such as Gotland, Skövde, and Mörbylånga, where cement production currently takes place or has taken place historically.",
+        "paragraph3": "Sweden also has a significant climate impact from goods imported from other countries, leading to emissions abroad. These consumption-based emissions are not included in territorial emissions totals, but we show them separately as a key indicator where data is available.",
+        "paragraph4": "Similarly, emissions and removals from forests and land (known as biogenic emissions) are reported separately and are not included in the territorial greenhouse gas totals shown on Klimatkollen.",
+        "paragraph5": "In reality, a municipality's full climate footprint is often larger than its territorial emissions alone suggest. The data currently displayed on Klimatkollen reflects territorial emissions — those that physically occur within each municipality's or region's borders.",
+        "paragraph6": "We compare territorial emissions against the Paris-aligned reduction rate defined by Carbon Law (approximately 12% per year from 2025). Klimatkollen continues to explore how to present a more complete picture of climate impact on the platform."
+      }
+    },
+    "company": {
+      "companyDataOverview": {
+        "title": "Company Data Overview",
+        "description": "Overview of how we collect and present company emissions data",
+        "paragraph1": "Klimatkollen collects data on greenhouse gas emissions that companies report in their sustainability reports and combined annual reports.",
+        "paragraph2": "Different companies may use different methods to calculate their emissions. Sometimes they also state that certain data refer to a year other than the year in which they are reported. Klimatkollen takes a citizen's perspective and therefore show the data that is publicly disclosed in the latest annual report. This is also a prerequisite for being able to compare companies more fairly. Read more about each company's calculation method in their report, which we link to from the companies' pages.",
+        "paragraph3": "The emissions data is divided into company-specific emissions (scope 1 & scope 2) and emissions from the value chain (scope 3), reported in tonnes of CO2e.",
+        "paragraph4": "On each company's page on Klimatkollen, you can find more detailed information about the emissions; breakdown by scope and category in scope 3, as well as any biogenic emissions.",
+        "link1": {
+          "title": "Klimatkollen's Company Data",
+          "text": "View our latest company emissions data here"
+        },
+        "link2": {
+          "title": "GHG Protocol",
+          "text": "Klimatkollen uses the same structure as the GHG Protocol and follows its guidelines."
+        },
+        "companiesIncluded": {
+          "title": "Companies Included",
+          "paragraph1": "Currently, our database includes Swedish companies: all companies on the Stockholm Stock Exchange (the OMX Large Cap, Mid Cap and Small Cap lists), along with the 24 largest state-owned companies, five largest economic associations, and the unlisted companies IKEA and ICA Group.",
+          "paragraph2": "The companies are categorized by industry according to the Global Industry Classification Standard (GICS).",
+          "link": {
+            "title": "GICS",
+            "text": "Read more about the Global Industry Classification Standard (GICS)"
+          }
+        },
+        "paragraph5": "Information about the number of employees and revenue is obtained from the latest sustainability reports, or combined annual and sustainability reports, and in some cases from other sources."
+      },
+      "companyDataCollection": {
+        "title": "Data Collection Process",
+        "description": "Learn about our methodology for collecting and verifying company data",
+        "paragraph1": "We present companies' greenhouse gas emissions as they report them, with data divided into company-specific emissions (scope 1 & 2) and value chain emissions (scope 3).",
+        "paragraph2": "In some cases, our figures may be more up-to-date than company reports due to direct communication with companies about data corrections.",
+        "paragraph3": "While we strive for accuracy, Klimatkollen does not take responsibility for the completeness or accuracy of company reports.",
+        "paragraph4": "Emissions are rounded to the nearest whole number, which may cause minor variations from company reports.",
+        "paragraph5": "The description of the company's activities is AI-generated.",
+        "dataPresented": {
+          "title": "Data Presentation",
+          "paragraph1": "Emissions data is presented as reported by companies, with clear categorization of different emission scopes."
+        },
+        "fiscalYear": {
+          "title": "Fiscal Year Reporting",
+          "paragraph1": "Some companies use a fiscal year. In these cases, the emissions are presented for the later of the two calendar years in the period, i.e. for companies that report 2022/2023, the data is presented for 2023."
+        }
+      },
+      "historicalData": {
+        "title": "Historical Data and Goals",
+        "description": "Tracking companies' emission history and climate commitments",
+        "historicEmissions": {
+          "title": "Historical Emissions",
+          "paragraph1": "Emissions data from previous years has been collected from the latest report, to the extent it is presented there. Where there are gaps in the reported emissions data, for example if there is missing information about emissions for years between the base year and the most recently reported year, Klimatkollen has sought to collect this by searching for older sustainability reports. The latest published information is always prioritized, so if a company has updated its calculations retroactively, but not published the adjustment, older data may be displayed."
+        },
+        "goals": {
+          "title": "Climate Goals",
+          "paragraph1": "AI-tool Garbo identifies and extracts goals and initiatives for emission reductions that companies describe in their reporting. This data is not manually verified."
+        }
+      },
+      "emissionCategories": {
+        "title": "Emissions and Categories",
+        "description": "Understanding different types of emissions and how they are categorized",
+        "paragraph1": "Companies report their emissions according to the GHG Protocol's three scopes:",
+        "scope1": {
+          "title": "Scope 1: Direct Emissions",
+          "paragraph1": "Scope 1 emissions are direct greenhouse gas emissions from sources owned or controlled by the company, such as fuel burned in company vehicles, on-site boilers, and manufacturing processes. Klimatkollen presents scope 1 emissions as reported by companies."
+        },
+        "scope2": {
+          "title": "Scope 2: Indirect Energy Emissions",
+          "paragraph1": "Scope 2 emissions are primarily calculated using the market-based method, which takes into account whether companies purchase renewable electricity. If such data is missing, we use data from the location-based method instead."
+        },
+        "scope3": {
+          "title": "Scope 3: Value Chain Emissions",
+          "paragraph1": "Value chain emissions are reported according to GHG Protocol categories when available.",
+          "paragraph2": "When a total value is missing for scope 3, we sum the figures for the disclosed scope 3 categories.",
+          "paragraph3": "When companies report emissions per category in line with the GHG Protocol, the data is presented directly on the company's page. For companies that use other breakdowns, Klimatkollen makes a judgment about the match with the GHG Protocol. Companies that, for example, combine several categories into 'other', or report upstream and downstream transport as a single category, do not have their scope 3 emissions broken down per category.",
+          "link": {
+            "title": "Reporting of Emissions in Scope 3 for Property Owners",
+            "text": "For property owners, Klimatkollen follows the matching as specified in the guied Reporting of Emissions in Scope 3 for Property Owners."
+          }
+        },
+        "financedEmissions": {
+          "title": "Financed Emissions: Scope 3 Category 15: Investments",
+          "paragraph1": "Financed emissions are often reported with a delay, as they are often based on the previous year's data from the companies included in the investment. We show emissions data in scope 3 category 15 in the year it is publicly reported in the annual report, even if it is sometimes stated that the data in this category comes from a previous year."
+        },
+        "biogenicEmissions": {
+          "title": "Biogenic Emissions",
+          "paragraph1": "Biogenic emissions are reported separately from scope 1, 2 and 3, in accordance with the GHG Protocol's instructions."
+        },
+        "emissionOffsets": {
+          "title": "Emission Offsets",
+          "paragraph1": "These are not included, in line with what the GHG Protocol states."
+        }
+      },
+      "relatableNumbers": {
+        "title": "Relatable Numbers",
+        "description": "Learn more about how we put the numbers into context.",
+        "paragraph1": "Emission numbers can be difficult to grasp, so we’ve translated changes in emissions over time into more relatable terms. This helps illustrate how much an increase or decrease in emissions really means.",
+        "paragraph2": "Rather than comparing total emissions, we focus on the change — for example, how much a company or region’s emissions have gone up or down compared to the previous year.",
+        "forestFire": {
+          "title": "Forest Fires",
+          "paragraph1": "We have calculated how large a wild fire would have to be to  produce the same amount of emissions. We base this on the following data:",
+          "paragraph2": "Based on the emissions change, we calculate how many hectares equals that amount of CO₂. This is then compared to familiar references such as football fields, tennis courts, or city areas. Using this method, we can express it as something like: “This amount of CO₂ corresponds to emissions from a wild fire as large as X football fields”.",
+          "bullet1": "On average, each hectare of forest contains about 50 tons of carbon (C). (1)",
+          "bullet2": "Carbon is converted to carbon dioxide (CO₂) using the factor 44/12 (molecular weights), which means that one hectare corresponds to roughly 50 × (44/12) ≈ 183 tons of CO₂.",
+          "source": "https://climate.mit.edu/ask-mit/how-many-new-trees-would-we-need-offset-our-carbon-emissions"
+        },
+        "citizens": {
+          "title": "Citizens",
+          "paragraph": "To make the emissions change easier to understand, we compare it to the average annual conspumtion based greenhouse gas emissions per person per year. In our case, we assume that an average person accounts for 9 tons of CO₂-equivalents (tCO₂e) per year. (2)",
+          "source": "https://konsumtionskompassen.se/"
+        }
+      }
+    },
+    "nation": {
+      "nationDataOverview": {
+        "title": "Territorial emissions perspective",
+        "description": "What data we collect and present about Sweden's national emissions",
+        "paragraph1": "Klimatkollen shows emissions data for Sweden at the national level, with SMHI's National Emissions Database as our primary source. To make our national, regional, municipal and company data comparable, emissions of all greenhouse gases (CO₂e) are shown since August 2025, not just CO₂.",
+        "paragraph2": "The annual average emissions change for Sweden is calculated using the Compound Annual Growth Rate (CAGR).",
+        "paragraph3": "We also show how emissions would need to decrease to meet the Paris Agreement. Previously, this was based on local carbon budgets derived from a national budget calculated by researchers at Uppsala University and the Tyndall Centre in the UK. Since August 2025, we have switched to use the 'Paris Curve' based on an updated <0>Carbon Law</0>.",
+        "paragraph4": "The forecast for future emissions is based on how Sweden's emissions have developed historically since the Paris Agreement in 2015. The trend line is weighted using the statistical method Least Absolute Deviations (LAD), which gives less weight to individual extreme values and provides a more fair and realistic picture of future emissions. You can read more about our emissions calculations <0>here</0>.",
+        "paragraph5": "Alongside total emissions, Klimatkollen shows a sector breakdown of Sweden's greenhouse gas emissions and links to regional data for each county.",
+        "link": {
+          "title": "Sweden's National Emissions",
+          "text": "View Sweden's national emissions data on Klimatkollen"
+        }
+      },
+      "nationEmissionsLayers": {
+        "title": "More emission perspectives",
+        "description": "Klimatkollen presents a broader picture of Sweden’s greenhouse gas emissions based on influence (rådighet), 1990–2025.",
+        "readMore": "Read more:",
+        "intro": {
+          "title": "Why a fuller picture",
+          "paragraph1": "Official climate debate often focuses on territorial fossil emissions within Sweden’s borders – the measure used for Sweden’s climate targets and reported internationally. Those figures matter, but they do not cover everything Sweden can influence.",
+          "paragraph2": "Klimatkollen does not replace official statistics. We present a broader picture of the emissions based on influence (rådighet): emissions that Swedish decisions and activities can affect in different ways – at home and abroad.",
+          "paragraph3": "The series run from 1990 through 2025. Where official series end earlier, we document how gaps are filled so the time series stay consistent."
+        },
+        "perspectives": {
+          "title": "Three perspectives we combine",
+          "paragraph1": "We show three complementary perspectives on Sweden’s emissions:",
+          "production": "Production-based emissions – emissions linked to the Swedish economy (similar to territorial emissions, but including Swedish shipping companies and airlines in international traffic).",
+          "consumption": "Consumption-based emissions abroad – emissions caused by Swedish final demand where the emissions occur outside Sweden, including adjusted figures for international flights and an estimate of private e-commerce imports from abroad.",
+          "biogenic": "Biogenic carbon dioxide emissions – CO₂ released when biomass is burned in Sweden (for example in district heating, the pulp and paper industry, and vehicles using biofuels).",
+          "paragraph2": "Territorial fossil emissions are what we usually hear about in the media and public debate. Klimatkollen shows territorial emissions as the starting point and then builds toward the larger total Sweden has influence over by combining production-based emissions, consumption-based emissions abroad and biogenic carbon dioxide – without double-counting domestic emissions."
+        },
+        "territorial": {
+          "title": "Territorial emissions",
+          "paragraph1": "National total from the Swedish Environmental Protection Agency (Naturvårdsverket), 1990–2025. This is the official territorial greenhouse gas series commonly used when people say “Sweden’s emissions”.",
+          "paragraph2": "Internationally, methane from the energy sector may be under-reported in some inventories. Work is ongoing to improve reporting; we follow the official Swedish series here.",
+          "sources": {
+            "nv": "Naturvårdsverket – Sweden’s greenhouse gas emissions and removals"
+          }
+        },
+        "production": {
+          "title": "Production-based emissions",
+          "paragraph1": "Production-based emissions, reported by SCB, link greenhouse gases to the Swedish economy rather than to Sweden’s geographic territory. Under the residence principle, emissions abroad from Swedish shipping companies and airlines are also included.",
+          "paragraph2": "For 2008–2025 we use Statistics Sweden’s (SCB) environmental accounts. For earlier years we bridge back to 1990 using SCB territorial series with and without international bunker fuels. In 2008, the environmental-accounts value sits 54% of the way up the gap between emissions excluding and including bunkering; we apply that same share back to 1990 so the time series stays consistent.",
+          "paragraph3": "This is not identical to a pure bunkering approach (fuels sold in Swedish ports and airports), which can be used by both Swedish and foreign carriers. The environmental accounts follow Swedish economic actors instead.",
+          "sources": {
+            "scbBunker": "SCB – Total greenhouse gas emissions by gas and sector (incl. bunkering variants)",
+            "scbAccounts": "SCB – Environmental accounts, air emissions by industry",
+            "scbQuality": "SCB – Quality declaration, environmental accounts – air emissions"
+          }
+        },
+        "consumption": {
+          "title": "Consumption-based emissions abroad",
+          "paragraph1": "These figures cover emissions caused by Swedish final demand (households, public consumption and investment) that occur outside Sweden. Domestic emissions already covered in the production-based series are removed so the two can be added without double-counting.",
+          "paragraph2": "For 2008–2023 we start from SCB’s consumption-based statistics (sum of domestic demand components). For 2024–2025 we hold the 2023 level for the SCB-based part of the series. For 1990–2007 we scale Global Carbon Project consumption-based CO₂ for Sweden up to all greenhouse gases using the global GHG/CO₂ ratio from EDGAR, which tracks SCB’s ratio within about 5% for 2008–2023.",
+          "paragraph3": "International flights: following the Stockholm Environment Institute (SEI) approach, we replace SCB flight emissions with Chalmers estimates for Swedes’ outbound flights (1990–2017), extended to 2025 using Trafikanalys passenger-kilometres, to capture among other things the high-altitude effect. A similar SEI approach differs by at most about 1.6% in overlapping years.",
+          "paragraph4": "Private e-commerce imports from abroad (2020–2025): parcels to private individuals below certain thresholds are largely missing from SCB consumption categories. We estimate emissions using Svensk Handel turnover for foreign e-commerce, multiplied by the consumption-based emission intensity of clothing (COICOP 03.1.2). Clothing and electronics dominate Swedish e-commerce; their intensities are similar. The 2025 estimate is about 326,000 tonnes CO₂e – roughly equivalent to Gävle municipality’s emissions in 2024.",
+          "paragraph5": "How the abroad-only series is built (simplified): remove SCB flight emissions from consumption totals; remove the share of remaining emissions that arise in Sweden; add Chalmers/Trafikanalys international flight emissions; add the e-commerce estimate from 2020 onward. For pre-2008 years, flight and import shares are back-cast with SCB monetary and GDP/import data, cross-checked against SCB for 2008–2023.",
+          "paragraph6": "Uncertainty remains around e-commerce (Svensk Handel value trends vs parcel-count growth in Transportföretagen’s Paketindex) and around embedded transport in intensities. We document these assumptions rather than treating the series as official statistics.",
+          "sources": {
+            "gcp": "Global Carbon Project – Global Carbon Budget supplemental data",
+            "edgar": "EDGAR – GHG emissions of all world countries",
+            "scb": "SCB – Environmental impact from consumption by product group",
+            "chalmers": "Kamb & Larsson (Chalmers) – Climate impact of Swedes’ air travel 1990–2017",
+            "trafa": "Trafikanalys – Civil aviation statistics",
+            "svenskHandel": "Svensk Handel – E-commerce indicator, full year 2025",
+            "sei": "SEI – Konsumtionskompassen, tools and method on consumption-based emissions"
+          }
+        },
+        "biogenic": {
+          "title": "Biogenic carbon dioxide emissions",
+          "paragraph1": "Territorial biogenic CO₂ from burning biomass in Sweden, 1990–2025. Naturvårdsverket data are used for 1990–2024 and extended to 2025 with the year-on-year change in SCB data for 2024–2025.",
+          "paragraph2": "Only CO₂ emissions can be biogenic in the sense that biomass burned is assumed to be reabsorbed by growing biomass through photosynthesis; such re-uptake does not apply to other greenhouse gases. Klimatkollen’s compilation focuses only on human-caused biogenic carbon dioxide emissions and not on uptake of the same. Black liquor emissions are now included in Naturvårdsverket’s national time series.",
+          "paragraph3": "We use territorial biogenic CO₂ rather than a production-based residence adjustment, because the difference is marginal for this series and we can then keep a consistent national source and method across the full period. We do not include LULUCF (net land-use change) here; the focus is combustion emissions. Biogenic CO₂ affects the climate here and now, but the carbon dioxide can be taken up again, for example when new trees are planted. However, it can take several decades for new forest to bind the same amount of carbon.",
+          "sources": {
+            "nv": "Naturvårdsverket – Biogenic CO₂ from biomass combustion in Sweden",
+            "scb": "SCB – Environmental accounts, air emissions (for 2024–2025 extension)"
+          }
+        },
+        "total": {
+          "title": "Total emissions Sweden has influence over",
+          "paragraph1": "The combined figure shown is the sum of: production-based emissions; biogenic CO₂; and consumption-based emissions abroad (with Chalmers/Trafikanalys flights and foreign e-commerce included, and domestic consumption emissions removed to avoid double-counting).",
+          "paragraph2": "In 2025 this total is about 159 Mt CO₂e, compared with about 47 Mt for territorial fossil emissions alone – roughly three times larger. Trends differ between emission perspectives: production-based emissions have fallen since 1990, consumption-based emissions abroad have fallen but more modestly, and biogenic CO₂ has more than doubled as heating and fuels shifted toward biomass.",
+          "paragraph3": "Influence – meaning the ability to affect emissions – is not equally strong for every tonne. Sweden has more direct legal and economic control over domestic production than over a foreign supplier in a value chain. The quantitative total shows scale; the scope for political influence still depends on which emission flow is in question."
+        }
+      }
+    },
+    "municipalityAndRegion": {
+      "municipalityAndRegionDataOverview": {
+        "title": "Municipality and Region Data Overview",
+        "description": "What data we collect and present about the municipalities and regions",
+        "paragraph1": "Klimatkollen shows emissions data on Sweden's municipalities and regions, with SMHI's national emissions database as our primary source. To make our municipal, regional and company data comparable, emissions of all greenhouse gases (CO₂e) are shown since August 2025, not just CO₂.",
+        "paragraph2": "The annual average emissions change for each municipality or region is calculated using the Compound Annual Growth Rate (CAGR).",
+        "paragraph3": "We also show how emissions would need to decrease to meet the Paris Agreement. Previously, this was based on local carbon budgets derived from a national budget calculated by researchers at Uppsala University and the Tyndall Centre in the UK. Since August 2025, we have switched to use the 'Paris Curve' based on an updated <0>Carbon Law</0>.",
+        "paragraph4": "The forecast for future emissions is based on how emissions in each municipality or region have developed historically since the Paris Agreement in 2015. The trend line is weighted using the statistical method Least Absolute Deviations (LAD), which gives less weight to individual extreme values and provides a more fair and realistic picture of future emissions. You can read more about our emissions calculations <0>here</0>.",
+        "paragraph5": "Alongside emissions data, Klimatkollen presents key indicators of municipal and regional performance in the energy transition and emissions reductions, such as growth with EVs and bicycle lanes."
+      },
+      "municipalityKPIs": {
+        "title": "Municipality KPIs",
+        "description": "What data we collect and present about the municipalities",
+        "paragraph1": "In addition to showing whether emissions are on track with the Paris Agreement, we also present data on the progress of different transition measures in the municipalities.",
+        "paragraph2": "We have based our criteria on municipal responsibility, impact on emissions, breadth of areas, and access to stable data. So far, using these criteria, we have presented data on the following key figures:",
+        "list": {
+          "evs": "Electric vehicles - The increase in the municipalities for the proportion of newly registered electric vehicles",
+          "consumption": "Consumption - The household's consumption emissions in tonnes per resident and municipality",
+          "chargers": "Chargers - The number of electric vehicles per public charging point per municipality",
+          "bicycles": "Bicycles - Metres of cycling paths per resident, per municipality",
+          "plans": "Plans - Which municipalities have an ongoing climate action plan",
+          "procurements": "Procurements - Which municipalities have placed climate requirements in public procurement"
+        }
+      },
+      "sources": {
+        "title": "Our Sources",
+        "description": "Explore the publicly available sources and verified data used by Klimatkollen",
+        "paragraph1": "Klimatkollen is based on publicly available sources and verified data. We provide all sources so you can easily review and explore them further. If you notice any errors, please email us at hej@klimatkollen.se so we can make corrections.",
+        "paragraph2": "Company data is sourced from their own annual reports and sustainability reports.",
+        "links": {
+          "smhi": {
+            "title": "National Emissions Database",
+            "text": "Greenhouse gas emissions in municipalities and regions",
+            "link": "https://nationellaemissionsdatabasen.smhi.se/"
+          },
+          "skr": {
+            "title": "Swedish Association of Local Authorities and Regions",
+            "text": "Political leadership in municipalities and regions",
+            "link": "https://skr.se/kommunerochregioner/valochpolitiskastyrenikommunerochregioner.8381.html#h-Styreikommunereftervalet2022"
+          },
+          "wikidata": {
+            "title": "Wikidata",
+            "text": "Municipal and regional coats of arms and population numbers",
+            "link": "https://www.wikidata.org/wiki/Wikidata:Country_subdivision_task_force/Sweden/Municipalities"
+          },
+          "trafikanalys": {
+            "title": "Traffic Analysis",
+            "text": "Percentage of electric vehicles",
+            "link": "https://www.trafa.se/vagtrafik/fordon/"
+          },
+          "nvdb": {
+            "title": "National Road Database",
+            "text": "Cycling paths per municipality and region",
+            "link": "https://www.nvdb.se/sv"
+          },
+          "sei": {
+            "title": "Stockholm Environment Institute (SEI)",
+            "text": "Household consumption-based emissions. Konsumtionskompassen, 2025. CC BY-NC-ND 4.0",
+            "link": "https://konsumtionskompassen.se/"
+          },
+          "powerCircle": {
+            "title": "Power Circles database ELIS",
+            "text": "Charging infrastructure data from the industry organisation",
+            "link": "https://powercircle.org/elbilsstatistik/"
+          },
+          "klimatplaner": {
+            "title": "Climate Plans",
+            "text": "Collected by members of Klimatklubben and the Swedish Society for Nature Conservation",
+            "link": "https://validate.klimatkollen.se/municipality-sources"
+          },
+          "upphandlingsmyndigheten": {
+            "title": "Procurement Authority",
+            "text": "Information on climate requirements in municipal and regional procurements",
+            "link": "https://www.klimatkollen.se/data/procurements/NUE2022_DATA_2023-12-20.xlsx"
+          },
+          "greenpeace": {
+            "title": "Greenpeace",
+            "text": "Mapping of climate requirements in public procurement",
+            "link": "https://docs.google.com/spreadsheets/d/1EdHUa49HJZn0rXqM-6tChdim4TJzXnwA/edit#gid=1040317160"
+          }
+        }
+      },
+      "climatePlanContentKpis": {
+        "title": "Climate plan targets and actions",
+        "description": "How we read targets, emissions coverage, clarity and action counts from climate plans",
+        "paragraph1": "We read each municipal climate plan for its headline targets (net zero and 2030) and its actions. For actions we report three things: how much of local emissions sits in sectors the plan addresses with specific actions, how specifically the plan describes each activity shift it aims for, and how many unique actions it contains. None of these numbers measure whether the plan is ambitious enough, how much it will cut, or whether it will be delivered.",
+        "methodVersion": "v3-transition-best-2026-12",
+        "version": "Method version {{version}}",
+        "whatItMeasuresTitle": "What it measures",
+        "whatItMeasures": [
+          "Whether the plan states a net-zero (or climate-neutral) year and a 2030 emissions reduction target.",
+          "How much of local territorial emissions sits in sectors where the plan has specific actions.",
+          "How specifically the plan describes each activity shift: who / what / when / how.",
+          "How many unique actions the plan contains."
+        ],
+        "whatItDoesNotTitle": "What it does not measure",
+        "whatItDoesNotMeasure": [
+          "Whether the plan is ambitious enough.",
+          "Whether actions will cut emissions enough, or at all.",
+          "Whether covered emissions will actually fall.",
+          "Whether more actions are better."
+        ],
+        "readingTitle": "How to read these figures together",
+        "readingLead": "Targets say where the municipality wants to get to; the other figures describe the actions meant to get it there. Prefer fewer, well-specified actions in the sectors that emit most over many vague lines.",
+        "readingPoints": [
+          {
+            "label": "Targets",
+            "body": "Net zero: the year the plan says the municipality reaches net-zero or climate-neutral emissions. 2030: the plan’s % reduction for all emissions by 2030 and its base year. Sector-only targets are not shown. When a plan has several, we prefer targets for the whole geographic area over ones for the municipality’s own operations. Direct targets lead each card. If the plan also has an enabling target (the municipality promises to create the conditions, e.g. for residents’ consumption, rather than reach the result itself), it is shown under the direct one, or tagged “Enabling target” when it is the only one."
+          },
+          {
+            "label": "Emissions coverage",
+            "body": "Share of local emissions in sectors where the plan has at least 2 specific activity shifts. Shows where specific actions exist, not how much they will cut."
+          },
+          {
+            "label": "Climate Plan Clarity",
+            "body": "How specifically each activity shift is described, scored on the most specific action per shift. Not a measure of climate impact."
+          },
+          {
+            "label": "Climate Plan Actions",
+            "body": "Unique climate actions after near-duplicates are merged. Volume only."
+          }
+        ],
+        "coverageStepsTitle": "How emissions coverage is calculated",
+        "coverageSteps": [
+          {
+            "title": "1. Group local emissions into six sectors",
+            "body": "We use SMHI territorial emissions for the latest year and group them into transport, industry, agriculture & land use, buildings, energy and waste. International aviation and shipping is left out because municipalities cannot steer it. Work machinery and product use are left out because they cannot be reliably linked to one of the six sectors; together they are typically around 12% of a municipality’s emissions. The chart on each municipality page shows how much is left out there."
+          },
+          {
+            "title": "2. Find specific shifts in each sector",
+            "body": "We use the same from → to shifts as Climate Plan Clarity. A shift counts as specific when at least one of its actions says what will actually be done (a concrete what), not only an intention. This is a lighter bar than Climate Plan Clarity on purpose, so coverage shows where the plan acts rather than how well it is worded. A shift linked to two sectors counts in both."
+          },
+          {
+            "title": "3. Mark covered sectors",
+            "body": "A sector is covered when the plan has at least 2 different specific shifts in it. A single specific shift is too thin to count as addressing a whole sector."
+          },
+          {
+            "title": "4. Add up covered emissions",
+            "body": "The score is the share of six-sector emissions in covered sectors, from 0% to 100%. Without emissions data or sector-linked actions, it is shown as not enough data."
+          }
+        ],
+        "stepsTitle": "How Climate Plan Clarity is calculated",
+        "steps": [
+          {
+            "title": "1. Group actions by activity shift",
+            "body": "Each action is linked to the shifts it aims for, written as from → to (e.g. car → cycling, car → walking, oil → district heating). Every distinct from → to pair is its own group; an action can belong to several. Actions that do not name both a from and a to are left out."
+          },
+          {
+            "title": "2. Check who / what / when / how",
+            "body": "For every action we check whether the plan says who is targeted or responsible, what will be done, when it applies and how it works. Each part counts as present or missing."
+          },
+          {
+            "title": "3. Score each action",
+            "body": "Per action: 100 × (0.35·what + 0.25·how + 0.20·who + 0.20·when). If what is missing, the action scores 0."
+          },
+          {
+            "title": "4. Keep the most specific action per shift",
+            "body": "Within each group, the highest-scoring action represents that shift. The municipal score is the average across shifts, so a plan is not rewarded or penalised for repeating the same idea. On a tie, the action that comes first in the plan is kept. The who / what / when / how bars show the average over these best actions."
+          }
+        ],
+        "shiftCategoriesTitle": "Activity shift categories",
+        "shiftCategoriesLead": "Each shift is sorted into one of six categories from the Transition Element Framework. The plan details show these categories for each action; the clarity score still groups actions by their exact from → to shift.",
+        "shiftCategories": [
+          {
+            "name": "Type Shift",
+            "definition": "The activity or technology itself is replaced by a lower-carbon one.",
+            "examples": "Examples: petrol car → electric car; gas boiler → heat pump."
+          },
+          {
+            "name": "Resource Shift",
+            "definition": "The activity stays the same but runs on a lower-carbon fuel or input.",
+            "examples": "Examples: diesel → biogas in city buses; oil → wood chips in a heating plant."
+          },
+          {
+            "name": "Utilisation Shift",
+            "definition": "Less of the activity is needed, or it is shared, so it happens less often.",
+            "examples": "Examples: everyone driving alone → car-sharing; buying new → repair and reuse."
+          },
+          {
+            "name": "Work Efficiency Shift",
+            "definition": "Less work is needed to get the same result.",
+            "examples": "Examples: heating a poorly insulated building → a retrofitted building; scattered deliveries → coordinated freight routes."
+          },
+          {
+            "name": "Resource Efficiency Shift",
+            "definition": "Less of a resource is used for each unit of output.",
+            "examples": "Examples: older heat pump → more efficient heat pump; old street lights → LED street lighting."
+          },
+          {
+            "name": "Carbon Shift",
+            "definition": "Carbon is captured, stored or kept in place instead of released.",
+            "examples": "Examples: waste incineration → incineration with carbon capture (CCS); draining wetlands → restoring them."
+          }
+        ],
+        "caveatsTitle": "Caveats",
+        "caveats": [
+          "Extraction quality can make specific actions look vague, or miss targets that are in the plan.",
+          "Who / what / when / how are model summaries, not verbatim quotes.",
+          "Clear wording ≠ effective action; vague wording ≠ unambitious plan.",
+          "Actions that do not name a from → to shift are not part of the clarity score.",
+          "Shift names come from the extraction, so near-synonyms (e.g. car and private car) can count as two shifts.",
+          "Emissions coverage shows where specific actions exist, not how much they will cut or whether they are enough for the sector.",
+          "Industry counts toward emissions coverage, but large plants are often governed more by EU emissions trading than by the municipality.",
+          "The emissions coverage rules (2 shifts per sector, a concrete what per shift) are a judgement call and may be adjusted.",
+          "Action count is volume, not quality.",
+          "Not all 290 municipalities have an analysed plan yet."
+        ]
+      }
+    }
+  },
+  "supportPage": {
+    "header": {
+      "title": "Support Klimatkollen",
+      "description": "Help us continue collecting and sharing climate data so that more people can understand how the transition to a sustainable future is progressing. There are many ways you can support us."
+    },
+    "donations": {
+      "title": "Donate money",
+      "description": "Help us keep our work going with a financial contribution",
+      "details": [
+        "Swish: 123 384 67 48",
+        "Bankgiro: 5793-3178",
+        "IBAN: SE-96 8000 0832 7973 4619 5055",
+        "Your donation helps maintain our infrastructure and data collection efforts"
+      ],
+      "action": {
+        "text": "Make a Donation",
+        "link": "mailto:hej@klimatkollen.se"
+      },
+      "email": {
+        "subject": "Donation Inquiry - Klimatkollen",
+        "body": "Hello,\n\nI would like to make a donation to Klimatkollen.\n\nAmount:\n\nThank you for helping us continue our work with climate data.\n\nBest regards,"
+      }
+    },
+    "openSource": {
+      "title": "Contribute Code",
+      "description": "Are you a developer? You can help by contributing code",
+      "details": [
+        "Our source code is open and available on GitHub",
+        "Contribute to our data analysis tools",
+        "Help improve the user interface",
+        "Add new features and enhancements"
+      ],
+      "action": {
+        "text": "View on GitHub",
+        "link": "https://github.com/klimatbyran"
+      }
+    },
+    "volunteer": {
+      "title": "Volunteer With Us",
+      "description": "Give your time and skills to make a difference",
+      "details": [
+        "Assist with research and data analysis",
+        "Create content and manage social media",
+        "Organize events and strengthen our network",
+        "Offer advice and guidance to help us grow"
+      ],
+      "action": {
+        "text": "Join our Discord",
+        "link": "https://discord.gg/N5P64QPQ6v"
+      }
+    },
+    "partnerships": {
+      "title": "Partner With Us",
+      "description": "Collaborate with Klimatkollen to promote transparency and accountability",
+      "details": [
+        "Do you have climate data about municipalities or companies?",
+        "Can you help us expand Klimatkollen to other countries?",
+        "Are you conducting research in AI and climate?",
+        "Interested in exploring a joint project?"
+      ],
+      "action": {
+        "text": "Become a Partner",
+        "link": "mailto:hej@klimatkollen.se"
+      },
+      "email": {
+        "subject": "Partnership Inquiry - [Organization Name]",
+        "body": "Hello,\n\nI am interested in exploring a partnership with Klimatkollen.\n\nOrganization Name:\nArea of Interest:\nProposed Collaboration:\n\nLooking forward to discussing potential partnership opportunities.\n\nBest regards,"
+      }
+    },
+    "organizationSupport": {
+      "title": "Support as a Company",
+      "description": "Help us provide open climate data to the public",
+      "details": [
+        "Display our logo on your website",
+        "Show your logo on our website",
+        "Join the movement for open climate data",
+        "25,000 SEK per year"
+      ],
+      "action": {
+        "text": "Support Us",
+        "link": "mailto:hej@klimatkollen.se"
+      },
+      "email": {
+        "subject": "Corporate Support Inquiry - [Company Name]",
+        "body": "Hello,\n\nI would like to learn more about corporate support opportunities with Klimatkollen.\n\nOrganization Name:\n\nLooking forward to discussing potential collaboration.\n\nBest regards,"
+      },
+      "readMore": {
+        "text": "Learn More",
+        "content": {
+          "header": "Become a Supporting Company – Stand Up for Open Climate Data",
+          "intro": [
+            "By publishing open climate data, Klimatkollen promotes transparency and strengthens support for the Paris Agreement in both politics and business. Without knowing how emissions are progressing – and how they should be – we cannot take the necessary actions to reduce them effectively.",
+            "Klimatkollen is a data-driven non-profit organization building a movement around open climate data.",
+            "We collaborate with businesses, academia, and civil society to maximize impact. AI, open data, broad communication, and citizen engagement are at the core of our approach.",
+            "Join the movement for open climate data – become a supporting company today!"
+          ],
+          "benefitsHeader": "As a supporting company, you will receive:",
+          "benefits": [
+            "Your commitment highlighted with our logo on your website",
+            "Visibility among other corporate supporters on our website",
+            "Notifications when new data about your company is published",
+            "Automatic updates of your climate data to your company’s Wikipedia page"
+          ],
+          "cost": "25,000 SEK / year (including VAT)"
+        }
+      }
+    },
+    "contact": {
+      "title": "Contact Us",
+      "description": "Have questions about supporting Klimatkollen, or want to find other ways to volunteer? We'd love to hear from you.",
+      "action": {
+        "text": "Email Us",
+        "link": "mailto:hej@klimatkollen.se"
+      }
+    }
+  },
+  "territoryOverview": {
+    "kicker": "The short answer",
+    "averageLead": "is the average {{metric}}.",
+    "booleanLead_one": "of total {{total}} {{entities}} {{verdictOne}}",
+    "booleanLead_other": "of total {{total}} {{entities}} {{verdict}}",
+    "lowerIsBetter": "Lower is better",
+    "higherIsBetter": "Higher is better",
+    "bestList": "The strongest results on this measure.",
+    "worstList": "The weakest results on this measure.",
+    "everyTitleMunicipalities": "Every municipality",
+    "everyTitleRegions": "Every region",
+    "everyDescription": "Search, or click a column heading to sort. Click a name for its page.",
+    "searchMunicipality": "Search municipalities (separate w/ commas)",
+    "searchRegion": "Search regions (separate w/ commas)",
+    "showColumn": "Also show",
+    "colMunicipality": "Municipality",
+    "colRegion": "Region",
+    "colCounty": "Region",
+    "colOnTrack": "On track for Paris?",
+    "badgeOnTrack": "On track",
+    "badgeOffTrack": "Off track",
+    "badgeNoData": "No data",
+    "showMoreRows": "Show {{count}} more",
+    "showingMunicipalities": "Showing {{shown}} of {{total}} municipalities",
+    "showingRegions": "Showing {{shown}} of {{total}} regions",
+    "noMatches": "No matches.",
+    "source": "Source:"
+  },
+  "regionalOverviewPage": {
+    "errorTitle": "Failed to retrieve regional information",
+    "errorDescription": "Please try again later",
+    "title": "Regional Overview",
+    "description": "Overview of emissions and transition at the regional level",
+    "lead": "How Sweden's regions are cutting emissions, and where the transition is moving. Pick a measure to compare them."
+  },
+  "detailPage": {
+    "totalEmissions": "Total Emissions {{year}}",
+    "totalEmissionsTooltip": "This is the latest reported emissions.",
+    "emissionsDevelopment": "Emissions Development",
+    "inTons": "In tons CO₂e",
+    "annualChange": "Annual Change",
+    "meetsParisGoal": "Meets the Paris Agreement",
+    "meetsParisOnTrack": "Emissions are coming down fast enough.",
+    "meetsParisOffTrack": "Emissions need to come down faster.",
+    "meetsParisUnknown": "Not enough data to say yet.",
+    "changeSince2015": "Annual emission change since 2015",
+    "sectorEmissions": "Emission sources",
+    "sectorEmissionsYear": "Emissions by sector in {{year}}",
+    "filteredSectors": "Filtered Sectors",
+    "sectorChart": {
+      "clickToFilter": "Click to filter out",
+      "clickToShow": "Click to show"
+    },
+    "sectors": {
+      "industry": "Industry",
+      "productUse": "Product use",
+      "internationalTransport": "International transport",
+      "agriculture": "Agriculture",
+      "electricityAndHeating": "Electricity and heating",
+      "workingMachines": "Working machines",
+      "waste": "Waste",
+      "ownHeating": "Heating of buildings",
+      "transport": "Transport"
+    },
+    "graph": {
+      "historical": "Historical",
+      "estimated": "Estimated",
+      "trend": "Trend",
+      "carbonLaw": "Paris Agreement",
+      "noData": "No data available",
+      "pastPath": "What has happened",
+      "trendPath": "Where today's pace leads",
+      "parisPath": "What the Paris Agreement requires",
+      "todayMarker": "today",
+      "twoFuturesOvershoot": "In {{year}}, at today's pace, emissions are <0>{{factor}}</0> times higher than the Paris path.",
+      "twoFuturesOvershootMild": "In {{year}}, at today's pace, emissions are higher than the Paris path.",
+      "twoFuturesUndershoot": "In {{year}}, at today's pace, emissions are <0>{{factor}}</0> times lower than the Paris path.",
+      "twoFuturesUndershootMild": "In {{year}}, at today's pace, emissions are lower than the Paris path.",
+      "twoFuturesAligned": "In {{year}}, today's pace matches the Paris path.",
+      "planTarget2030": "Plan's 2030 target (−{{percent}}% vs {{baseYear}})",
+      "planTargetNetZero": "Plan's net-zero target ({{year}})",
+      "planTargetClimateNeutral": "Plan's climate-neutral target ({{year}})"
+    }
+  },
+  "municipalitiesOverviewPage": {
+    "errorTitle": "Failed to retrieve municipality information",
+    "errorDescription": "Please try again later",
+    "title": "Municipalities Overview",
+    "description": "Data on emissions and climate transition in municipalities",
+    "lead": "How Sweden's municipalities are cutting emissions, and where the transition is moving. Pick a measure to compare them."
+  },
+  "municipalityDetailPage": {
+    "metaTitle": "Data on emissions and transition",
+    "metaDescription": "View emissions data and climate transition progress for {{municipality}} municipality on Klimatkollen.",
+    "procurementScore": {
+      "high": "Yes",
+      "medium": "Maybe",
+      "low": "No"
+    },
+    "region": "Region",
+    "politicalRule": "Political rule",
+    "politicalKSO": "Municipal Executive Chair",
+    "totalEmissionsTooltip": "This is the latest reported emissions. For calculated estimates on the current year, please see the emissions development graph below.",
+    "graph": {
+      "overview": "Overview",
+      "sectors": "Emission sources"
+    },
+    "annualChangeSince2015": "Annual emission change since 2015",
+    "reductionToMeetParis": "Emission reduction to meet the Paris Agreement",
+    "cannotReduceToParis": "Will not reach Paris Agreement",
+    "consumptionEmissionsPerCapita": "Consumption emissions per capita",
+    "climatePlan": "Climate plan",
+    "noPlan": "No plan",
+    "noClimatePlan": "No climate plan",
+    "climatePlanNoYear": "Plan without adopted year",
+    "adopted": "Adopted {{year}}",
+    "procurementRequirements": "Climate requirements in procurements",
+    "sustainableTransport": "Sustainable transport",
+    "electricCarChange": "Increase in electric car share",
+    "electricCarsPerChargePoint": "Electric cars per charging point",
+    "noChargePoints": "No charging points",
+    "bicycleMetrePerCapita": "Bicycle path metres per capita",
+    "climatePlanWebsiteKpis": {
+      "title": "What the climate plan says",
+      "lead": "What the municipality’s climate plan commits to, and how its actions line up with local emissions. These figures describe the plan text — not whether it will be delivered or how much it will cut.",
+      "methodLink": "How we read the plans",
+      "earlyEstimate": "Early estimate — not all actions are linked to climate themes yet",
+      "guideEyebrow": "Reading guide",
+      "guideTitle": "How to read these figures together",
+      "guideLead": "Targets say where the municipality wants to get to. Emissions coverage and Clarity Scope show how the plan’s actions support that. A few specific actions in the sectors that emit most can matter more than a long list of vague ones.",
+      "guide": {
+        "actionDetail": {
+          "label": "Clarity Scope",
+          "body": "How specifically the plan describes each activity shift it aims for (who / what / when / how), scored on the best action per shift. Not a measure of climate impact."
+        },
+        "emissionsCoverage": {
+          "label": "Emissions coverage",
+          "body": "Share of local emissions in sectors where the plan has at least 2 specific activity shifts. Shows where specific actions exist, not how much they will cut."
+        },
+        "actionsFound": {
+          "label": "Climate Plan Actions",
+          "body": "Unique climate actions in the plan after near-duplicates are merged. Volume only — more is not automatically better."
+        }
+      },
+      "slots": {
+        "who": "Who",
+        "what": "What",
+        "when": "When",
+        "how": "How"
+      },
+      "actionDetailTitle": "Clarity Scope",
+      "actionDetailQuestion": "How vaguely or clearly does the plan describe its activity shifts?",
+      "actionDetailCaveat": "For each shift the plan aims for — like car → cycling — we score its most specific action on who / what / when / how. This measures wording, not ambition or expected emissions cuts.",
+      "actionDetailLearnMore": "How Clarity Scope is scored",
+      "actionDetailLearnMoreBody1": "We group the plan’s actions by activity shift (from → to, e.g. car → cycling or oil → district heating) and keep the most specific action in each group. The score is the average of those best actions, so repeating vague actions neither raises nor lowers it.",
+      "actionDetailLearnMoreBody2": "Each action is checked for who is targeted or responsible, what will be done, when and how. What weighs most; if what is missing, the action scores 0. The bars show how much each part adds to the score, averaged over the best action per shift.",
+      "actionDetailLearnMoreBody3": "Actions that do not name a shift (from → to) are listed in the plan details but not scored here.",
+      "slotBreakdownTitle": "Score by what / how / when / who",
+      "coverageTitle": "Matching between actions and emissions",
+      "coverageLearnMore": "How emissions coverage is calculated",
+      "coverageLearnMoreChart": "Reading the chart: emissions share = the sector’s share of all local emissions, the same as in the sector chart above. Work machinery and product use fit none of the six sectors, so the bars add up to less than 100%. Action share = actions linked to a sector ÷ all sector links; an action linked to two sectors counts in both. Covered = at least 2 specific shifts in the sector.",
+      "coverageLearnMoreBody1": "A sector counts as covered when the plan has at least 2 different activity shifts in it (from → to, like car → cycling) where at least one action says what will actually be done.",
+      "coverageLearnMoreBody2": "Emissions are SMHI territorial emissions for the latest year, grouped into six sectors. International aviation and shipping, work machinery and product use are left out because they cannot be steered locally or reliably linked to a sector. The chart above shows how much is left out for this municipality.",
+      "coverageLearnMoreBody3": "Coverage shows where specific actions exist, not how much they will cut. Industry is included, even though large plants are often governed more by EU emissions trading than by the municipality.",
+      "actionsFoundTitle": "Climate Plan Actions",
+      "sectors": {
+        "transport": "Transport",
+        "industry": "Industry",
+        "afolu": "Agriculture & land use",
+        "buildings": "Buildings",
+        "energy": "Energy",
+        "waste": "Waste",
+        "other": "Other & cross-cutting"
+      },
+      "actionsCount_one": "{{count}} action",
+      "actionsCount_other": "{{count}} actions",
+      "noneFound": "None found",
+      "slotMissing": "Missing",
+      "activityShiftLabel": "Activity shift category",
+      "shiftCategoryNames": {
+        "TypeShift": "Type Shift",
+        "ResourceShift": "Resource Shift",
+        "UtilisationShift": "Utilisation Shift",
+        "WorkEfficiencyShift": "Work Efficiency Shift",
+        "ResourceEfficiencyShift": "Resource Efficiency Shift",
+        "CarbonShift": "Carbon Shift"
+      },
+      "catalogueEyebrow": "Details",
+      "catalogueTitle": "See what's in the plan",
+      "catalogueSummary": "{{actions}} actions in the plan · {{themes}} clearly named themes we could match",
+      "catalogueShow": "Show details",
+      "catalogueHide": "Hide details",
+      "catalogueBySector": "Actions found by sector",
+      "catalogueEmpty": "No actions found in this plan extract yet.",
+      "actionsFoundLead": "Unique climate actions in the plan, after near-duplicates are merged.",
+      "targetsTitle": "Targets in the plan",
+      "targetNotAssessed": "Not checked yet",
+      "netZeroLabel": "Net-zero target",
+      "netZeroBy": "Net zero by {{year}}",
+      "climateNeutralBy": "Climate neutral by {{year}}",
+      "netZeroNone": "None found",
+      "by2030Label": "2030 target",
+      "by2030Value": "−{{percent}}% by 2030",
+      "by2030Base": "Compared with {{year}}",
+      "by2030BaseUnknown": "Base year not stated",
+      "by2030None": "None found",
+      "enablingTag": "Enabling target",
+      "enablingHint": "The municipality commits to creating the conditions for this, not to reaching it directly.",
+      "alsoEnabling": "Also aims to enable:",
+      "scopeOrganisation": "Covers the municipality’s own operations only",
+      "scopeConsumption": "Consumption-based emissions",
+      "chartEmissionsSide": "Share of emissions",
+      "chartActionsSide": "Share of plan actions",
+      "coveredBadge": "Covered",
+      "notCoveredBadge": "Not covered",
+      "coverageMarkHeader": "✓",
+      "coverageMarkHint": "Covered by specific actions",
+      "coverageDetailEmissions": "{{percent}} of all local emissions",
+      "coverageDetailActions_one": "{{count}} action ({{percent}}% of the plan's sector-linked actions)",
+      "coverageDetailActions_other": "{{count}} actions ({{percent}}% of the plan's sector-linked actions)",
+      "coverageDetailCovered_one": "Yes: {{count}} specific from → to shift (at least 2 needed)",
+      "coverageDetailCovered_other": "Yes: {{count}} specific from → to shifts (at least 2 needed)",
+      "coverageDetailNotCovered_one": "No: {{count}} specific from → to shift (at least 2 needed)",
+      "coverageDetailNotCovered_other": "No: {{count}} specific from → to shifts (at least 2 needed)",
+      "coverageUnknown": "Not checked yet: this plan was read before we counted specific shifts",
+      "coverageUnknownShort": "Not checked yet",
+      "chartUncounted": "Not counted: {{percent}}% of local emissions come from work machinery and product use. These don't fit any of the six sectors, so they have no bar and are left out of emissions coverage. That is why the emissions shares above add up to less than 100%.",
+      "chartAria": "Diverging bar chart: each sector’s share of all local emissions on the left and share of the plan’s sector-linked actions on the right",
+      "chartNoData": "No sector emissions data for this municipality.",
+      "transitionsSummary_one": "Based on {{count}} activity shift",
+      "transitionsSummary_other": "Based on {{count}} activity shifts",
+      "transitionsTitle": "Most specific action per shift",
+      "transitionsEmpty": "No activity shifts (like car → cycling) found in this plan yet.",
+      "transitionGroupSize_one": "best of {{count}} action",
+      "transitionGroupSize_other": "best of {{count}} actions",
+      "transitionsShowAll": "Show all {{count}} shifts",
+      "transitionsShowFewer": "Show fewer",
+      "transitionsShow": "Show",
+      "transitionsHide": "Hide"
+    }
+  },
+  "sector": {
+    "energy": {
+      "name": "Energy",
+      "title": "Energy Sector",
+      "industryGroups": {
+        "energy": "Energy"
+      }
+    },
+    "materials": {
+      "name": "Materials",
+      "title": "Materials Sector",
+      "industryGroups": {
+        "materials": "Materials"
+      }
+    },
+    "industrials": {
+      "name": "Industrials",
+      "title": "Industrials Sector",
+      "industryGroups": {
+        "capitalGoods": "Capital Goods",
+        "commercialProfessionalServices": "Commercial & Professional Services",
+        "transportation": "Transportation"
+      }
+    },
+    "consumerDiscretionary": {
+      "name": "Consumer Discretionary",
+      "title": "Consumer Discretionary Sector",
+      "industryGroups": {
+        "automobilesComponents": "Automobiles & Components",
+        "consumerDurablesApparel": "Consumer Durables & Apparel",
+        "consumerServices": "Consumer Services",
+        "consumerDiscretionaryDistributionRetail": "Consumer Discretionary Distribution & Retail"
+      }
+    },
+    "consumerStaples": {
+      "name": "Consumer Staples",
+      "title": "Consumer Staples Sector",
+      "industryGroups": {
+        "consumerStaplesDistributionRetail": "Consumer Staples Distribution & Retail",
+        "foodBeverageTobacco": "Food, Beverage & Tobacco",
+        "personalCareProducts": "Personal Care Products"
+      }
+    },
+    "healthCare": {
+      "name": "Healthcare",
+      "title": "Healthcare Sector",
+      "industryGroups": {
+        "healthCareEquipmentServices": "Health Care Equipment & Services",
+        "pharmaceuticalsBiotechnologyLifeSciences": "Pharmaceuticals, Biotechnology & Life Sciences"
+      }
+    },
+    "financials": {
+      "name": "Financials",
+      "title": "Financials Sector",
+      "industryGroups": {
+        "banks": "Banks",
+        "financialServices": "Financial Services",
+        "insurance": "Insurance"
+      }
+    },
+    "informationTechnology": {
+      "name": "Information Technology",
+      "title": "Information Technology Sector",
+      "industryGroups": {
+        "softwareServices": "Software & Services",
+        "technologyHardwareEquipment": "Technology Hardware & Equipment",
+        "semiconductorsSemiconductorEquipment": "Semiconductors & Semiconductor Equipment"
+      }
+    },
+    "communicationServices": {
+      "name": "Communication Services",
+      "title": "Communication Services Sector",
+      "industryGroups": {
+        "telecommunicationServices": "Telecommunication Services",
+        "mediaEntertainment": "Media & Entertainment"
+      }
+    },
+    "utilities": {
+      "name": "Utilities",
+      "title": "Utilities Sector",
+      "industryGroups": {
+        "utilities": "Utilities"
+      }
+    },
+    "realEstate": {
+      "name": "Real Estate",
+      "title": "Real Estate Sector",
+      "industryGroups": {
+        "equityRealEstateInvestmentTrustsReits": "Equity Real Estate Investment Trusts (REITs)",
+        "realEstateManagementDevelopment": "Real Estate Management & Development"
+      }
+    }
+  },
+  "scope": {
+    "scope1": "Direct emissions from sources owned or controlled by the organisation.",
+    "scope2": "Indirect emissions from the production of purchased electricity, steam, heat, and cooling consumed by the organisation.",
+    "scope3": "Indirect emissions from the organisation's value chain, including suppliers and customers.",
+    "biogenic": "Biogenic emissions refer to carbon dioxide emissions from non-fossil (i.e., renewable) sources, such as the combustion of biofuels or by-products from paper production. Under the GHG Protocol, these emissions are reported separately from Scope 1–3, as they are part of the natural carbon cycle."
+  },
+  "team": {
+    "ola": {
+      "role": "Co-founder",
+      "description": "Opinion leader, co-founder of Klimatkollen, former communications manager at the Centre Party, and client manager at Forsman & Bodenfors."
+    },
+    "frida": {
+      "role": "Co-founder",
+      "description": "Climate specialist and co-founder of Klimatkollen. Initiator of Our Kids' Climate and author of the book 'Talking to Children about Climate Change' (Natur & Kultur). EU Climate Pact Ambassador and Climate Reality Leader."
+    },
+    "elvira": {
+      "role": "Tech Lead",
+      "description": "Tech lead and technical physicist at Klimatkollen and Precisit. Extensive experience in green and circular tech at several award-winning startups and part of the leadership team at IT consultancy firm Precisit."
+    },
+    "christian": {
+      "role": "Tech Advisor",
+      "description": "Award-winning developer, digital entrepreneur, and one of Sweden's most influential figures in tech. Founder of the digital innovation agency Iteam and co-founder of Open School Platform. Speaker on AI and digital innovation, advisor to the government."
+    },
+    "kayla": {
+      "role": "Developer",
+      "description": "Frontend developer with a passion for sustainability and user-friendly digital solutions. Previously worked as an environmental consultant focused on interpreting regulations and calculating greenhouse gas emissions for companies."
+    },
+    "catharina": {
+      "role": "Communicator",
+      "description": "Communicator and filmmaker focusing on climate and sustainability, active in organisation Ett hållbart Lidingö, with a background as a management consultant."
+    },
+    "elin": {
+      "role": "Developer",
+      "description": "AI and backend developer focused on creating reliable and production-ready AI solutions. Background in both consulting and research. Working with Klimatkollen to make climate data accessible through AI."
+    },
+    "myvi": {
+      "role": "Data Analyst",
+      "description": "Data Analyst specializing in automating data workflows and transforming raw data into actionable insights and visualisations. Formerly at Telia, AVL, KPMG, Vinnova and Assistant Professor in mathematical engineering physics at Bharath Institute Of Science And Technology in Chennai, India."
+    }
+  },
+  "board": {
+    "ola": {
+      "role": "Chairman of the Board",
+      "description": "Opinion leader, co-founder of Klimatkollen, former communications manager at the Centre Party, and client manager at Forsman & Bodenfors."
+    },
+    "frida": {
+      "role": "Vice Chairman of the Board",
+      "description": "Climate specialist and co-founder of Klimatkollen. Initiator of Our Kids' Climate and author of the book 'Talking to Children about Climate Change' (Natur & Kultur). EU Climate Pact Ambassador and Climate Reality Leader."
+    },
+    "maria": {
+      "role": "Board Member",
+      "description": "Journalist, author, speaker, and founder of Klimatklubben. Named one of Sweden's 101 most influential sustainability figures in 2021."
+    },
+    "carlJohan": {
+      "role": "Board Member",
+      "description": "Sustainability strategist at Diamant & Schulz, previously at Doings and Forsman & Bodenfors, author of the book 'Sustainability Transformation', awarded Marketing Book of the Year 2022."
+    },
+    "madeleine": {
+      "role": "Board Member",
+      "description": "Responsible for solar parks within Green Power Sweden, former head of social policy for WWF Sweden, board member of the Swedish Society for Nature Conservation and political expert at the Ministry of the Environment."
+    }
+  },
+  "emissionsBreakdown": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "title": "Emission Breakdown {{year}}",
+    "tooltip": "Breakdown of emissions by different scopes according to the GHG Protocol",
+    "unit": "tons CO₂e",
+    "scope3Categories": "Scope 3 Categories",
+    "upstream": "Upstream",
+    "downstream": "Downstream",
+    "notReported": "Not Reported",
+    "biogenicEmissions": "Biogenic Emissions"
+  },
+  "companies": {
+    "categories": {
+      "1": {
+        "name": "Purchased goods and services",
+        "description": "Emissions from the production of goods and services purchased by the organisation."
+      },
+      "2": {
+        "name": "Capital goods",
+        "description": "Emissions from the production of capital goods purchased by the organisation."
+      },
+      "3": {
+        "name": "Fuel- and energy-related activities",
+        "description": "Emissions from the production of fuels and energy purchased by the organisation, including transport and distribution, not included in scope 2."
+      },
+      "4": {
+        "name": "Upstream transportation and distribution",
+        "description": "Emissions from the transport and distribution of purchased goods between suppliers and/or within the organisation."
+      },
+      "5": {
+        "name": "Waste generated in operations",
+        "description": "Emissions from the treatment of waste generated by the organisation."
+      },
+      "6": {
+        "name": "Business travel",
+        "description": "Emissions from business travel using vehicles not owned by the organisation."
+      },
+      "7": {
+        "name": "Employee commuting",
+        "description": "Emissions from employees' travel between home and workplace."
+      },
+      "8": {
+        "name": "Upstream leased assets",
+        "description": "Emissions from operations in leased assets not included in scope 1 and 2."
+      },
+      "9": {
+        "name": "Downstream transportation and distribution",
+        "description": "Emissions from the transport and distribution of sold goods between the organisation and the customer."
+      },
+      "10": {
+        "name": "Processing of sold products",
+        "description": "Emissions from further processing of sold input materials."
+      },
+      "11": {
+        "name": "Use of sold products",
+        "description": "Emissions from the use of sold products by the customer."
+      },
+      "12": {
+        "name": "End-of-life treatment of sold products",
+        "description": "Emissions from waste treatment of sold products at the end of their lifecycle."
+      },
+      "13": {
+        "name": "Downstream leased assets",
+        "description": "Emissions from operations in downstream leased assets not included in scope 1 and 2."
+      },
+      "14": {
+        "name": "Franchises",
+        "description": "Emissions from franchisee operations not included in scope 1 and 2."
+      },
+      "15": {
+        "name": "Investments",
+        "description": "Emissions from the organisation's investments in other companies, as well as other financed emissions."
+      },
+      "16": {
+        "name": "Other",
+        "description": "Reported emissions not tied to one of the scope 3 categories."
+      },
+      "statedTotal": "Stated Total"
+    },
+    "card": {
+      "noData": "No Data",
+      "unknownSector": "Unknown Sector",
+      "emissions": "Emissions",
+      "emissionsChangeRate": "Change Rate",
+      "emissionsChangeRateInfo": "Change rate of emissions compared to the previous reporting period.",
+      "emissionsChangeRateInfoExtended": "This value is so large due to inconsistencies in reported data between the last two reporting periods, thus this value is not representative of actual changes.",
+      "meetsParis": "On track to meet the Paris Agreement?",
+      "turnover": "Turnover",
+      "turnoverAmount": "bn",
+      "employees": "Employees",
+      "companyReport": "Sustainability Report",
+      "latestReport": "Reports Emissions?",
+      "missingReport": "Missing Report",
+      "reportYear": "Report from {{year}}",
+      "scope3Coverage": "Scope 3 Coverage",
+      "notEnoughData": "Not enough data to determine",
+      "reportingSince": "Reporting since",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2"
+    },
+    "emissionsHistory": {
+      "noReportingPeriods": "No reporting periods available",
+      "title": "Emissions development",
+      "tooltip": "Showing the development of reported emissions over time; click on a point to remove the line from the graph. Hover over a point to see the values for the reporting period.",
+      "unit": "In tons CO₂e",
+      "totalEmissions": "Total Emissions",
+      "baseYear": "Base year",
+      "baseYearInfo": "The base year refers to a specific year chosen as a reference point against which future emissions are compared.",
+      "total": "Total",
+      "approximated": "Approximated",
+      "trend": "Trend",
+      "carbonLaw": "Paris Agreement",
+      "pastPath": "What has happened",
+      "trendPath": "Where today's pace leads",
+      "parisPath": "What the Paris Agreement requires",
+      "todayMarker": "today",
+      "twoFuturesOvershoot": "In {{year}}, at today's pace, emissions are <0>{{factor}}</0> times higher than the Paris path.",
+      "twoFuturesOvershootMild": "In {{year}}, at today's pace, emissions are higher than the Paris path.",
+      "twoFuturesUndershoot": "In {{year}}, at today's pace, emissions are <0>{{factor}}</0> times lower than the Paris path.",
+      "twoFuturesUndershootMild": "In {{year}}, at today's pace, emissions are lower than the Paris path.",
+      "twoFuturesAligned": "In {{year}}, today's pace matches the Paris path.",
+      "scope1": "Scope 1 - Direct Emissions",
+      "scope2": "Scope 2 - Indirect Emissions",
+      "scope3": "Scope 3 - Attributed Supply Chain and Product Lifecycle Emissions",
+      "trendInfo": "Approximated value is based on average change of {{percentage}} since {{baseYear}} for all reporting periods",
+      "exploreStep0Description": "This shows emissions data from before the company's base year. While historically interesting, this data is often unreliable for predicting future trends because companies were still developing their measurement methods and may have used different reporting standards.",
+      "exploreStep0Label": "Historical Data (Before Base Year)",
+      "exploreStep1Label": "Reliable Company Data",
+      "exploreStep1Description": "This shows the company's emissions from their base year to the most recent reporting period. This data is considered reliable and comparable because the company has established measurement methods and consistent reporting standards.",
+      "exploreStep2Label": "Future Trend Projection",
+      "exploreStep2Description": "This shows our best estimate of how the company's emissions might change in the future, based on their recent performance. We calculate this trend carefully, but it's important to note that predicting emissions is challenging - companies often have few data points and emissions can vary significantly from year to year.",
+      "exploreStep3Label": "Paris Agreement Target Path",
+      "exploreStep3Description": "This green line shows the emissions reduction path needed to meet the Paris Agreement goals. The target is to reduce emissions by about 11.7% each year, which means roughly halving emissions every 5-6 years. This is the global standard for climate action.",
+      "exploreStep4Label": "2050 Comparison",
+      "exploreStep4Description": "This step shows where the company's trend line and the Paris target path end up in 2050. While a company might only be slightly above or below target in 2050, the next step will show why the cumulative impact over many years is what really matters.",
+      "exploreStep5Label": "Cumulative Impact",
+      "exploreStep5Description": "This step reveals the true story: it's not just about where we end up in 2050, but about the total emissions over the entire journey. Think of it like a bank account - small differences in spending each month add up to big differences over years. The shaded areas show the total emissions 'debt' or 'savings' compared to the Paris target.",
+      "trendExplanationFallback": "This trend line shows our best estimate of future emissions based on the company's recent performance. We use statistical methods to calculate this, but predictions become less certain the further into the future we look.",
+      "exploreBackButton": "Back",
+      "exploreNextButton": "Next",
+      "exploreExitButton": "Exit",
+      "baseYearLabel": "Base Year",
+      "underParisTarget": "under Paris target",
+      "overParisTarget": "over Paris target",
+      "parisAlignedPathLabel": "Estimated Emissions For Paris Aligned Path",
+      "companyEmissionsLabel": "Estimated Company Emissions",
+      "budgetStatusLabel": "Budget Status",
+      "underBudget": "Under budget",
+      "overBudget": "Over budget",
+      "cumulativePeriod": "2025-2050 cumulative",
+      "totalEmissionsSaved": "total emissions saved vs Paris target",
+      "totalEmissionsExcess": "total emissions excess vs Paris target"
+    },
+    "turnoverEmissionsHistory": {
+      "title": "Emissions intensity",
+      "tooltip": "Emissions intensity is total emissions divided by turnover (t CO₂e per million). Compare two years — lower is better. Intensity falls when emissions drop faster than turnover grows, or when emissions fall while turnover rises.",
+      "unit": "Emissions in tons CO₂e · Turnover in company currency",
+      "intensityPanel": {
+        "intensityUnit": "t CO₂e per million in turnover",
+        "question": "Has emissions intensity decreased?",
+        "verdictStableLabel": "Stable",
+        "intensityChange": "Intensity",
+        "emissionsLabel": "Emissions",
+        "turnoverLabel": "Turnover",
+        "periodBaseYearNote": "Base year compared to the latest reported year with emissions and turnover data. Lower is better.",
+        "periodFirstYearNote": "First year with emissions and turnover data, compared to the latest reported year. Lower is better.",
+        "verdictYes": "Emissions intensity has fallen. The company emits less per unit of turnover than before.",
+        "verdictNoRed": "Emissions intensity has risen. The company emits more per unit of turnover than before.",
+        "verdictNoYellow": "Emissions intensity has stayed roughly unchanged. The company emits about the same per unit of turnover as before."
+      }
+    },
+    "list": {
+      "error": {
+        "fetchingCompanyInfo": "Failed to fetch company information",
+        "tryAgainLater": "Please try again later"
+      },
+      "dataSelector": {
+        "label": "Select Data Point"
+      },
+      "kpis": {
+        "meetsParis": {
+          "label": "Paris Agreement",
+          "description": "Emissions trend compared to the Paris Agreement",
+          "detailedDescription": "Which companies are on track to meet the Paris Agreement?",
+          "source": "Klimatkollen Analysis",
+          "nullValues": "Unknown",
+          "booleanLabels": {
+            "true": "Meets Paris Agreement",
+            "false": "Fails Paris Agreement"
+          }
+        },
+        "emissionsChangeFromBaseYear": {
+          "label": "Overall Emissions Change",
+          "description": "Change in emissions from base year to latest reporting period. Only companies with comparable emissions data are ranked.",
+          "detailedDescription": "Percentage change in total emissions from the company's base year to their most recent reporting period. Rankings include only companies with a defined base year, valid baseline emissions, and at least one later reporting period with comparable data.",
+          "source": "Company Reporting Data",
+          "nullValues": "Not comparable"
+        },
+        "trendSlope": {
+          "label": "Emissions Trend",
+          "description": "Estimated yearly change from LAD trendline",
+          "detailedDescription": "Slope of the Least Absolute Deviations trendline fitted to reported emissions.",
+          "source": "Klimatkollen Analysis",
+          "nullValues": "Not enough data"
+        }
+      },
+      "insights": {
+        "noData": {
+          "company": "No company data available",
+          "metric": "No data available for {{metric}}"
+        },
+        "keyStatistics": {
+          "average": "Average:"
+        },
+        "distribution": {
+          "title": "Distribution",
+          "subtitle": "Shows how companies are spread across the scale for the selected indicator. Blue bars mean better results, pink worse, and the dashed line marks the average."
+        }
+      },
+      "sort": {
+        "placeholder": "Sort by",
+        "emissions": "Emissions",
+        "turnover": "Turnover",
+        "employees": "Number of Employees",
+        "name": "Company Name"
+      },
+      "company": {
+        "turnover": "Turnover",
+        "employees": "Employees",
+        "emissions": "Emissions",
+        "readAnnualReport": "Read Annual Report"
+      }
+    },
+    "overview": {
+      "unknownSector": "Unknown Sector",
+      "unknownIndustryGroup": "Unknown Industry Group",
+      "sector": "Sector",
+      "industryGroup": "Industry Group",
+      "selectYear": "Select Year",
+      "latestYear": "Latest Year",
+      "totalEmissions": "Reported Emissions",
+      "tonsCO2e": "tons CO₂e",
+      "changeSinceLastYear": "Change Since Previous Year",
+      "onTrackToMeetParis": "On Track to Meet Paris Agreement",
+      "noData": "No Data",
+      "turnover": "Turnover",
+      "employees": "Employees",
+      "notReported": "Not Available",
+      "readAnnualReport": "Read Annual Report",
+      "readMore": "Read More",
+      "readLess": "Read Less",
+      "aiGeneratedData": "Includes AI-extracted values. To read more, visit our Sources and Methods page.",
+      "billion": "bn",
+      "million": "mn",
+      "financialsTooltip": "Financed emissions are often reported with a delay, as they are often based on the previous year's data from the companies included in the investment. We show emissions data in scope 3 category 15 in the year it is publicly reported in the annual report, even if it is sometimes stated that the data in this category comes from a previous year."
+    },
+    "sectionedCompanyList": {
+      "otherCompanies": "Other Companies",
+      "companies": "companies"
+    },
+    "scope3Chart": {
+      "category": "Category",
+      "tonsCO2e": "tons CO₂e",
+      "clickToFilter": "Click to filter out",
+      "clickToShow": "Click to show",
+      "resetAll": "Reset All",
+      "showingCategories": "Showing {{shown}} of {{total}} categories. Hidden categories:"
+    },
+    "scope3Data": {
+      "categories": "Scope 3 Categories",
+      "selectYear": "Select Year",
+      "latestYear": "Latest Year",
+      "visualisation": "Visualisation",
+      "data": "Data",
+      "historicalDevelopment": "Historical Development",
+      "ofTotal": "Share of total",
+      "followOnDescription": "Explore the full Scope 3 category breakdown below — a deeper look at where value-chain emissions come from."
+    },
+    "scopeReportingList": {
+      "category": "Category"
+    },
+    "sectorComparison": {
+      "sectorUnknown": "Unknown Sector",
+      "emissionsReduction": "Emissions Reduction",
+      "reportingYears": "Reported Years",
+      "reportedCategories": "Reported Scope 3 Categories",
+      "comparisonIn": "Comparison within {{sectorName}}"
+    },
+    "tooltip": {
+      "noDataAvailable": "No Data Available",
+      "tonsCO2e": "tCO₂e",
+      "trend": "Trend:",
+      "increasing": "↗ Increasing",
+      "decreasing": "↘ Decreasing"
+    },
+    "logoDevDialog": {
+      "title": "Generate logo.dev URL",
+      "domain": "Domain",
+      "theme": "Theme",
+      "themeOptions": {
+        "auto": "Auto (default)",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "generate": "Generate"
+    },
+    "understandingEmissions": {
+      "title": "Understanding emissions",
+      "subtitle": "See how {{companyName}}'s reported climate footprint for {{year}} splits between own operations and the value chain, and what each scope means.",
+      "notReported": "Not reported",
+      "breakdownAria": "Share of reported emissions: own operations versus value chain",
+      "tabs": {
+        "overview": "The big picture",
+        "scope1": "Scope 1",
+        "scope2": "Scope 2",
+        "scope3": "Scope 3"
+      },
+      "overview": {
+        "headline": "Own operations vs the value chain",
+        "body": "In {{year}}, {{companyName}} reported total greenhouse gas emissions of {{total}}. Approximately {{ownShare}}% came from its own operations (Scopes 1 and 2), while {{valueChainShare}}% came from its value chain (Scope 3).",
+        "bulletOwn": "Own operations (Scopes 1 and 2): Direct emissions from sources the company owns or controls, such as facilities and company vehicles (Scope 1), and indirect emissions from purchased electricity, heating, cooling, and steam (Scope 2).",
+        "bulletValueChain": "Value chain (Scope 3): Other indirect emissions associated with the company's activities, including purchased goods and services, transportation, business travel, employee commuting, investments, and other upstream and downstream activities.",
+        "bulletScopes": "Scopes 1, 2, and 3 are defined by the GHG Protocol, the internationally recognized framework for measuring and reporting greenhouse gas emissions. Explore the tabs to see how each scope contributes to {{companyName}}'s carbon footprint.",
+        "bodyOwnOnly": "In {{year}}, {{companyName}} reported total greenhouse gas emissions of {{total}}. Own operations (Scopes 1 and 2) add up to {{ownValue}}. Scope 3 (value chain) is not reported for this year, so we cannot show the full own vs value-chain split.",
+        "bodyValueChainOnly": "In {{year}}, {{companyName}} reported total greenhouse gas emissions of {{total}}. The value chain (Scope 3) is {{valueChainValue}}. Own operations (Scopes 1 and 2) are not reported for this year, so we cannot show the full own vs value-chain split.",
+        "industryNote": "This distinction helps explain why emissions profiles can differ significantly across industries. For example, steel manufacturers often generate substantial direct emissions from production, while fashion brands typically have a larger share of emissions associated with suppliers and product use.",
+        "scope2MethodNote": "Note on Scope 2: figures are primarily based on the market-based method (which reflects purchased renewable electricity and similar instruments). If market-based data is missing, we use the location-based method instead. The choice can change Scope 2, and therefore own operations, substantially."
+      },
+      "scope1": {
+        "headline": "Direct emissions the company creates",
+        "body": "Scope 1 covers direct greenhouse gas emissions from sources {{companyName}} owns or controls, such as facilities and company vehicles. In {{year}}, that figure is {{value}}.",
+        "examples": "Typical examples include fuel burned in company vehicles, boilers or furnaces on company sites, and manufacturing processes that release greenhouse gases on the spot.",
+        "bodyNotReported": "{{companyName}} did not report Scope 1 for {{year}}."
+      },
+      "scope2": {
+        "headline": "Emissions from purchased energy",
+        "body": "Scope 2 covers indirect emissions from purchased electricity, heating, cooling, and steam used by {{companyName}}. In {{year}}, that figure is {{value}}.",
+        "examples": "These emissions happen at the power plant or energy provider rather than on site, but they still count as own operations. Klimatkollen primarily uses market-based Scope 2 (reflecting renewable electricity purchases and similar instruments); if that is missing, we fall back to location-based Scope 2. Which method is available can change this number a lot.",
+        "bodyNotReported": "{{companyName}} did not report Scope 2 for {{year}}."
+      },
+      "scope3": {
+        "headline": "The wider value chain",
+        "body": "Scope 3 covers other indirect emissions associated with {{companyName}}'s activities across the value chain. In {{year}}, the reported Scope 3 total is {{value}}.",
+        "driversTitle": "Largest reported Scope 3 drivers",
+        "driversHint": "These are the biggest category totals this company reported. Scroll further down the page for the full interactive breakdown.",
+        "noCategories": "This company has not published a Scope 3 category breakdown for this year, so we can only show the Scope 3 total.",
+        "bodyNotReported": "{{companyName}} did not report Scope 3 for {{year}}.",
+        "examples": "This includes purchased goods and services, transportation, business travel, employee commuting, investments, and other upstream and downstream activities."
+      },
+      "groups": {
+        "own": "Own operations",
+        "valueChain": "Value chain"
+      },
+      "reported": "Reported"
+    }
+  },
+  "nation": {
+    "detailPage": {
+      "regions": "Explore Sweden's counties"
+    },
+    "story": {
+      "unit": {
+        "mton": "Mt",
+        "mtonCo2e": "Mt CO₂e",
+        "millionTon": "million tonnes",
+        "millionTco2e": "million tonnes CO₂e"
+      },
+      "intro": {
+        "eyebrow": "Election 2026",
+        "title": "Sweden's emissions",
+        "paragraph1": "We often hear that Sweden's emissions are small and have fallen by a third, while the economy has doubled. But is that really true? Let's take a look.",
+        "usualLabel": "What we often hear about",
+        "fullLabel": "Sweden's actual emissions",
+        "previewRatio": "larger than what we usually talk about"
+      },
+      "scrollHint": {
+        "scroll": "Scroll",
+        "scrollDesktop": "Scroll · PgUp/PgDn",
+        "swipe": "Swipe",
+        "label": "Scroll down to the next part of the story"
+      },
+      "chapters": {
+        "intro": "Intro",
+        "journey": "The Onion",
+        "interlude": "Perspective",
+        "stacked": "History",
+        "bathtubBridge": "Accumulation",
+        "bathtub": "The Bathtub",
+        "conclusion": "Conclusion"
+      },
+      "nav": {
+        "skipChapter": "Skip to next part",
+        "keyboardHint": "↑↓ or PgUp/PgDn to change scene",
+        "freeScrollCue": "Scroll freely down here",
+        "previousSection": "Previous part",
+        "chaptersLabel": "Story sections",
+        "onboardingDesktop": "Scroll to move through the story, one step at a time.",
+        "onboardingMobile": "Swipe to move through the story, one step at a time.",
+        "dismiss": "Got it"
+      },
+      "journey": {
+        "dataYear": "The figure refers to million tonnes (Mt) CO₂e for year {{year}}.",
+        "dataYearShort": "Mt CO₂e, {{year}}",
+        "stepCounter": "Layer {{current}} of {{total}}",
+        "totalLabel": "Total",
+        "step1": {
+          "label": "Territorial emissions",
+          "text": "We start with territorial emissions – the most common measure used to track climate goals. These are fossil emissions within Sweden's borders. They include emissions from industry, transport, agriculture, heating and waste, among other sources."
+        },
+        "step2": {
+          "label": "Production-based emissions",
+          "text": "Production-based emissions are emissions from the Swedish economy. They are roughly equivalent to territorial emissions, but also include emissions from Swedish shipping companies and airlines abroad."
+        },
+        "step3": {
+          "label": "Consumption-based emissions abroad",
+          "text": "Swedes also cause emissions abroad through our consumption. This includes emissions from manufacturing and transport of imported goods for Swedish household consumption, public services and investments. Emissions from goods produced in Sweden and exported to other countries are excluded."
+        },
+        "step4": {
+          "label": "Private e-commerce",
+          "text": "We have also quantified emissions from private e-commerce imports, for example from goods we order from Amazon and Shein. These emissions are not included in official statistics today and add a further 326,000 tonnes, comparable to Gävle Municipality's emissions in 2024 (328,000 tonnes)."
+        },
+        "step5": {
+          "label": "Biogenic emissions",
+          "text": "Finally, biogenic carbon dioxide emissions are released when wood and other biological material is burned. Even though much of this would decompose and release carbon dioxide anyway, combustion releases it here and now – with a direct climate impact. The carbon dioxide can be reabsorbed, for example when new trees are planted. However, it can take several decades for new forest to bind the same amount of carbon dioxide."
+        }
+      },
+      "bathtub": {
+        "eyebrow": "The bathtub effect",
+        "text": "Our greenhouse gas emissions stay in the atmosphere and accumulate over time. Like a bathtub being filled – the water level rises until the tap is turned off. Sweden is approaching the limit of what we can emit and still meet the Paris Agreement.",
+        "scrollCta": "How many tonnes has that added up to since 1990?",
+        "swipeCta": "How many tonnes has that added up to since 1990?",
+        "baselineCaption": "In {{year}}, emissions were {{value}} Mt CO₂e",
+        "rangeCaption": "{{fromYear}}–{{toYear}} added {{value}} Mt CO₂e"
+      },
+      "graph": {
+        "territorialFossil": "Territorial",
+        "productionBased": "Production-based emissions",
+        "productionBeyondTerritorial": "Swedish shipping companies and airlines abroad",
+        "biogenic": "Biogenic",
+        "consumptionAbroad": "Consumption-based abroad"
+      },
+      "interlude": {
+        "title": "The usual picture of Sweden's emissions is incomplete",
+        "body": "By including all emissions that Sweden can influence, we get a more comprehensive picture.",
+        "body2": "But how have emissions developed over time?",
+        "stat": "The full picture is {{ratio}}× larger: {{combined}} vs {{territorial}} territorial"
+      },
+      "stacked": {
+        "layerCounter": "Step {{current}} of {{total}}",
+        "title": "Sweden's annual emissions since 1990",
+        "layerCaption1": "First we have territorial emissions – in other words, fossil emissions within Sweden's borders",
+        "layerCaption2": "Now we add emissions from Swedish shipping companies and airlines abroad – together with territorial emissions, this gives us production-based emissions",
+        "layerCaption3": "Then we add consumption-based emissions abroad, including private e-commerce imports.",
+        "layerCaption4": "And finally the biogenic emissions to show the full picture.",
+        "scrubHint": "Swipe across the chart to see values by year"
+      },
+      "bathtubBridge": {
+        "title": "Some emissions have fallen, others have risen. Overall, emission reductions are slowing too gradually towards zero.",
+        "body": "But annual statistics also hide an important detail: emissions accumulate in the atmosphere over time."
+      },
+      "conclusion": {
+        "title": "Sweden's emissions are larger than we think, they are falling too slowly, and our accumulated emissions are large",
+        "usualLabel": "What we usually discuss",
+        "fullLabel": "Sweden's actual emissions",
+        "since1990": "since 1990",
+        "methodologyLink": "Read more about how we calculate Sweden’s emissions",
+        "ctaLead": "Want to dig deeper into the numbers?",
+        "ctaNation": "Explore Sweden's data",
+        "ctaMunicipalities": "How does your municipality compare?",
+        "ctaRegions": "How does your region compare?",
+        "shareCta": "Feel free to share on your social channels",
+        "shareText": "A story about Sweden's emissions ahead of the 2026 election – from territorial figures to the full picture.",
+        "shareNative": "Share this page",
+        "shareFacebook": "Share on Facebook",
+        "shareLinkedIn": "Share on LinkedIn",
+        "shareX": "Share on X",
+        "shareBluesky": "Share on Bluesky",
+        "copyLink": "Copy link",
+        "linkCopied": "Link copied!",
+        "recap": {
+          "onionHeadline": "Sweden's total emissions {{year}}",
+          "chartHeadline": "Sweden's annual emissions since 1990",
+          "bathtubHeadline": "Sweden's accumulated emissions since 1990",
+          "expandLabel": "Enlarge: {{headline}}",
+          "expandHintClick": "Click to enlarge",
+          "expandHintTap": "Tap to enlarge",
+          "closeLabel": "Close"
+        }
+      }
+    }
+  },
+  "mapControls": {
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "reset": "Reset"
+  },
+  "regions": {
+    "detailPage": {
+      "municipalities": "Municipalities"
+    },
+    "map": {
+      "legend": {
+        "null": "No data"
+      }
+    },
+    "kpis": {
+      "emissions": {
+        "label": "Total Emissions",
+        "description": "Total emissions for the region",
+        "detailedDescription": "Total emissions of CO₂e for the region",
+        "source": "National Emissions Database"
+      }
+    },
+    "list": {
+      "dataSelector": {
+        "label": "Select Data Point",
+        "tooltips": {
+          "higherBetter": "Better",
+          "lowerBetter": "Better"
+        }
+      },
+      "kpis": {
+        "historicalEmissionChangePercent": {
+          "label": "Emissions",
+          "description": "Historical change in emissions",
+          "detailedDescription": "Average annual percentage change in greenhouse gas emissions since the Paris Agreement in 2015.",
+          "source": "National Emissions Database",
+          "nullValues": "No data"
+        },
+        "meetsParis": {
+          "label": "Paris Agreement",
+          "description": "Emissions trend compared to the Paris Agreement",
+          "detailedDescription": "Which regions are on track to meet the Paris Agreement?",
+          "source": "National Emissions Database",
+          "booleanLabels": {
+            "true": "Meets Paris Agreement",
+            "false": "Fails Paris Agreement"
+          },
+          "nullValues": "Unknown",
+          "aboveString": "are on track to meet the Paris Agreement",
+          "belowString": "are on track to miss the Paris Agreement"
+        },
+        "planActionDetail": {
+          "label": "Climate Plan Clarity",
+          "description": "How specifically the plans describe their activity shifts",
+          "detailedDescription": "Average Climate Plan Clarity of the region’s municipalities with an analysed plan. Each municipality’s score averages the most specific action per activity shift (0–100). Measures wording, not ambition or impact.",
+          "source": "Klimatkollen climate-plan extracts (Validate)",
+          "nullValues": "No extract yet"
+        },
+        "emissionsCoverage": {
+          "label": "Emissions coverage",
+          "description": "Share of local emissions in sectors with specific plan actions",
+          "detailedDescription": "Average of the region’s municipalities’ emissions coverage: the share of each municipality’s territorial emissions in sectors where its plan has at least 2 specific activity shifts. Shows where specific actions exist, not how much they will cut.",
+          "source": "Klimatkollen climate-plan extracts (Validate)",
+          "nullValues": "No extract or emissions data yet"
+        },
+        "actionsFound": {
+          "label": "Climate Plan Actions",
+          "description": "Unique climate-related actions in the plan extract",
+          "detailedDescription": "Total unique climate actions across the region’s analysed plans, after near-duplicates are merged. Volume only — more is not automatically better.",
+          "source": "Klimatkollen climate-plan extracts (Validate)",
+          "nullValues": "No extract yet"
+        }
+      },
+      "insights": {
+        "distribution": {
+          "title": "Distribution",
+          "subtitle": "Shows how regions are spread across the scale for the selected indicator. Blue bars mean better results, pink worse, and the dashed line marks the average."
+        }
+      }
+    }
+  },
+  "municipalities": {
+    "name": "Name",
+    "card": {
+      "meetsParis": "On track to meet the Paris Agreement?",
+      "yes": "Yes",
+      "no": "No",
+      "emissionRanking": "EMISSION RANKING",
+      "emission": "Emissions {{year}}",
+      "emissionInfo": "The municipality's CO₂e emissions for the year {{year}}.",
+      "changeRate": "Change Rate",
+      "changeRateInfo": "Change rate of emissions since the Paris Agreement was signed in 2015.",
+      "climatePlan": "Climate Plan",
+      "climatePlanAdopted": "Climate plan adopted",
+      "noPlan": "No Plan",
+      "adopted": "Adopted {{year}}"
+    },
+    "graph": {
+      "noData": "No data available",
+      "gap": "Gap",
+      "approximated": "Calculated Total",
+      "estimated": "Calculated",
+      "trend": "Trend",
+      "carbonLaw": "Paris Agreement",
+      "unit": "tons CO₂e",
+      "total": "Total",
+      "year": "Year",
+      "estimatedValue": "Emissions value is estimated",
+      "overview": "Overview",
+      "sectors": "Emissions sources"
+    },
+    "map": {
+      "legend": {
+        "null": "No data"
+      }
+    },
+    "list": {
+      "source": "Source:",
+      "dataSelector": {
+        "label": "Select Data Point",
+        "tooltips": {
+          "higherBetter": "Better",
+          "lowerBetter": "Better"
+        }
+      },
+      "kpis": {
+        "meetsParisGoal": {
+          "label": "Paris Agreement",
+          "description": "Emissions trend compared to the Paris Agreement",
+          "detailedDescription": "Which municipalities are on track to meet the Paris Agreement?",
+          "source": "National Emissions Database",
+          "booleanLabels": {
+            "true": "Meets Paris Agreement",
+            "false": "Fails Paris Agreement"
+          },
+          "aboveString": "are on track to meet the Paris Agreement",
+          "belowString": "are on track to miss the Paris Agreement"
+        },
+        "historicalEmissionChangePercent": {
+          "label": "Emissions",
+          "description": "Historical change in emissions",
+          "detailedDescription": "Average annual percentage change in greenhouse gas emissions in Swedish municipalities since the Paris Agreement in 2015.",
+          "source": "National Emissions Database"
+        },
+        "electricCarChangePercent": {
+          "label": "Electric Cars",
+          "description": "Change in electric car adoption",
+          "detailedDescription": "The growth rate in municipalities for the share of newly registered rechargeable cars 2015-2025, stated in percentage points per year.",
+          "source": "Transport Analysis"
+        },
+        "totalConsumptionEmission": {
+          "label": "Consumption",
+          "description": "Consumption emissions per capita",
+          "detailedDescription": "Household consumption emissions (CO₂e) in tonnes per inhabitant and municipality in 2023. By 2050, emissions should be at most 1 tonne per person per year to be in line with the Paris Agreement.",
+          "source": "Stockholm Environment Institute (2025), Konsumtionskompassen. Licensed under CC BY-NC-ND 4.0."
+        },
+        "electricVehiclePerChargePoints": {
+          "label": "Charging Stations",
+          "description": "Number of electric vehicles per charging point",
+          "detailedDescription": "Number of electric vehicles per public charging point, per municipality in 2025. Lower numbers are better, as good infrastructure promotes increased electric vehicle adoption.",
+          "source": "Power Circle",
+          "nullValues": "No charging points",
+          "missingCount_one": "{{count}} municipality without charging points",
+          "missingCount_other": "{{count}} municipalities without charging points"
+        },
+        "bicycleMetrePerCapita": {
+          "label": "Bicycles",
+          "description": "Bicycle path metres per capita",
+          "detailedDescription": "Number of metres of bicycle paths per inhabitant per municipality in 2025. Longer is better, as good infrastructure promotes increased cycling.",
+          "source0": "National Road Database",
+          "source1": "SCB"
+        },
+        "climatePlan": {
+          "label": "Climate Plans",
+          "description": "Has an ongoing climate action plan",
+          "detailedDescription": "Which municipalities have a climate action plan?",
+          "source": "Klimatkollen's municipal climate-plan registry (edited in Validate → Municipalities)",
+          "booleanLabels": {
+            "true": "Has Climate Plan",
+            "false": "No Climate Plan"
+          },
+          "hasPlanSince": "Climate plan adopted {{year}}",
+          "aboveString": "have a climate plan",
+          "belowString": "do not have a climate plan"
+        },
+        "planActionDetail": {
+          "label": "Climate Plan Clarity",
+          "description": "How specifically the plan describes its activity shifts",
+          "detailedDescription": "For each activity shift in the plan (e.g. car → cycling), the most specific action is scored on who / what / when / how; the figure is the average across shifts (0–100). Measures wording, not ambition or impact.",
+          "source": "Klimatkollen climate-plan extracts (Validate)",
+          "nullValues": "No extract yet"
+        },
+        "emissionsCoverage": {
+          "label": "Emissions coverage",
+          "description": "Share of local emissions in sectors with specific plan actions",
+          "detailedDescription": "Share of the municipality’s territorial emissions (latest year, six sectors) in sectors where the plan has at least 2 specific activity shifts: shifts where at least one action says what will actually be done. International transport, work machinery and product use are left out. Shows where specific actions exist, not how much they will cut.",
+          "source": "Klimatkollen climate-plan extracts (Validate)",
+          "nullValues": "No extract or emissions data yet"
+        },
+        "actionsFound": {
+          "label": "Climate Plan Actions",
+          "description": "Unique climate-related actions in the plan extract",
+          "detailedDescription": "Unique climate actions in the plan after near-duplicates are merged. Volume only — more is not automatically better.",
+          "source": "Klimatkollen climate-plan extracts (Validate)",
+          "nullValues": "No extract yet"
+        }
+      },
+      "insights": {
+        "noData": {
+          "municipality": "No municipality data available",
+          "metric": "No data available for {{metric}}"
+        },
+        "keyStatistics": {
+          "average": "Average",
+          "best": "Best",
+          "worst": "Worst"
+        },
+        "distribution": {
+          "title": "Distribution",
+          "subtitle": "Shows how municipalities are spread across the scale for the selected indicator. Blue bars mean better results, pink worse, and the dashed line marks the national average.",
+          "summary": "Summary",
+          "average": "Average",
+          "higherBetter": "Better",
+          "lowerBetter": "Better",
+          "higherWorse": "Worse"
+        }
+      }
+    }
+  },
+  "charts": {
+    "tooltip": {
+      "noData": "No data"
+    }
+  },
+  "errorPage": {
+    "title": "Error",
+    "description": "An error occurred while processing your request.",
+    "serverTitle": "Server Error",
+    "serverDescription": "Something went wrong on our servers. Please try again later or contact support if the problem persists.",
+    "backToHome": "Back to Home",
+    "tryAgain": "Try Again"
+  },
+  "notFoundPage": {
+    "title": "Page Not Found",
+    "description": "The page you are looking for doesn't exist or has been moved.",
+    "backToHome": "Back to Home"
+  },
+  "unauthorizedPage": {
+    "title": "Access Denied",
+    "errorMessage": "You do not have the necessary permissions to view this page"
+  },
+  "auth": {
+    "expired": {
+      "title": "Session expired",
+      "message": "Your session has expired. Please log in again to continue.",
+      "cancel": "Cancel",
+      "login": "Log in"
+    }
+  },
+  "addCompanyPage": {
+    "title": "Add Company",
+    "subtitle": "Create a new company by providing a Wikidata ID and name. Optional fields can be filled in during creation.",
+    "sections": {
+      "required": "Required",
+      "descriptions": "Descriptions",
+      "linksAndMedia": "Links & media",
+      "other": "Other",
+      "metadata": "Metadata"
+    },
+    "fields": {
+      "wikidataId": "Wikidata ID",
+      "name": "Company name",
+      "descriptionEn": "Description (EN)",
+      "descriptionSv": "Description (SV)",
+      "url": "Website URL",
+      "logoUrl": "Logo URL",
+      "lei": "LEI",
+      "tags": "Tags",
+      "internalComment": "Internal comment",
+      "metadataComment": "Comment",
+      "metadataSource": "Source URL"
+    },
+    "placeholders": {
+      "name": "Company name",
+      "lei": "Legal Entity Identifier",
+      "tags": "Comma-separated tags",
+      "internalComment": "Internal note (not shown publicly)"
+    },
+    "help": {
+      "wikidataId": "Find the ID on wikidata.org (e.g. Q12345)."
+    },
+    "validation": {
+      "wikidataIdRequired": "Wikidata ID is required.",
+      "nameRequired": "Company name is required."
+    },
+    "submit": "Create company",
+    "submitting": "Creating…",
+    "success": {
+      "title": "Company created",
+      "description": "The company has been created successfully.",
+      "viewCompany": "View company page"
+    },
+    "error": {
+      "title": "Could not create company"
+    }
+  },
+  "authCallbackPage": {
+    "failed": "Authentication failed",
+    "success": {
+      "title": "Logged in",
+      "description": "Welcome"
+    }
+  },
+  "privacyPage": {
+    "seoTitle": "Privacy Policy - Klimatkollen",
+    "seoDescription": "Read about how Klimatkollen processes personal data and protects your privacy.",
+    "seoHeading": "Privacy Policy",
+    "seoText": "Klimatkollen values your personal privacy and complies with the General Data Protection Regulation (GDPR).",
+    "title": "How Klimatkollen Processes Personal Data",
+    "lastUpdated": "Last updated: {{date}}",
+    "responsibilityTitle": "Data Controller",
+    "responsibilityText": "Klimatbyrån with organisation number 802537-8814 is the data controller when the organisation processes personal data.",
+    "dataCollectionTitle": "What data do we process?",
+    "dataCollectionText": "The personal data we collect is primarily information that you provide yourself (name, address, mobile number, etc.) when, for example, you sign up for our newsletter or become a member. You may also be employed by a partner or other contact of Klimatbyrån, in which case the personal data is your contact information at work.",
+    "whyTitle": "Why do we process personal data?",
+    "whyText1": "We process the data to fulfil the commitments associated with the purpose stated at the time of collection or for the collaboration. Otherwise, we use your information only for purposes related to Klimatbyrån's own activities. We do not share your information with third parties.",
+    "whyText2": "Klimatbyrån values personal integrity. Handling personal data correctly and securely is a priority for us. Those who entrust us with their information should feel secure.",
+    "whyText3": "We comply with the General Data Protection Regulation and other laws and regulations in the data protection area. You always have the right to request correction or deletion of your personal data.",
+    "contactTitle": "Contact Us",
+    "contactText1": "If you have questions or requests regarding the handling of your personal data, please contact us."
+  },
+  "learnMorePage": {
+    "title": "Global Emissions",
+    "subtitle": "Why tracking, reporting and transparency of emissions is critical to enacting tangible change.",
+    "impactTitle": "Understanding the Impact",
+    "impactDescription": "Each particle represents millions of tons of CO₂ emissions. Watch as they accumulate over time, demonstrating the exponential growth of global emissions since the industrial revolution.",
+    "impactDescription2": "The visualisation above shows how emissions have increased dramatically since 1950, with particularly rapid growth in recent decades.",
+    "trackingTitle": "Measuring to Manage",
+    "trackingDescription": "We cannot effectively reduce what is not measured. Accurate emissions tracking is the foundation for meaningful climate action.",
+    "companies": "Companies",
+    "companiesDescription": "Corporate emissions make up a significant portion of global carbon output. Accurate tracking enables businesses to identify reduction opportunities.",
+    "communities": "Communities",
+    "communitiesDescription": "Local communities need to understand their carbon footprint to implement effective reduction strategies and sustainable practices.",
+    "countries": "Countries",
+    "countriesDescription": "National emissions data are critical for setting and achieving climate goals, and holding countries accountable to their commitments.",
+    "dataGaps": "Data Gaps",
+    "dataGapsDescription": "Missing or inaccurate emissions data hinders our ability to make informed decisions and take effective climate action.",
+    "whyTrackingMatters": "Why Tracking Matters",
+    "whyTrackingMattersDescription": "Comprehensive emissions tracking is essential for:",
+    "trackingBenefits": [
+      "Setting science-based reduction targets",
+      "Identifying the most effective reduction strategies",
+      "Monitoring progress over time",
+      "Ensuring accountability and transparency",
+      "Facilitating informed policy and regulatory decisions"
+    ],
+    "csrdTitle": "The Future of Emissions Reporting",
+    "csrdDescription": "The EU's Corporate Sustainability Reporting Directive (CSRD) represents a significant step forward towards standardized and comprehensive emissionsreporting.",
+    "currentChallenges": "Historical Reporting Challenges",
+    "currentChallengesDescription1": "Inconsistent methodologies across companies and regions",
+    "currentChallengesDescription2": "Limited scope of emissions coverage",
+    "currentChallengesDescription3": "Lack of standardized verification processes",
+    "currentChallengesDescription4": "Difficulty tracking progress towards Paris Agreement goals",
+    "csrdImprovements": "CSRD Improvements",
+    "csrdImprovementsDescription1": "Standardized reporting requirements across the EU",
+    "csrdImprovementsDescription2": "Comprehensive coverage of environmental impacts",
+    "csrdImprovementsDescription3": "Mandatory third-party assurance",
+    "csrdImprovementsDescription4": "Digital tagging for improved data accessibility and transparency",
+    "parisAlignment": "Paris Agreement Alignment",
+    "parisAlignmentDescription": "CSRD helps track progress towards Paris Agreement goals by:",
+    "parisAlignmentDescription1": "Requiring detailed transition plans",
+    "parisAlignmentDescription2": "Mandating science-based targets",
+    "parisAlignmentDescription3": "Ensuring consistent progress tracking",
+    "implementationTimeline": "Implementation Timeline",
+    "implementationSteps": [
+      "2024: Large-cap listed companies",
+      "2025: Large companies that have not yet reported",
+      "2026: Large-cap listed SMEs and other companies",
+      "Gradual expansion to cover more businesses"
+    ]
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Error",
+    "company": "Company",
+    "municipality": "Municipality",
+    "region": "Region"
+  },
+  "regionDetailPage": {
+    "metaDescription": "View emissions data and climate transition progress for {{region}} on Klimatkollen."
+  },
+  "nationDetailPage": {
+    "title": "Sweden's Climate Transition",
+    "description": "National overview of emissions and climate transition in Sweden compared to the Paris Agreement targets."
+  },
+  "valet2026Page": {
+    "title": "Sweden's emissions",
+    "description": "A story about Sweden's emissions ahead of the 2026 election – from territorial figures to the full picture."
+  },
+  "globalSearch": {
+    "title": "Find a company, municipality, region or nation",
+    "searchCategoryCompany": "Company",
+    "searchCategoryCompanies": "Companies",
+    "searchCategoryMunicipality": "Municipality",
+    "searchCategoryMunicipalities": "Municipalities",
+    "searchCategoryRegion": "Region",
+    "searchCategoryRegions": "Regions",
+    "searchCategoryNation": "Nation",
+    "searchCategoryNations": "Nations",
+    "searchCategoryBlogPost": "Blog Post",
+    "searchCategoryBlogPosts": "Blog Posts",
+    "searchCategoryPage": "Page",
+    "placeholder": "Example: Alfa Laval, Stockholm, Paris Agreement",
+    "headerButtonTitle": "Search for data",
+    "searchDialog": {
+      "title": "Search",
+      "description": "Search for companies, municipalities, regions, nations or blog posts",
+      "emptyText": "Start typing to search for companies, municipalities, regions, the nation or blog posts",
+      "loadingText": "Fetching companies, municipalities, regions, nations and blog posts...",
+      "shortcutTipText": "Trigger search by Ctrl+K / ⌘+K"
+    }
+  },
+  "dataGuide": {
+    "buttonFallbackTitle": "Learn more about these metrics",
+    "selectItemPrompt": "Select a topic you want to learn more about"
+  },
+  "rankedList": {
+    "name": "Name",
+    "search": {
+      "placeholder": "Search..."
+    },
+    "rank": "Rank: {{rank}} of {{total}}",
+    "sort": {
+      "asc": "Sort from low to high",
+      "desc": "Sort from high to low"
+    },
+    "pagination": {
+      "previousPage": "Previous page",
+      "nextPage": "Next page"
+    }
+  },
+  "rankedInsights": {
+    "belowAverage": "{{entityPlural}} below average",
+    "aboveAverage": "{{entityPlural}} above average",
+    "titleBest": "Top {{nrOfEntities}} {{entityPlural}}",
+    "titleTop": "Top Performing {{nrOfEntities}} {{entityPlural}}",
+    "titleWorst": "Bottom {{nrOfEntities}} {{entityPlural}}"
+  },
+  "chartLegend": {
+    "clickToFilterOut": "Click to filter out",
+    "scrollToSeeMore": "Scroll to see more"
+  },
+  "trendAnalysis": {
+    "insufficientData": "No trendline shown due to insufficient data ({{dataPoints}} points). Need at least 2 data points to build reliable trend.",
+    "insufficientDataSinceBaseYear": "No trendline shown due to insufficient data since base year {{baseYear}} ({{dataPoints}} usable points). Need at least 2 data points since base year to build reliable trend."
+  },
+  "newsletterArchivePage": {
+    "title": "Newsletter archive",
+    "description": "Read previous newsletters",
+    "loading": "Loading...",
+    "error": "Error loading data",
+    "next": "Next",
+    "previous": "Previous"
+  },
+  "explorePage": {
+    "title": "Explore the data",
+    "description": "Explore and compare emissions data and climate targets for companies and municipalities.",
+    "comparison": {
+      "compare": "Compare",
+      "compareModeActive": "Comparing",
+      "chipAriaWithCount": "Comparison: {{count}} of {{max}} selected",
+      "toggleMode": "Toggle comparison mode",
+      "selected": "{{count}} selected ({{min}}–{{max}})",
+      "clearSelection": "Clear selection",
+      "viewComparison": "View comparison",
+      "backToList": "Back to list",
+      "backToPrevious": "Go back",
+      "title": "Side-by-side comparison",
+      "comparing": "Comparing {{count}} entities",
+      "viewDetails": "View full details",
+      "metric": "Metric",
+      "mobileScrollHint": "All entities are listed below each metric for easy comparison.",
+      "addToComparison": "Add to comparison",
+      "addedToComparison": "Added to comparison",
+      "variantMismatchTitle": "Cannot mix entity types",
+      "variantMismatchMessage": "You can only compare municipalities, regions, or companies of the same type. Clear your selection to start over.",
+      "notEnoughSelected": "Select more entities to compare",
+      "notEnoughSelectedDescription": "Choose at least {{min}} entities to open the comparison view.",
+      "loadErrorTitle": "Could not load comparison",
+      "loadErrorDescription": "One or more selected entities could not be loaded. Try again or go back and change your selection.",
+      "pickerLoadError": "Could not load selected entities. Try again or remove an item from your selection.",
+      "addEntity": {
+        "default": "Add entities",
+        "company": "Add company",
+        "municipality": "Add municipality",
+        "region": "Add region"
+      },
+      "pickerTitle": {
+        "default": "Add to comparison",
+        "company": "Add company to comparison",
+        "municipality": "Add municipality to comparison",
+        "region": "Add region to comparison"
+      },
+      "pickerPlaceholder": {
+        "default": "Search municipalities, regions, or companies",
+        "company": "Search companies",
+        "municipality": "Search municipalities",
+        "region": "Search regions"
+      },
+      "pickerDone": "Done",
+      "pickerLoading": "Searching...",
+      "pickerEmpty": {
+        "default": "No results found",
+        "company": "No companies found",
+        "municipality": "No municipalities found",
+        "region": "No regions found"
+      },
+      "pickerSelectedHeading": "Selected ({{count}}/{{max}})",
+      "sections": {
+        "climateTarget": "Climate target",
+        "emissions": "Emissions",
+        "sustainableTransport": "Sustainable transport",
+        "procurement": "Procurement",
+        "politics": "Politics",
+        "climatePlan": "Climate plan",
+        "companyOverview": "Company overview",
+        "reporting": "Reporting",
+        "overview": "Overview"
+      },
+      "metrics": {
+        "municipalityCount": "Municipalities in region"
+      }
+    },
+    "filter": "Filter:",
+    "removeFilter": "Remove filter",
+    "sorting": "Sorting by:",
+    "sortingOptions": {
+      "aToZ": "A-Z",
+      "zToA": "Z-A",
+      "bestFirst": "Show best first",
+      "worstFirst": "Show worst first"
+    },
+    "municipalities": {
+      "muncipality": "Municipality",
+      "municipalities": "Municipalities",
+      "title": "Municipality Climate Data",
+      "description": "Overview of emissions and transition in municipalities",
+      "errorTitle": "Failed to retrieve municipality information",
+      "errorDescription": "Please try again later",
+      "searchPlaceholder": "Search municipalities (separate w/ commas)",
+      "filteringOptions": {
+        "selectRegion": "Select region",
+        "allRegions": "All regions",
+        "sortBy": "Sort by",
+        "sortOptions": {
+          "reduction": "Emission Reduction",
+          "emissions": "Total Emissions",
+          "climate_plan": "Climate Plan",
+          "bicycle": "Cycling Paths",
+          "charging": "Charging Infrastructure",
+          "name": "Name"
+        }
+      },
+      "sortingOptions": {
+        "placeholder": "Sort by",
+        "meetsParis": "Meets the Paris Agreement",
+        "name": "Name",
+        "emissions": "Total Emissions",
+        "emissionsChangeRate": "Change in Emissions (%)"
+      }
+    },
+    "regions": {
+      "regions": "Regions",
+      "searchPlaceholder": "Search regions (separate w/ commas)",
+      "noRegionsFound": "No regions found",
+      "tryDifferentCriteria": "Try adjusting your search criteria.",
+      "errorTitle": "Failed to retrieve region information",
+      "errorDescription": "Please try again later",
+      "municipalityCount": "{{count}} municipalities",
+      "changeRateLabel": "Change in emissions (%)",
+      "changeRateInfo": "Change in emissions since 2015",
+      "sortingOptions": {
+        "emissions": "Total emissions",
+        "emissionsChangeRate": "Change in emissions (%)",
+        "name": "Name",
+        "meetsParis": "Meets the Paris Agreement"
+      }
+    },
+    "companies": {
+      "company": "Company",
+      "companies": "Companies",
+      "title": "Company Climate Data",
+      "description": "Overview of companies' climate impact and sustainability efforts",
+      "errorTitle": "Failed to retrieve company information",
+      "errorDescription": "Please try again later",
+      "filteringOptions": {
+        "meetsParis": "Meets the Paris Agreement",
+        "meetsParisYes": "Yes",
+        "meetsParisNo": "No",
+        "meetsParisUnknown": "Unknown"
+      },
+      "sortingOptions": {
+        "emissionsChange": "Change in Emissions (%)",
+        "totalEmissions": "Total Emissions",
+        "scope3Coverage": "Scope 3 Coverage",
+        "meetsParis": "Meets the Paris Agreement",
+        "name": "Name"
+      },
+      "sector": "Sector",
+      "industryGroup": "Industry Group",
+      "searchPlaceholder": "Search companies (separate w/ commas)",
+      "noCompaniesFound": "No companies found",
+      "tryDifferentCriteria": "Try adjusting your search criteria.",
+      "showMoreRows": "Show {{count}} more",
+      "showingCount": "Showing {{shown}} of {{total}} companies",
+      "sorting": "Sorting:",
+      "filtering": "Filter:",
+      "allSectors": "All sectors",
+      "allIndustryGroups": "All industry groups",
+      "sectionTitle": "Companies",
+      "noCompaniesInSection": "No companies in this section"
+    }
+  },
+  "insightCategories": {
+    "analysis": "Analysis",
+    "guide": "Guide",
+    "methodology": "Methodology"
+  },
+  "graphs": {
+    "pieChart": {
+      "clickToFilter": "Click to filter",
+      "doubleClickToFilter": "Double-click to filter",
+      "ofTotal": "Share of total",
+      "emissions": "Emissions",
+      "close": "Close"
+    }
+  },
+  "language": {
+    "sv": "Swedish",
+    "en": "English"
+  },
+  "relatableNumbers": {
+    "title": "How much is that?",
+    "tooltip": "Learn more about how these numbers are calculated on the methods page.",
+    "description": "{{companyName}} {{emissionsChangeStatus}} their emissions by <highlightNumber>{{emissionsInTonnes}} ({{yearOverYearChange}})</highlightNumber> tCO2e from the previous year. This compares to:",
+    "prefixFire": "Emissions from a forest fire",
+    "prefixEmissions": "The annual emissions of {{count}} Swedes.",
+    "increased": "increased",
+    "decreased": "decreased",
+    "patterns": {
+      "city": "{{prefix}} {{count}} times the size of {{entity}}.",
+      "unit": "{{prefix}} the size of {{count}} {{entity}}."
+    },
+    "entities": {
+      "stockholm": {
+        "name": "Stockholm",
+        "type": "city"
+      },
+      "monaco": {
+        "name": "Monaco",
+        "type": "city"
+      },
+      "footballFields": {
+        "name": "football fields",
+        "type": "unit"
+      },
+      "tennisCourts": {
+        "name": "tennis courts.",
+        "type": "unit"
+      }
+    }
+  },
+  "filterPopover": {
+    "filter": "Filter",
+    "searchInFilter": "Search filters",
+    "noFiltersFound": "No matching filters found."
+  },
+  "sortPopover": {
+    "sort": "Sort",
+    "sortBy": "Sort By",
+    "noResults": "No sorting options available",
+    "sortDirection": {
+      "none": "Default",
+      "asc": "Low to High",
+      "desc": "High to Low"
+    }
+  }
+}

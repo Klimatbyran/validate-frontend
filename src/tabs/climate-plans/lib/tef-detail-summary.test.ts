@@ -1,12 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
+  countImpliedFilterBuckets,
+  filterTefHits,
+  hasExplicitJudgment,
   hitMatchesEvidenceFilter,
   hitMatchesImpliedFilter,
   summarizeTefHits,
 } from "./tef-detail-summary";
 import type { TefHit } from "./explore-types";
 
-function hit(partial: Partial<TefHit>): TefHit {
+function hit(
+  partial: Partial<TefHit> & { municipalityId?: string } = {},
+): TefHit & { municipalityId?: string } {
   return {
     stableId: "tef-1",
     shortLabel: "T-1 - Rail",
@@ -15,6 +20,7 @@ function hit(partial: Partial<TefHit>): TefHit {
     confidence: "high",
     measureText: "measure",
     description: "",
+    source: "official",
     shiftFrom: "car",
     shiftTo: "train",
     need: "mobility",
@@ -22,17 +28,32 @@ function hit(partial: Partial<TefHit>): TefHit {
     interventionWho: "municipality",
     interventionWhat: "bus",
     interventionHow: "none",
-    interventionScore: 6,
+    interventionScore: 5,
     ...partial,
   };
 }
 
 describe("summarizeTefHits", () => {
-  it("counts who/what/how fill and leans toward intervention when scores differ", () => {
+  it("counts unique measures, not activity-shift rows", () => {
     const summary = summarizeTefHits(
       [
-        hit({ confidence: "high", explicit: true }),
         hit({
+          measureText: "A",
+          municipalityId: "1",
+          confidence: "high",
+          explicit: true,
+        }),
+        hit({
+          measureText: "A",
+          municipalityId: "1",
+          confidence: "mid",
+          shiftTo: "cycling",
+          shiftScore: 6,
+          explicit: true,
+        }),
+        hit({
+          measureText: "B",
+          municipalityId: "1",
           confidence: "mid",
           interventionWho: "none",
           interventionWhat: "none",
@@ -41,17 +62,23 @@ describe("summarizeTefHits", () => {
           interventionScore: 2,
           explicit: false,
         }),
-        hit({ confidence: "low" }),
+        hit({
+          measureText: "C",
+          municipalityId: "2",
+          confidence: "low",
+        }),
       ],
       2,
     );
+    expect(summary.hitCount).toBe(3);
     expect(summary.whoFilled).toBe(2);
     expect(summary.whatFilled).toBe(2);
     expect(summary.howFilled).toBe(0);
     expect(summary.confidence.high).toBe(1);
     expect(summary.confidence.mid).toBe(1);
-    expect(summary.avgShiftScore).toBeCloseTo(10 / 3);
-    expect(summary.avgInterventionScore).toBeCloseTo(14 / 3);
+    expect(summary.confidence.low).toBe(1);
+    expect(summary.avgShiftScore).toBeCloseTo((5 + 2 + 4) / 3);
+    expect(summary.avgInterventionScore).toBeCloseTo((5 + 2 + 5) / 3);
     expect(summary.explicitCount).toBe(1);
     expect(summary.impliedCount).toBe(1);
     expect(summary.unknownExplicitCount).toBe(1);
@@ -90,5 +117,23 @@ describe("hitMatchesImpliedFilter", () => {
     expect(hitMatchesImpliedFilter(explicit, "exclude-implied")).toBe(true);
     expect(hitMatchesImpliedFilter(implied, "exclude-implied")).toBe(false);
     expect(hitMatchesImpliedFilter(unknown, "exclude-implied")).toBe(true);
+  });
+
+  it("filters lists and counts buckets", () => {
+    const hits = [
+      hit({ explicit: true }),
+      hit({ explicit: false }),
+      hit({ explicit: false }),
+      hit({}),
+    ];
+    expect(hasExplicitJudgment(hits)).toBe(true);
+    expect(hasExplicitJudgment([hit({})])).toBe(false);
+    expect(filterTefHits(hits, "implied")).toHaveLength(2);
+    expect(filterTefHits(hits, "exclude-implied")).toHaveLength(2);
+    expect(countImpliedFilterBuckets(hits)).toEqual({
+      all: 4,
+      implied: 2,
+      "exclude-implied": 2,
+    });
   });
 });

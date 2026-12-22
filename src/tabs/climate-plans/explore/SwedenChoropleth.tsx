@@ -25,14 +25,20 @@ export function SwedenChoropleth({
   geo,
   values,
   selectedName,
+  compareName = null,
   onSelect,
   booleanScale,
+  /** Discrete palette for Website v2 emissions-match map (1 / 0.5 / 0). */
+  focusMatchScale = false,
 }: {
   geo: "municipality" | "region";
   values: Map<string, number | boolean | null>;
   selectedName: string | null;
+  /** Optional second place highlighted for KPI comparison (amber outline). */
+  compareName?: string | null;
   onSelect: (name: string) => void;
   booleanScale: boolean;
+  focusMatchScale?: boolean;
 }) {
   const [features, setFeatures] = useState<GeoFeature[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -82,6 +88,11 @@ export function SwedenChoropleth({
   function fillFor(name: string): string {
     const value = lookup(name);
     if (value == null || value === undefined) return "rgba(75, 85, 99, 0.35)";
+    if (focusMatchScale && typeof value === "number") {
+      if (value >= 0.75) return "rgb(59, 130, 246)"; // match
+      if (value >= 0.25) return "rgb(251, 146, 60)"; // partial
+      return "rgb(244, 114, 182)"; // miss
+    }
     if (booleanScale) {
       return value === true || value === 1
         ? "rgb(16, 185, 129)"
@@ -117,15 +128,24 @@ export function SwedenChoropleth({
               ? foldRegionName(feature.name) === foldRegionName(selectedName)
               : namesMatch(feature.name, selectedName)
             : false;
+          const compared = compareName
+            ? geo === "region"
+              ? foldRegionName(feature.name) === foldRegionName(compareName)
+              : namesMatch(feature.name, compareName)
+            : false;
           return (
             <path
               key={feature.id}
               d={feature.path}
               fill={fillFor(feature.name)}
               stroke={
-                selected ? "rgb(249, 250, 251)" : "rgba(17, 24, 39, 0.55)"
+                selected
+                  ? "rgb(249, 250, 251)"
+                  : compared
+                    ? "rgb(252, 211, 77)"
+                    : "rgba(17, 24, 39, 0.55)"
               }
-              strokeWidth={selected ? 1.8 : 0.4}
+              strokeWidth={selected || compared ? 1.8 : 0.4}
               className="cursor-pointer hover:opacity-90"
               onClick={() => onSelect(feature.name)}
               onMouseEnter={() => setHover(feature.name)}
@@ -143,18 +163,34 @@ export function SwedenChoropleth({
             {" · "}
             {hoverValue == null || hoverValue === undefined
               ? "no extract yet"
-              : typeof hoverValue === "boolean"
-                ? hoverValue
+              : focusMatchScale && typeof hoverValue === "number"
+                ? hoverValue >= 0.75
                   ? "yes"
-                  : "no"
-                : Number.isInteger(hoverValue)
-                  ? String(hoverValue)
-                  : hoverValue.toFixed(2)}
+                  : hoverValue >= 0.25
+                    ? "partly"
+                    : "not really"
+                : typeof hoverValue === "boolean"
+                  ? hoverValue
+                    ? "yes"
+                    : "no"
+                  : Number.isInteger(hoverValue)
+                    ? String(hoverValue)
+                    : hoverValue.toFixed(2)}
           </span>
         </div>
       ) : null}
       <div className="flex items-center gap-2 mt-3 text-xs text-gray-02">
-        {booleanScale ? (
+        {focusMatchScale ? (
+          <>
+            <span className="inline-block w-3 h-3 rounded-sm bg-blue-03" /> yes
+            <span className="inline-block w-3 h-3 rounded-sm bg-orange-02" />{" "}
+            partly
+            <span className="inline-block w-3 h-3 rounded-sm bg-pink-03" /> not
+            really
+            <span className="inline-block w-3 h-3 rounded-sm bg-gray-03/50" />{" "}
+            not enough data
+          </>
+        ) : booleanScale ? (
           <>
             <span className="inline-block w-3 h-3 rounded-sm bg-green-03" /> yes
             <span className="inline-block w-3 h-3 rounded-sm bg-pink-03" /> no

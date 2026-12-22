@@ -1,0 +1,2848 @@
+{
+  "yes": "Ja",
+  "no": "Nej",
+  "noData": "Ingen data tillgänglig",
+  "unknown": "Okänt",
+  "na": "Ej Tillämpligt",
+  "all": "Alla",
+  "emissionsUnit": "tCO₂e",
+  "header": {
+    "data": "Data",
+    "companies": "Företag",
+    "explore": "Utforska",
+    "exploreAllData": "Utforska all data",
+    "territories": "Platser",
+    "municipalities": "Kommuner",
+    "nation": "Sverige",
+    "regions": "Län",
+    "valet2026": "Valet 2026",
+    "about": "Om",
+    "aboutUs": "Om oss",
+    "insights": "Insikter",
+    "methodology": "Källor och metod",
+    "support": "Stöd oss",
+    "dataDownload": "Ladda ner vår data",
+    "newsletter": "Nyhetsbrev",
+    "openMenu": "Öppna meny",
+    "closeMenu": "Stäng meny",
+    "articles": "Artiklar",
+    "reports": "Rapporter",
+    "newsletterArchive": "Nyhetsbrevsarkiv",
+    "learnMore": "Läs mer",
+    "press": "Press"
+  },
+  "footer": {
+    "login": "Logga in",
+    "logout": "Logga ut",
+    "welcome": "Välkommen",
+    "contactUs": "Kontakta oss",
+    "description": "Klimatkollen är en medborgarplattform som tillgängliggör klimatdata och är utvecklad med öppen <0>källkod</0>.",
+    "privacyTerms": "Privacy & Terms",
+    "supporters": "Stöd och partners",
+    "internationalLicense": "International license",
+    "ccBySa": "CC BY-SA - Attribution-ShareAlike 4.0"
+  },
+  "components": {
+    "error": {
+      "title": "Det gick inte att hämta informationen",
+      "description": "Försök igen senare"
+    },
+    "noData": {
+      "title": "Ingen data tillgänglig",
+      "description": "Kontrollera att länken är korrekt"
+    }
+  },
+  "newsletter": {
+    "subscribe": "Prenumerera på vårt nyhetsbrev",
+    "emailPlaceholder": "Din e-postadress",
+    "subscribeButton": "Prenumerera",
+    "description": "Håll dig informerad med vårt nyhetsbrev - få de senaste uppdateringarna om utsläpp direkt till din inkorg.",
+    "privacyNotice": "När du lämnat dina uppgifter kommer de att behandlas av Klimatbyrån ideell förening som står bakom Klimatkollen. Du har rätt till information om hur",
+    "privacyLink": "dina personuppgifter behandlas.",
+    "errorEmptyEmail": "Vänligen fyll i en giltig e-postadress.",
+    "errorInvalidEmail": "Vänligen fyll i en giltig e-postadress.",
+    "errorGeneric": "Ett fel uppstod. Vänligen försök igen senare.",
+    "successMessage": "Tack! Du har nu prenumererat på vårt nyhetsbrev."
+  },
+  "landingPage": {
+    "metaTitle": "Öppen klimatdata för medborgare",
+    "metaDescription": "Följ utsläpp och klimatomställning för företag och kommuner i Sverige. Öppen klimatdata för medborgare.",
+    "typewriter": {
+      "reduceEmissions": "att minska utsläppen?",
+      "scope3Emissions": "scope 3-utsläppen?",
+      "meetParisAgreement": "att klara Parisavtalet?",
+      "climateActions": "klimatåtgärderna?",
+      "climatePlans": "klimatplanerna?"
+    },
+    "title": "Hur går det med",
+    "searchPlaceholder": "Sök efter ett företag...",
+    "placeholder": "Sök efter ett företag",
+    "heroSearchPlaceholder": "Sök efter företag, kommuner och län...",
+    "heroSearchLabel": "Sök efter ett företag, en kommun eller ett län",
+    "heroSearchLoadingText": "Söker...",
+    "sectionLoading": "Laddar...",
+    "heroSearchEmptyText": "Inga träffar. Prova ett annat namn.",
+    "popularLabel": "Populärt:",
+    "searchResultType": {
+      "company": "Företag",
+      "municipality": "Kommun",
+      "region": "Län",
+      "nation": "Land"
+    },
+    "aboutUsContent": "Klimatkollen är en medborgarplattform som tillgängliggör klimatdata och bygger stöd för minskade utsläpp enligt Parisavtalet. Vi tror på kraften i enkel och tilltalande datavisualisering för att öka kunskapen och engagemanget kring klimatdebatten.",
+    "reportCorrection": "Anmäl en korrigering",
+    "questionPlaceholder": "Berätta vad och var ärendet gäller",
+    "questionMissing": "Ange en kommentar",
+    "submitQuestion": "Skicka",
+    "emailTitle": "Förslag till",
+    "ctaSection": {
+      "description": "Börja din resa in i klimatdata. Sök efter företag, kommuner, regioner och länder. Utforska rankningar och upptäck vem som leder kampen mot klimatförändringarna."
+    },
+    "valet2026Banner": {
+      "badge": "Nyhet!",
+      "title": "Utforska Sveriges egentliga utsläpp"
+    },
+    "companiesSection": {
+      "title": "Hur går det med företagens utsläpp?",
+      "description": "Utforska över 400 bolag och få detaljerad data om rapporterade utsläpp och om de ligger i linje med Parisavtalet.",
+      "exploreButton": "Utforska företag",
+      "currentlyViewing": "Visar just nu:",
+      "noEmissionsData": "Ingen utsläppsdata tillgänglig"
+    },
+    "municipalitiesSection": {
+      "title": "Hur presterar din kommun?",
+      "description": "Utforska utsläppsdata från kommuner och se utvecklingen över tid. Hitta nyckeltal som visar hur det går med omställningen och jämför med andra kommuner.",
+      "exploreButton": "Utforska kommuner"
+    },
+    "regionsSection": {
+      "title": "Hur presterar ditt län?",
+      "description": "Utforska utsläppsdata från län och se utvecklingen över tid. Se vart utsläppen kommer ifrån och jämför med andra län.",
+      "exploreButton": "Utforska län"
+    },
+    "countriesSection": {
+      "title": "Sveriges utsläpp är större än vi tror",
+      "description": "Siffran vi oftast pratar om täcker bara en del av bilden. Hela berättelsen inkluderar produktion utomlands, konsumtion och biogena källor.",
+      "exploreButton": "Utforska berättelsen"
+    },
+    "partnersSection": {
+      "title": "Stöd och partners"
+    },
+    "missionSection": {
+      "title": "Vårt uppdrag",
+      "button": "Vårt uppdrag"
+    }
+  },
+  "aboutPage": {
+    "header": {
+      "title": "Om oss",
+      "description": "Klimatkollen är en medborgarplattform som tillgängliggör klimatdata. Klicka på rubrikerna för att läsa mer."
+    },
+    "metaDescription": "Lär dig mer om Klimatkollen och vårt uppdrag att tillgängliggöra öppen klimatdata för medborgare.",
+    "mainContent": {
+      "title": "Vad är Klimatkollen?",
+      "paragraph1": "Klimatkollen är en öppen och medborgardriven plattform som hjälper individer, företag och organisationer att följa klimatomställningen genom att använda AI för att samla in, analysera och sprida viktig klimatdata.",
+      "paragraph2": "Vi visar hur det går med utsläppen, jämfört med hur det borde gå, så att det blir begripligt för allmänheten, bidrar till en faktabaserad debatt och stärker opinionen för klimatåtgärder.",
+      "paragraph3": "Vår vision är att beslutsfattare i politik och näringsliv ska påverkas av en välinformerad och växande opinion till att genomföra åtgärder som sänker utsläppen i linje med Parisavtalet.",
+      "paragraph4": "Klimatkollen lanserades i mars 2022 och drivs av den ideella föreningen Klimatbyrån. Initiativtagare är Ola Spännar och Frida Berry Eklund. Vi började med lokal klimatdata för Sveriges kommuner. Från 2024 visas klimatdata även för företag."
+    },
+    "ourApproachSection": {
+      "title": "Vårt angreppssätt",
+      "paragraph1": "Öppna data om växthusgasutsläppen ökar transparensen och ger oss möjlighet till ansvarsutkrävande. Med hjälp av klimatdata kan vi ställa beslutsfattare i politik och näringsliv till svars för sina löften om att minska utsläppen och klara Parisavtalet.",
+      "paragraph2": "Klimatkollen har utvecklat Garbo AI för datainhämtning och analys. På så sätt kan vi visa upp klimatdata för allt fler svenska kommuner och bolag.",
+      "paragraph3": "Vi påstår inte att vi är felfria, det är mycket ny teknik och snårig data även för insatta. Men ju mer vi testar, utvecklar och lär oss, desto bättre blir Garbo AI – och därmed även vår data.",
+      "paragraph4": "Klimatkollen är ett komplement till det offentliga. En myndighet kan – och ska – bara publicera noggrant processad data. Det har många fördelar. Samtidigt kan det gå långsamt, att korrigera eventuella fel kan dröja.",
+      "paragraph5": "Vi vill vara snabbare. Wikipedia uppdateras dagligen av civilsamhället. Klimatkollen arbetar i samma anda.",
+      "paragraph6": "Därför är vi tacksamma för synpunkter och förslag från användare. Ser du något fel? Maila oss på <0>hej@klimatkollen.se</0>, så kollar vi upp och ändrar.",
+      "paragraph7": "Tillsammans hjälps vi åt att tillgängliggöra utsläppsdata för medborgare. Alla har rätt att få koll på hur det går med utsläppen och om de minskar i den takt som krävs."
+    },
+    "teamSection": {
+      "title": "Vårt team"
+    },
+    "boardSection": {
+      "title": "Vår styrelse",
+      "links": {
+        "stadgar": "Här hittar du våra",
+        "stadgarLink": "stadgar",
+        "uppforandekodLink": "uppförandekod",
+        "and": "och",
+        "antikorruptionspolicyLink": "antikorruptionspolicy"
+      }
+    },
+    "emissionsSection": {
+      "title": "Våra utsläpp",
+      "paragraph1": "Då vi arbetar för klimattransparens och visar utsläpp från andra verksamheter, tycker vi att det är viktigt att vara öppna med vår egen klimatpåverkan. Vi arbetar löpande med att mäta utsläpp som är kopplade till vår verksamhet och letar sätt att minska dem på. Utsläppen redovisar vi i enlighet med EU:s Corporate Sustainability Reporting Directive (CSRD).",
+      "paragraph2": "Klimatkollens utsläpp av växthusgaser kommer främst från resor och AI-tjänster, men också från måltider, kontorsverksamhet och andra delar av vårt arbete. För att se vår fullständiga utsläppsredovisning inklusive metodbeskrivning, läs vår rapport <0>här</0>.",
+      "paragraph3": "Om du har frågor om vår klimatredovisning, hör av dig till oss på <0>hej@klimatkollen.se</0>."
+    },
+    "financingSection": {
+      "title": "Så finansieras vi",
+      "paragraph1": "Från november 2025 till slutet av 2026 får Klimatkollen stöd av Postkodstiftelsen för projektet 'AI för lokal klimatpåverkan'.",
+      "paragraph2": "Under 2024 och 2025 fick Klimatkollen stöd av Google.org som en av två svenska mottagare av Google.org Impact Challenge: Tech for Social Good. Detta stöd har möjliggjort för oss att utöka våra insamlings- och analysarbeten för företagens klimatdata.",
+      "paragraph3": "Under 2023 drevs Klimatkollen med stöd från Postkodstiftelsen. Uppstarten 2022 finansierades av Världsnaturfonden WWF, ClimateView, We Don't Have Time och Argand Partners.",
+      "paragraph4": "Mycket av arbetet är ideellt, därför välkomnar vi fler samarbetspartners och ekonomiskt stöd för att kunna skala upp!",
+      "donate": "Skänk gärna en slant!",
+      "donateDescription": "Varje krona ger oss muskler att visa upp mer data.",
+      "bankgiro": "Bankgiro: 5793-3178",
+      "swish": "Swish: 123 384 67 48"
+    },
+    "previousProjectsSection": {
+      "title": "Tidigare projekt",
+      "kommunprojektetTitle": "Kommunprojektet 2023",
+      "kommunprojektetDescription": "Under 2023 fick Klimatkollen stöd av Postkodstiftelsen för att ta tempen på hur det går med klimatomställningen i kommunerna. Förutom utsläppsdata visar vi även vad kommunerna gör för att minska dem, genom att presentera statistik om utvalda nyckeltal för olika delomställningar.",
+      "riksdagsvaletTitle": "Riksdagsvalet 2022",
+      "riksdagsvaletDescription": "Inför riksdagsvalet 2022 ansvarade Klimatkollen för två unika projekt:",
+      "klimatmalTitle": "Klimatmål",
+      "klimatmalText": "En analys av riksdagspartiernas klimatmål för Sverige",
+      "utslappsberakningTitle": "Utsläppsberäkning",
+      "utslappsberakningText": "Beräkning av hur utsläppen skulle minska eller öka med partiernas politik"
+    }
+  },
+  "dataDownloadPage": {
+    "title": "Ladda ner databasutdraget",
+    "description": "Ladda ner gratis svensk klimatdata från Klimatkollen för företag, kommuner eller regioner i det format du föredrar.",
+    "freeAccess": {
+      "title": "Gratis databasutdrag",
+      "description": "Svensk klimatdata från Klimatkollen för forskning och analys.",
+      "export": "Statisk data för 2024",
+      "license": "Gratis för kommersiellt och icke-kommersiellt bruk",
+      "requestAccess": "Hämta data"
+    },
+    "availableExtracts": "Vad som ingår",
+    "chooseFormat": "Välj format",
+    "requestAccess": {
+      "title": "Begär åtkomst",
+      "emailLabel": "E-post",
+      "reasonLabel": "Anledning till datatillgång",
+      "submit": "Begär åtkomst",
+      "cancel": "Avbryt",
+      "successMessage": "Kolla din inkorg — vi har skickat en länk för att ladda ner datan.",
+      "errorMessage": "Kunde inte skicka begäran",
+      "reasonWork": "Arbete",
+      "reasonHobby": "Hobby",
+      "reasonCuriosity": "Nyfikenhet",
+      "errorGeneric": "Ett fel uppstod. Vänligen försök igen senare.",
+      "errorEmptyEmail": "Vänligen fyll i en giltig e-postadress.",
+      "errorInvalidEmail": "Vänligen fyll i en giltig e-postadress."
+    },
+    "included": {
+      "companies": {
+        "summary": "Företagsfilerna innehåller identitet och branschkoder, rapporteringsperiod, rapportlänkar samt utsläppstotaler med enheter.",
+        "one": {
+          "title": "Utsläpp 2024",
+          "description": "Scope 1, 2 (marknad/plats/okänt), angiven scope 3-total och kategorinedbrytningar där det finns."
+        },
+        "two": {
+          "title": "Företag och bransch",
+          "description": "Namn, Wikidata-ID och GICS-sektors-/grupps-/branschkoder."
+        },
+        "three": {
+          "title": "Rapporteringskontext",
+          "description": "Periodens start- och slutdatum samt länk till hållbarhetsrapporten när den finns."
+        }
+      },
+      "municipalities": {
+        "summary": "Kommunfilerna innehåller namn, region, utsläpp 2024, sektorsnedbrytningar och uppgifter om klimatplan.",
+        "one": {
+          "title": "Utsläpp 2024",
+          "description": "Kommunens totala utsläpp för utdragsåret."
+        },
+        "two": {
+          "title": "Sektorer",
+          "description": "Nedbrytning av utsläpp per sektor där det finns tillgängligt."
+        },
+        "three": {
+          "title": "Klimatplaner",
+          "description": "Länk och år för kommunens klimatplan när det finns tillgängligt."
+        }
+      },
+      "regions": {
+        "summary": "Regionsfilerna innehåller regionnamn, utsläpp 2024, sektorsnedbrytningar och listan över kommuner i regionen.",
+        "one": {
+          "title": "Utsläpp 2024",
+          "description": "Regionens totala utsläpp för utdragsåret."
+        },
+        "two": {
+          "title": "Sektorer",
+          "description": "Nedbrytning av utsläpp per sektor där det finns tillgängligt."
+        },
+        "three": {
+          "title": "Kommuner",
+          "description": "Kommunerna som ingår i regionen."
+        }
+      }
+    },
+    "unearthCta": {
+      "title": "Behöver du fler datapunkter eller API-åtkomst?",
+      "body": "Unearth erbjuder ett utökat klimatdatauniversum utöver det här gratisutdraget — fler bolag och år, internationell täckning, analys av dataset med fokus på klimatomställningen, samt API-åtkomst för integration i era egna verktyg och rapporter.",
+      "action": "Kontakta Unearth",
+      "emailSubject": "Unearth – Klimatkollens datanedladdning"
+    }
+  },
+  "downloadsPage": {
+    "title": "Ladda ner databasutdraget",
+    "description": "Ladda ner gratis svensk klimatdata från Klimatkollen för företag, kommuner eller regioner i det format du föredrar.",
+    "csvFormat": "CSV-format",
+    "csvDescription": "Ladda ner databasutdraget som en CSV-fil, perfekt för användning i Python, R, Excel eller Google Kalkylark. Alla fält är kommaseparerade.",
+    "excelFormat": "Excel-format",
+    "excelDescription": "Ladda ner databasutdraget i Excel-format (XLSX), perfekt för analys i Microsoft Excel eller Google Kalkylark. Alla fält behåller sin kalkylbladsstruktur.",
+    "jsonFormat": "JSON-format",
+    "jsonDescription": "Ladda ner databasutdraget i JSON-format, perfekt för utvecklare och dataanalys i verktyg som Python eller R. Strukturerad för enkel tolkning och programmatisk åtkomst.",
+    "selectType": "Välj datatyp",
+    "companies": "Företag",
+    "municipalities": "Kommuner",
+    "regions": "Regioner",
+    "download": "Ladda ner",
+    "downloadError": "Kunde inte ladda ner filen. Vänligen försök igen.",
+    "downloadInformation": "Nedladdningsinformation",
+    "dataStructure": "Datastruktur",
+    "dataStructureDescription": "Alla nedladdningsformat innehåller samma databasstruktur med konsekventa fältnamn och datatyper. För detaljer om enskilda fält, se vår API-dokumentation.",
+    "fileSizeAndFormat": "Filstorlek och format",
+    "fileSizeAndFormatDescription": {
+      "csv": "CSV: UTF-8-kodad med kommaseparerade värden. Det här är det minsta formatet och öppnas snabbt i de flesta kalkylprogram. Perfekt för generell analys och kompatibelt med Excel, Google Kalkylark, Python och R.",
+      "excel": "Excel: XLSX-format med flera kalkylblad. Något större än CSV på grund av inbyggd formatering. Bäst för användare som vill ha ett färdigstrukturerat kalkylblad direkt i Excel eller Google Kalkylark.",
+      "json": "JSON: UTF-8-kodad strukturerad data. Brukar vara det största formatet eftersom det innehåller detaljerad nyckel-värde-struktur. Bäst lämpat för utvecklare eller analytiker som arbetar med kod, API:er eller automatisering i till exempel Python eller JavaScript."
+    },
+    "usageLicense": "Användningslicens",
+    "usageLicenseDescription": "Den nedladdade datan är licensierad under Creative Commons Erkännande 4.0 Internationell (CC BY 4.0). Du får använda, ändra och dela datan för både kommersiella och icke-kommersiella syften, så länge du anger Klimatkollen som källa och länkar till licensen."
+  },
+  "insightsPage": {
+    "title": "Artiklar",
+    "description": "Artiklar och uppdateringar om Klimatkollen och klimatomställningen.",
+    "readMore": "Läs mer"
+  },
+  "learnMoreOverview": {
+    "title": "Lär dig mer",
+    "description": "Hitta sidor nedan för att lära dig mer om klimatåtgärder och klimatdata.",
+    "reporting": {
+      "title": "Förstå klimatrapportering",
+      "excerpt": "Lär dig om betydelsen av klimatrapportering, dess påverkan på företag och samhällen, och hur det driver klimatåtgärder."
+    }
+  },
+  "reportsPage": {
+    "title": "Rapporter",
+    "description": "Fördjupande analyser och rapporter om klimatomställningen i Sverige.",
+    "readMore": "Läs mer",
+    "openReport": "Öppna rapport",
+    "reportCategories": {
+      "report": "Rapport"
+    }
+  },
+  "blogDetailPage": {
+    "loading": "Laddar...",
+    "postNotFound": "Inlägg hittades inte",
+    "back": "Tillbaka",
+    "share": "Dela",
+    "linkCopied": "Länk kopierad!",
+    "shareText": "Kolla in det här blogginlägget!",
+    "relatedArticles": "Relaterade artiklar"
+  },
+  "companiesOverviewPage": {
+    "paris": {
+      "title": "Vilka stora svenska företag gör tillräckligt för klimatet?",
+      "lead": "Att klara Parisavtalet betyder att ungefär halvera utsläppen det här årtiondet. Så här går det för Sveriges största bolag.",
+      "explainerTitle": "Hur avgör vi om ett företag är på rätt väg?",
+      "explainerBudget": "Vi använder Carbon Law för att beräkna om ett företag minskar sina utsläpp i tillräckligt snabb takt. Läs mer om Carbon Law <0>här</0>.",
+      "explainerVerdict": "Tillräckligt snabbt är <strong>på rätt väg</strong>. För långsamt, eller ingen minskning alls, är <strong>inte på rätt väg</strong>. Företag som ännu inte rapporterat tillräckligt många år visas som <strong>för lite data</strong>.",
+      "industryLabel": "Sektor",
+      "allIndustries": "Alla sektorer",
+      "showMore": "Visa fler",
+      "showLess": "Visa färre",
+      "loading": "Laddar klimatdata för företag",
+      "kicker": "Det korta svaret",
+      "scopeAll": "vi följer",
+      "scopeIndustry": "vi följer inom {{industry}}",
+      "companyNoun_one": "svenskt företag",
+      "companyNoun_other": "svenska företag",
+      "heading": "av {{total}} {{companies}} {{scope}} minskar utsläppen tillräckligt snabbt för Parismålet.",
+      "share": "Det är {{percent}} % av Sveriges {{count}} största bolag.",
+      "shareSector": "Det är {{percent}} % av de {{count}} företagen i {{sector}}.",
+      "tooLittle_one": "{{count}} företag rapporterar för lite för att kunna bedömas.",
+      "tooLittle_other": "{{count}} företag rapporterar för lite för att kunna bedömas.",
+      "dotNote": "Varje prick är ett företag",
+      "onTrack": "På rätt väg",
+      "dotHint": "Peka på en prick för att se företaget.",
+      "offTrack": "Inte på rätt väg",
+      "emptyHeading": "Inga företag matchar den här kombinationen.",
+      "emptyBody": "Ta bort ett filter för att bredda urvalet igen.",
+      "doingWellTitle": "Minskar snabbast",
+      "fallingBehindTitle": "Minskar inte tillräckligt snabbt",
+      "reportingTitle": "Hur många företag har rapporterat tillräckligt?",
+      "reportingDescription": "För att se om ett företag minskar utsläppen tillräckligt snabbt behövs minst {{min}} års siffror. Företag med färre år, inklusive de som inte har rapporterat, går inte att bedöma. Den bristen på rapportering är ett problem i sig. Utan siffrorna går det inte att se om de minskar tillräckligt snabbt.",
+      "reportingEnough": "Tillräckligt med rapportering för att bedöma",
+      "reportingTooLittle": "Otillräckligt med rapportering för att bedöma",
+      "reportingAria": "{{enough}} företag ({{enoughPercent}} %) har tillräckligt för att bedöma ({{min}} år eller mer). {{tooLittle}} företag ({{tooLittlePercent}} %) har för lite (färre än {{min}} år, inklusive de utan rapport).",
+      "industriesTitle": "Vilka sektorer betyder mest?",
+      "industriesDescription": "Varje tårtbit är en sektor, i storlek efter dess andel av de totala utsläppen.",
+      "everyCompanyTitle": "Alla företag i den här vyn",
+      "everyCompanyDescription": "Sök efter ett företag, eller klicka på en kolumnrubrik för att sortera. Klicka på ett namn för hela historiken.",
+      "searchPlaceholder": "Sök företag (separera med komma)",
+      "showColumn": "Visa också",
+      "colCompany": "Företag",
+      "colIndustry": "Sektor",
+      "colEmissions": "Senast rapporterade utsläpp",
+      "colChange": "Förändring hittills",
+      "colOnTrack": "På rätt väg för Paris?",
+      "badgeOnTrack": "På rätt väg",
+      "badgeOffTrack": "Inte på rätt väg",
+      "badgeNoData": "Ingen data",
+      "noData": "Ingen data",
+      "noComparableData": "För lite data",
+      "tableLoading": "Laddar företag…",
+      "tableError": "Kunde inte ladda listan. Försök igen senare.",
+      "tableEmpty": "Inga företag matchar sökningen.",
+      "showMoreRows": "Visa {{count}} till",
+      "showingCount": "Visar {{shown}} av {{total}} företag i vyn"
+    },
+    "errorTitle": "Kunde inte hämta företagsinformation",
+    "errorDescription": "Försök igen senare",
+    "selectIndustry": "Välj sektor",
+    "visualizations": {
+      "noVisualizationAvailable": "Ingen visualisering tillgänglig för denna KPI",
+      "noDataAvailable": "Ingen data tillgänglig",
+      "emissionsChange": {
+        "title": "Utsläppsförändring från basår",
+        "description": "Endast företag med ett definierat basår och jämförbara uppföljningsdata rankas.",
+        "noComparableData": "Inga företag i denna sektor med jämförbar utsläppsförändringsdata.",
+        "unknown": "Okänt"
+      },
+      "meetsParis": {
+        "legend": {
+          "belowBudget": "Under budget",
+          "aboveBudget": "Över budget"
+        },
+        "budgetThreshold": "Budgettröskel (0{{unit}})",
+        "description": "Ton över eller under varje företags kolbudget. Vi uppskattar framtida utsläpp med en LAD-trendlinje och jämför kumulativa utsläpp 2025–2050 med en Carbon Law-väg (11,7% årlig minskning).",
+        "learnMore": "Läs mer",
+        "tooltip": {
+          "underBudget": "under kolbudget",
+          "overBudget": "över kolbudget",
+          "onBudget": "på kolbudget"
+        }
+      },
+      "beeswarm": {
+        "capped": "(begränsad)",
+        "companiesShown": "{{count}} företag visas",
+        "companiesShown_plural": "{{count}} företag visas",
+        "showingFirst": "(visar första {{count}})",
+        "tooltip": {
+          "actual": "Faktiskt:",
+          "cappedAt": "Begränsad till",
+          "forChartVisibility": "för diagrammets synlighet",
+          "reduction": "Minskning",
+          "increase": "Ökning"
+        }
+      }
+    }
+  },
+  "companyDetailPage": {
+    "metaTitle": "Data om utsläpp och omställning",
+    "metaDescription": "Se utsläppsdata och klimatomställning för {{company}} på Klimatkollen.",
+    "errorTitle": "Det gick inte att hämta företagsinformation",
+    "errorDescription": "Försök igen senare",
+    "emissionsHistoryErrorTitle": "Det gick inte att hämta utsläppshistoriken",
+    "turnoverHistoryErrorTitle": "Det gick inte att hämta omsättningsjämförelsen",
+    "scope3ErrorTitle": "Det gick inte att hämta scope 3-data",
+    "notFoundTitle": "Företaget kunde inte hittas",
+    "notFoundDescription": "Kontrollera att företags-ID:t är korrekt",
+    "noEmissionsDataTitle": "Ingen utsläppsdata än",
+    "noEmissionsDataDescription": "Detta företag har ännu ingen rapporterad utsläppsdata på Klimatkollen.",
+    "sectorGraphs": {
+      "yearRange": "Basår: {{baseYear}} → Nu: {{currentYear}}",
+      "noCompaniesInSector": "Inga företag i denna kategori",
+      "emissionsTrendAnalysis": "Utsläppsutveckling",
+      "fromBaseYear": "(Från basår)",
+      "decreasing": "Företag som minskar utsläppen",
+      "increasing": "Företag som ökar utsläppen",
+      "noComparable": "Ingen jämförbar data",
+      "pie": "Cirkeldiagram",
+      "stackedTotal": "Stapeldiagram",
+      "back": "Tillbaka",
+      "sectorTotal": "Totala utsläpp i sektorn",
+      "total": "Totala utsläpp",
+      "emissionsUnit": "ton CO₂e",
+      "noDataAvailablePieChart": "Det finns inga data för detta år",
+      "yearTotal": "Årlig total",
+      "unknownCompany": "Okänt företag",
+      "pieLegendCompany": "Visa företagsdetaljer",
+      "pieLegendSector": "Visa sektordetaljer",
+      "emissionsSourcesAnalysis": "Analys av utsläppskällor",
+      "ghgProtocolScopes": "(Scopes i GHG-protokollet)",
+      "totalEmissions": "Totala utsläpp",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2",
+      "scope3": "Scope 3",
+      "scope3Upstream": "Scope 3 (uppströms)",
+      "scope3Downstream": "Scope 3 (nedströms)",
+      "scope1Description": "Direkta utsläpp från egna källor eller kontrollerade av organisationen.",
+      "scope2Description": "Indirekta utsläpp från produktion av köpt el, ånga, värme och kyla som konsumeras av organisationen.",
+      "scope3UpstreamDescription": "Indirekta utsläpp från värdekedjan",
+      "scope3DownstreamDescription": "Indirekta utsläpp från produktanvändning och slutavfall",
+      "scope3CategoryInfo": "Dessa totaler inkluderar endast utsläpp från företag som rapporterar Scope 3-data per kategori. Företag som endast rapporterar ett totalt Scope 3-värde är exkluderade.",
+      "scope3CategoryInfoLabel": "Information om Scope 3-kategorirapportering",
+      "companies": "företag",
+      "shareOfTotal": "Andel av total",
+      "companiesReporting": "Företag som rapporterar",
+      "ofSector": "av sektor",
+      "ofTotal": "av total",
+      "valueChainOverview": "Värdekedja",
+      "upstream": "Uppströms",
+      "operations": "Verksamhet",
+      "downstream": "Nedströms",
+      "upstreamDescription": "Värdekedja och material",
+      "operationsDescription": "Företagets direkta aktiviteter",
+      "downstreamDescription": "Produktlivscykel",
+      "rawMaterialExtraction": "Råmaterialutvinning",
+      "transportationOfMaterials": "Transport av material",
+      "supplierManufacturing": "Tillverkning av leverantörer",
+      "packagingProduction": "Paketproduktion",
+      "manufacturingProcesses": "Tillverkningsprocesser",
+      "facilityOperations": "Företagets anläggningar",
+      "companyVehicles": "Företagets fordon",
+      "onSiteEnergyUse": "Företagets energiförbrukning",
+      "productDistribution": "Produktdistribution",
+      "consumerUsage": "Konsumentanvändning",
+      "productDisposal": "Produktåtervinning",
+      "recyclingProcesses": "Återvinning",
+      "keyInsights": "Nyckelinsikter",
+      "supplyChainImpact": "Värdekedja",
+      "operationalFootprint": "Operativa utsläpp",
+      "productLifecycle": "Produktlivscykel",
+      "directEmissions": "Direkta utsläpp",
+      "downstreamActivities": "Nedströmsaktiviteter",
+      "toTotalEmissions": " till totala utsläpp.",
+      "scope3UpstreamDetails": "Scope 3 uppströmsutsläpp står för ",
+      "ofTotalEmissionsDescription": " av totala utsläpp.",
+      "directEmissionsDescription": "Direkta utsläpp (Scope 1) står för ",
+      "ofTotalFootprintDescription": " av totala utsläpp.",
+      "downstreamActivitiesDescription": "Nedströmsaktiviteter bidrar med ",
+      "restPieSliceName": "Övriga företag"
+    }
+  },
+  "methodsPage": {
+    "header": {
+      "title": "Källor och metod",
+      "description": "Vår utgångspunkt är Parisavtalets 1,5-gradersmål, och alla våra datakällor är offentligt tillgängliga. Klicka på rullgardinsmenyn för att lära dig mer."
+    },
+    "metaDescription": "Lär dig mer om metodiken och datakällor som Klimatkollen använder för att spåra utsläpp och klimatomställning.",
+    "dataSelector": {
+      "label": "Välj vad du vill lära dig om"
+    },
+    "methodNotFound": "Metod hittades inte",
+    "noResultsFound": "Inga resultat hittades",
+    "categories": {
+      "general": "Allmän information",
+      "municipalityAndRegion": "Kommun- och länsdata",
+      "company": "Företagsdata",
+      "nation": "Nationell data"
+    },
+    "general": {
+      "parisAgreement": {
+        "title": "Klimatkollen och Parisavtalet",
+        "description": "Lär dig hur Klimatkollen stämmer överens med Parisavtalets klimatmål",
+        "paragraph1": "Parisavtalet är en bindande internationell överenskommelse mellan världens länder, som syftar till att begränsa den globala uppvärmningen till väl under 2°C, med ett mål på 1,5°C.",
+        "paragraph2": "För att nå detta mål måste de globala utsläppen av växthusgaser halveras till 2030 (jämfört med 1990 års nivåer) och minskas till nära noll till 2050. Utsläppen <0>ökar dock fortfarande</0> världen över.",
+        "paragraph3": "Enligt Parisavtalet måste rikare länder ta ett större ansvar, eftersom deras historiskt höga utsläpp innebär att de redan har använt en betydande del av den återstående koldioxidbudgeten. Sverige är ett av dessa länder och bör gå i täten för att minska utsläppen, samtidigt som man stöttar mer utsatta nationer i deras omställning.",
+        "link": {
+          "title": "Parisavtalet",
+          "text": "Läs mer om Parisavtalet på Naturvårdsverkets webbplats."
+        }
+      },
+      "carbonLaw": {
+        "title": "Carbon Law",
+        "description": " Läs om hur Klimatkollen använder Carbon Law för att visa hur utsläppen behöver minska för att nå Parisavtalet",
+        "paragraph1": "Carbon Law hjälper oss sätta mål för att minska utsläppen av växthusgaser. Det är en tumregel som alla kan använda (världen, länder, företag, kommuner, individer) och bygger på Parisavtalets mål att begränsa den globala uppvärmningen till väl under 2°C, med ett mål på 1,5°C och den koldioxidbudget som IPCC identifierat.",
+        "paragraph2": "Ursprungliga Carbon Law från 2017 sa att utsläppen behövde minska med 7% per år från 2020, alltså halveras varje decennium. Men så har det inte blivit, världen har inte lyckats minska utsläppen och koldioxidbudgeten har därför minskat ännu mer.",
+        "paragraph3": "Vi använder därför en reviderad version av ursprungliga Carbon Law. Med nuvarande koldioxidbudget krävs en brantare minskningsbana. Den nya tumregeln är att utsläppen behöver minska med 12% per år från 2025, vilket innebär en halvering av utsläppen vart femte år.",
+        "paragraph4": "Med hjälp av Carbon Law visar vi en nödvändig bana för utsläppsminskning på varje företags eller kommuns graf över utsläppen. ”Parislinjen” illustrerar hur mycket företaget eller kommunen behöver minska sina utsläpp för att följa Parisavtalet.",
+        "link": {
+          "title": "Applying Carbon Law From 2025",
+          "text": "Läs mer om Applying Carbon Law From 2025 från Klimatkollens white paper."
+        }
+      },
+      "trendline": {
+        "title": "Hur vi beräknar trendliniens utveckling",
+        "description": "Lär dig hur vi beräknar trendlinjens utveckling",
+        "paragraph1": "Trendlina visar hur en organisations utsläpp förväntas utvecklas baserat på historiska data. Det är ingen prognos över planerade åtgärder, utan en statistisk fortsättning av tidigare beteende.",
+        "paragraph2": "Trendlina används till två saker:\n1. Att uppskatta saknade, nyare år (till exempel om de senaste rapporterade utsläppen är från 2022 men vi behöver värden för 2023–2025).\n2. Att ta fram en projektion av utsläppen 2025–2050 för att kunna bedöma Paris-linjens uppfyllelse.",
+        "whenCalculated": {
+          "title": "När beräknar vi en trendlinje?",
+          "paragraph1": "En trendlinje beräknas bara när det finns tillräckligt mycket giltig historisk data för att ge en meningsfull projektion.",
+          "companies": {
+            "intro": "För företag beräknar vi en trendlina endast om:",
+            "point1": "det finns minst tre år med giltiga utsläppsdata efter filtrering utifrån basår,",
+            "point2": "vi kan identifiera en sammanhängande utsläppsserie (med prioritet på scope 3, annars scope 1 och 2), och",
+            "point3": "den kvarvarande datamängden efter filtrering är tillräckligt stor för att ge en robust trend."
+          },
+          "municipalities": {
+            "intro": "För kommuner:",
+            "point1": "använder vi utsläppsdata från och med 2015, i linje med perioden efter Parisavtalets tillkomst, och",
+            "point2": "centrerar vi regressionen kring det senast observerade året för att förbättra den numeriska stabiliteten."
+          },
+          "paragraph2": "Om en organisation inte uppfyller dessa krav beräknas ingen trendlinje, och vi kan då inte bedöma om den är i linje med Parisavtalet."
+        },
+        "whyLad": {
+          "title": "Varför använder vi LAD (Least Absolute Deviations)?",
+          "paragraph1": "Vi använder LAD (Least Absolute Deviations), eller medianregression, för att göra trendlinjen mer robust och tillförlitlig.",
+          "point1": "LAD är mindre känslig för extremvärden än vanlig minsta kvadrat-regression.",
+          "point2": "Metoden hanterar verkliga variationer och hopp i klimatdata bättre.",
+          "point3": "Den fångar den långsiktiga riktningen istället för att reagera starkt på enskilda års avvikelser.",
+          "point4": "Den ger en jämn årlig förändring i ton per år, istället för att tvinga fram en fast procentuell förändring.",
+          "paragraph2": "Detta ligger i linje med vårt mål att fånga det underliggande beteendet i utsläppen, snarare än år-för-år-brus."
+        },
+        "howComputed": {
+          "title": "Hur beräknas trendlinjen?",
+          "paragraph1": "Trendlinjen med LAD skapas genom att anpassa en rak linje till historiska utsläppsdata, där den absoluta avvikelsen mot varje år minimeras.",
+          "step1": "Vi identifierar användbara historiska utsläppsdata (filtrerade utifrån basår och scope-logik för företag, eller från 2015 och framåt för kommuner).",
+          "step2": "Vi centrerar åren kring det senast observerade året för att förbättra numerisk stabilitet och jämförbarhet.",
+          "step3": "Vi använder LAD/medianregression för att uppskatta lutningen (förändringen i ton per år).",
+          "step4": "Vi förankrar trendlinjen vid det senast rapporterade utsläppsvärdet så att modellen kopplas samman sömlöst med den senaste verkliga datapunkten.",
+          "step5": "Vi tillämpar ett nollgolv så att projicerade värden aldrig blir negativa.",
+          "paragraph2": "Slutresultatet är en lutning i ton per år (till exempel −1 540 ton per år) som anger den förväntade årliga förändringen.",
+          "paragraph3": "Vi använder sedan denna lutning för att skapa uppskattade värden fram till 2025 och för att projicera utsläppen vidare till 2050. När nya verkliga utsläppsdata blir tillgängliga för kommande år ersätter de de modellerade värdena, och den återstående framtida trenden räknas om utifrån den uppdaterade historiken."
+        },
+        "represents": {
+          "title": "Vad representerar trendlinjen?",
+          "paragraph1": "Sammanfattningsvis representerar trendlinjen:",
+          "point1": "en linjär fortsättning av tidigare beteende,",
+          "point2": "en projektion av absolut årlig förändring (ton per år), inte en fast procentsats,",
+          "point3": "en uppskattning av hur framtida utsläpp kan se ut om inga större förändringar sker, och",
+          "point4": "en nödvändig komponent för att beräkna totala utsläpp 2025–2050 i Paris-bedömningen.",
+          "paragraph2": "Trendlinjen representerar inte:",
+          "notPoint1": "en prognos över specifika planerade klimatåtgärder,",
+          "notPoint2": "en garanti för att en organisation kommer att uppfylla regelverk eller mål, eller",
+          "notPoint3": "ett ställningstagande för att organisationens nuvarande bana är önskvärd.",
+          "paragraph3": "Trendlinjen svarar helt enkelt på frågan: ”Om organisationen fortsätter som hittills, hur ser den förväntade utsläppskurvan ut framåt?”"
+        },
+        "whyWorks": {
+          "title": "Varför fungerar en linjär trendlinje för Paris-bedömning?",
+          "paragraph1": "Bedömningen av Paris-linjen baseras på de totala kumulativa utsläppen 2025–2050 – organisationens koldioxidbudget för en 1,5°C-bana med ungefär 50 % sannolikhet att begränsa uppvärmningen till 1,5 °C.",
+          "point1": "Den linjära trendlinjen gör det möjligt att uppskatta om den projicerade banan håller sig inom denna budget.",
+          "point2": "Om trendlinjen ligger inom budgeten kommer utsläppen nödvändigtvis att närma sig mycket låga nivåer långt före 2050.",
+          "point3": "Att använda samma metod för alla kommuner och företag möjliggör rättvisa och jämförbara bedömningar.",
+          "paragraph2": "Även om en linjär trendlinje inte följer den exponentiella formen hos Carbon Law-kurvan kan den ändå ge lägre kumulativa utsläpp än den Paris-anpassade budgeten. I sådana fall bedöms organisationen ligga på en Paris-linje givet sitt nuvarande trendmönster."
+        }
+      },
+      "parisAlignment": {
+        "title": "Parisanpassning",
+        "description": "Lär dig hur vi beräknar om en kommun eller företag är på väg att nå Parisavtalet",
+        "intro": {
+          "paragraph1": "“I linje med Paris” (On Track for Paris) betyder att en aktörs totala uppskattade utsläpp mellan 2025 och 2050 är förenliga med en Paris-anpassad koldioxidbudget för ungefär 50 procents sannolikhet att begränsa uppvärmningen till 1,5 °C.",
+          "paragraph2": "I stället för att kontrollera om varje enskilt år följer den exakta Parisbanan på –11,72 % per år, tittar vi på hela utsläppskurvan och ställer frågan: håller den här kombinationen av historiska utsläpp och framtida trend sig inom en rimlig koldioxidbudget på väg mot nettonoll runt 2050?"
+        },
+        "carbonBudget": {
+          "title": "Koldioxidbudgetar och Parisanpassning",
+          "paragraph1": "En koldioxidbudget är den totala mängd växthusgaser som kan släppas ut under en viss period och ändå hålla sig inom ett givet temperaturmål. I vårt fall använder vi Paris-anpassade budgetar som motsvarar en 1,5 °C-bana med ungefär 50 procents sannolikhet.",
+          "paragraph2": "För varje kommun eller företag konstruerar vi en Paris-anpassad koldioxidbudget för perioden 2025–2050. Denna budget är inte en prognos över vad som faktiskt kommer att hända, utan ett riktmärke som svarar på frågan: hur mycket kan aktören släppa ut på vägen mot nettonoll om vi vill hålla oss till en 1,5 °C-bana?",
+          "list1": {
+            "item1": "Budgeten definieras som arean under en Parisbana (Carbon Law) från 2025 till 2050.",
+            "item2": "Ju snabbare och ju närmare en aktör för sina årliga utsläpp mot (nära) noll, desto större chans har den att hålla sig inom denna budget."
+          }
+        },
+        "anchorYear": {
+          "title": "Referensår och vilka data vi använder",
+          "paragraph1": "Vi använder 2025 som ett gemensamt referensår för att jämföra Parisbanan och trendlinsprojektionen. Om det senaste uppmätta utsläppsåret ligger före 2025 uppskattar vi utsläppen 2025 med hjälp av den historiska utvecklingen.",
+          "paragraph2": "När nya utsläppsdata efter 2025 blir tillgängliga använder vi alltid de uppmätta värdena i första hand. Trendlinsmodellen används då endast för att fylla i saknade år och framtida år fram till 2050. Med tiden baseras bedömningen av Parisanpassning alltså mer på faktisk utveckling och mindre på projektioner."
+        },
+        "parisPath": {
+          "title": "Parisbanan (Carbon Law)",
+          "paragraph1": "Parisbanan baseras på Carbon Law: en exponentiell minskning av utsläppen med ungefär –11,72 % per år. Med start i referensåret 2025 ger detta en mjuk, kontinuerligt minskande utsläppskurva fram till 2050.",
+          "paragraph2": "Genom att integrera (summera) Parisbanan över perioden 2025–2050 får vi en Paris-anpassad koldioxidbudget för den aktuella aktören. Parisbanan används alltså som en referensbana som definierar en budget, inte som den enda tillåtna vägen för att minska utsläppen år för år."
+        },
+        "trendline": {
+          "title": "Trendlinsprojektion (LAD)",
+          "paragraph1": "För att uppskatta hur utsläppen kan utvecklas om nuvarande mönster fortsätter använder vi en linjär trendlina baserad på Least Absolute Deviations (LAD). Trendlina beräknas med hjälp av relevant historisk data för varje aktör.",
+          "paragraph2": "LAD-trendlinan beskriver en jämn förändring i ton per år, inte en fast procentuell minskning. I praktiken betyder det att samma absoluta minskning kan motsvara en liten procent när utsläppen är höga och en större procent när utsläppen är låga.",
+          "paragraph3": "För kommuner använder vi normalt all tillgänglig historisk data som uppfyller våra kvalitetskriterier. För företag kan vi begränsa perioden (till exempel från ett definierat basår) så att trendlina bättre speglar dagens verksamhet i stället för gamla affärsmodeller. Detaljer kring hur vi beräknar LAD beskrivs i avsnittet om trendlina på denna metodsida."
+        },
+        "comparison": {
+          "title": "Att jämföra banor och avgöra “I linje med Paris”",
+          "paragraph1": "När vi har både en Parisbana och en trendlinsprojektion förankrade i 2025 jämför vi de totala utsläppen mellan 2025 och 2050 längs respektive bana. I båda fallen tittar vi på de kumulativa utsläppen, det vill säga arean under kurvan över tid.",
+          "list1": {
+            "item1": "Den Paris-anpassade koldioxidbudgeten är de totala utsläpp som tillåts längs Parisbanan mellan 2025 och 2050.",
+            "item2": "Trendlinsens totalsumma är summan av de uppmätta utsläppen (för år där data finns) plus de beräknade utsläppen från trendlina för saknade och framtida år fram till 2050."
+          },
+          "paragraph2": "Om trendlinsens totala utsläpp är lägre än den Paris-anpassade koldioxidbudgeten klassar vi aktören som “I linje med Paris” (On Track for Paris). Om totalsumman är högre än budgeten klassas aktören som “Inte i linje med Paris”. Eftersom Parisbudgeten är snäv kräver en bana som håller sig inom den i praktiken att utsläppen närmar sig mycket låga nivåer eller nära noll till 2050."
+        },
+        "limitations": {
+          "title": "Begränsningar och tolkning",
+          "paragraph1": "Trendlina är inte en prognos över planerade åtgärder, utan en statistisk extrapolering av den senaste utvecklingen. De faktiska utsläppen kan bli både högre och lägre beroende på politiska beslut, investeringar, teknikutveckling och bredare ekonomiska trender.",
+          "paragraph2": "Vår bedömning av Parisanpassning fokuserar på de totala utsläppen på vägen mot nettonoll, inte på att träffa en specifik procentsats varje år. Den fångar inte alla aspekter av rättvisa, ansvar eller genomförbarhet. Den bör därför tolkas som ett viktigt riktmärke bland flera när man bedömer om en aktörs utsläppsbana är förenlig med Parisavtalet."
+        }
+      },
+      "interpretingOnTrack": {
+        "title": "Hur ska man tolka ”På väg mot Paris”?",
+        "description": "Lär dig hur du tolkar statusen ”På väg mot Paris”",
+        "paragraph1": "Parisstatusen på Klimatkollen är utformad för att svara på en smal men viktig fråga:",
+        "question": "”Om den här organisationen fortsätter ungefär som idag, kommer dess totala utsläpp 2025–2050 att rymmas inom en Parisanpassad koldioxidbudget och närma sig nettonoll i tid?”",
+        "paragraph2": "Det är inte en heltäckande bedömning av allt klimatarbete, utan en specifik indikator baserad på rapporterade utsläpp.",
+        "statuses": {
+          "title": "Vad de olika statusarna betyder",
+          "onTrack": {
+            "title": "På väg mot Paris",
+            "paragraph1": "Organisationens projicerade utsläppsbana (trendlinje plus all tillgänglig rapporterad utsläppsdata):",
+            "point1": "håller sig inom den Parisanpassade koldioxidbudgeten för 2025–2050, och",
+            "point2": "leder till att utsläppen närmar sig nära noll långt innan 2050 om trenden fortsätter.",
+            "paragraph2": "Detta innebär att den nuvarande takten i de absoluta utsläppsminskningarna, rent matematiskt, är tillräcklig för att hålla sig inom en 1,5°C-anpassad budget (50 % sannolikhet) — under förutsättning att trenden inte försvagas kraftigt."
+          },
+          "notOnTrack": {
+            "title": "Inte på väg mot Paris",
+            "paragraph1": "Organisationens projicerade utsläpp:",
+            "point1": "överstiger den Parisanpassade koldioxidbudgeten för 2025–2050,",
+            "point2": "eller minskar inte tillräckligt snabbt för att rimligen kunna nå nettonoll i tid.",
+            "paragraph2": "Det betyder inte att organisationen inte gör någonting, utan att den nuvarande takten i utsläppsminskningarna är för låg för att vara förenlig med en Parisanpassad bana."
+          },
+          "noAssessment": {
+            "title": "Ingen bedömning",
+            "paragraph1": "Vi visar ”Ingen Parisbedömning” när:",
+            "point1": "det inte finns tillräckligt tillförlitlig historisk data för att beräkna en trendlinje, eller",
+            "point2": "den underliggande datan är för ofullständig eller motsägelsefull för en robust prognos.",
+            "paragraph2": "I dessa fall väljer vi hellre transparens än en potentiellt missvisande etikett."
+          }
+        },
+        "scope": {
+          "title": "Vad indikatorn säger – och inte säger",
+          "paragraph1": "Parisstatusen är en avgränsad indikator. Den säger något viktigt om den övergripande utsläppsbanan, men fångar inte allt.",
+          "doesTitle": "Parisstatusen gör:",
+          "does": {
+            "point1": "fokuserar på de samlade utsläppen mellan 2025 och 2050,",
+            "point2": "använder en konsekvent metod för alla kommuner och företag,",
+            "point3": "ger en enkel och jämförbar signal om huruvida den nuvarande banan ryms inom en 1,5°C-anpassad budget."
+          },
+          "doesNotTitle": "Parisstatusen gör inte:",
+          "doesNot": {
+            "point1": "garanterar att organisationen faktiskt kommer att genomföra framtida åtgärder,",
+            "point2": "bedömer alla klimatpolicys, investeringar eller anpassningsåtgärder,",
+            "point3": "inkluderar konsumtionsbaserade utsläpp eller indirekta effekter utanför det valda scopet,",
+            "point4": "fångar alla osäkerheter i framtida prognoser."
+          },
+          "paragraph2": "Med andra ord: den är en användbar, jämförbar klimatsignal — men inte hela bilden."
+        },
+        "changes": {
+          "title": "Varför statusen kan ändras över tid",
+          "paragraph1": "Parisbedömningen kan ändras när:",
+          "point1": "nya historiska utsläppsdata rapporteras,",
+          "point2": "en starkare eller svagare trend framträder i den uppdaterade datan,",
+          "point3": "rapporteringsscope eller basår ändras för företag,",
+          "point4": "metodförbättringar införs.",
+          "paragraph2": "När mer faktisk data efter 2025 blir tillgänglig ersätts de modellerade trendåren stegvis av verkliga utsläpp, och bedömningen förankras allt mer i observerad verklighet. För en mer detaljerad beskrivning av beräkningarna, se avsnitt 3: ”How We Calculate ‘On Track for Paris’” och avsnitt 4: ”How We Calculate the Trendline”."
+        },
+        "historicVsParis": {
+          "title": "Historisk %-förändring, Parislinje och Parisbedömning",
+          "paragraph1": "Klimatkollen visar flera olika mått som är lätta att blanda ihop: den historiska procentuella förändringen, Parislinjen (Carbon Law) och markeringen ”På väg att klara Paris”. De hänger ihop, men beskriver olika delar av berättelsen.",
+          "paragraph2": "Den historiska procentuella förändringen beskriver hur snabbt utsläppen i genomsnitt har förändrats under en tidigare period (till exempel 2015–2023). Parislinjen beskriver en idealiserad exponentiell minskningstakt (–11,72 % per år) som, om den följs exakt, ger en Parisanpassad utsläppsbana. Markeringen ”På väg att klara Paris” fokuserar istället på de totala kumulativa utsläppen 2025–2050 jämfört med en Parisanpassad koldioxidbudget.",
+          "paragraph3": "Eftersom trendlina bygger på absoluta ton per år blir de underliggande procentuella förändringarna små när utsläppen är höga, och blir naturligt brantare när utsläppen minskar. Det innebär att en måttlig historisk procentuell förändring ändå kan vara förenlig med en framtida bana där de samlade utsläppen hålls inom den Parisanpassade budgeten.",
+          "paragraph4": "Med andra ord: en låg historisk procent betyder inte automatiskt att en aktör är ”ur kurs”, och en hög historisk procent betyder inte automatiskt att den är ”på kurs”. Det som i slutändan avgör Parisanpassningen är om hela den förväntade utsläppsbanan 2025–2050 ryms inom den tillgängliga koldioxidbudgeten. För en mer intuitiv förklaring hänvisar vi till analogierna i dataguiden som är länkade från utsläppsgrafen."
+        }
+      },
+      "emissionTypes": {
+        "title": "Olika typer av utsläpp",
+        "description": "Lär dig om olika typer av utsläpp och hur de mäts",
+        "paragraph1": "Klimatkollen är en oberoende faktabaserad plattform som följer etablerade standarder för utsläppsrapportering. Den klimatdata vi presenterar speglar de avgränsningar som används i officiella territoriella utsläppsinventeringar. För kommuner och län visar vi utsläpp av alla växthusgaser (CO₂e) — inklusive gaser som metan och lustgas — från SMHI:s Nationella emissionsdatabas.",
+        "paragraph2": "Vissa kommuner har ovanligt höga utsläpp på grund av stora industriella anläggningar, inklusive cementproduktion. Detta påverkar särskilt kommuner som Gotland, Skövde och Mörbylånga, där cementproduktion pågår eller har pågått historiskt.",
+        "paragraph3": "Sverige har också en betydande klimatpåverkan från varor som importeras från andra länder, vilket leder till utsläpp utomlands. Dessa konsumtionsbaserade utsläpp ingår inte i de territoriella utsläppssummorna, men vi visar dem separat som ett nyckeltal där data finns tillgänglig.",
+        "paragraph4": "På samma sätt rapporteras utsläpp och upptag från skog och mark (så kallade biogena utsläpp) separat och ingår inte i de territoriella växthusgasutsläpp som visas på Klimatkollen.",
+        "paragraph5": "I verkligheten är en kommuns fulla klimatavtryck ofta större än vad de territoriella utsläppen ensamma antyder. Den data som visas på Klimatkollen speglar territoriella utsläpp — det vill säga utsläpp som fysiskt sker inom respektive kommuns eller längräns.",
+        "paragraph6": "Vi jämför territoriella utsläpp med den Parisanpassade minskningstakt som definieras av Carbon Law (cirka 12 % per år från 2025). Klimatkollen fortsätter att utforska hur vi kan presentera en mer fullständig bild av klimatpåverkan på plattformen."
+      }
+    },
+    "company": {
+      "companyDataOverview": {
+        "title": "Företagsdata översikt",
+        "description": "Översikt över hur vi samlar in och presenterar företagens utsläppsdata",
+        "paragraph1": "Klimatkollen samlar in data om växthusgasutsläpp som företag rapporterar i sina hållbarhetsrapporter och kombinerade årsredovisningar.",
+        "paragraph2": "Olika bolag kan ha olika metoder för att beräkna sina utsläpp. Ibland anges även att viss utsläppsdata avser ett annat år än året då det redovisas. Klimatkollen har ett medborgarperspektiv och utgår därför ifrån det som rapporteras publikt i den senaste årsredovisningen. Det är också en förutsättning för att kunna jämföra bolagen mer rättvist. Läs mer i om respektive bolags beräkningsmetod i deras rapport, som vi länkar till från företagens sidor.",
+        "paragraph3": "Utsläppsdata delas upp i företagsspecifika utsläpp (scope 1 & scope 2) och värdekedjeutsläpp (scope 3), rapporterat i ton CO2e.",
+        "paragraph4": "På varje företags sida på Klimatkollen hittar du mer detaljerad information om utsläppen; uppdelning per scope och kategori i scope 3 samt eventuella biogena utsläpp.",
+        "link1": {
+          "title": "Klimatkollens företagsdata",
+          "text": "Se vår senaste företagsutsläppsdata här"
+        },
+        "link2": {
+          "title": "GHG-protokollet",
+          "text": "Klimatkollen använder samma struktur som GHG-protokollet och följer dess riktlinjer."
+        },
+        "companiesIncluded": {
+          "title": "Inkluderade företag",
+          "paragraph1": "Vår databas omfattar svenska företag: alla företag på Stockholmsbörsen (OMX Large Cap, Mid Cap och Small Cap), de 24 största statliga företagen, de fem största ekonomiska föreningarna samt de olistade företagen IKEA och ICA Gruppen.",
+          "paragraph2": "Företagen kategoriseras efter sektor enligt Global Industry Classification Standard (GICS).",
+          "link": {
+            "title": "GICS",
+            "text": "Läs mer om Global Industry Classification Standard (GICS)"
+          }
+        },
+        "paragraph5": "Information om antal anställda och omsättning hämtas från de senaste hållbarhetsrapporterna eller kombinerade års- och hållbarhetsrapporter, och i vissa fall från andra källor."
+      },
+      "companyDataCollection": {
+        "title": "Datainsamlingsprocess",
+        "description": "Lär dig mer om vår metod för att samla in och verifiera företagsdata",
+        "paragraph1": "Vi presenterar företagens växthusgasutsläpp som de rapporterar dem, med data uppdelad i företagsspecifika utsläpp (scope 1 & 2) och värdekedjeutsläpp (scope 3).",
+        "paragraph2": "I vissa fall kan våra siffror vara mer uppdaterade än företagens rapporter tack vare direktkontakt med företagen om datakorrigeringar.",
+        "paragraph3": "Vi strävar efter att vara så noggranna som möjligt, men Klimatkollen tar inte ansvar för företagens rapporters fullständighet eller korrekthet.",
+        "paragraph4": "Utsläppen avrundas till närmaste heltal, vilket kan ge små avvikelser från företagens rapporter.",
+        "paragraph5": "Beskrivningen av företagets verksamhet är AI-genererad.",
+        "dataPresented": {
+          "title": "Datapresentation",
+          "paragraph1": "Utsläppsdata presenteras som rapporterat av företagen, med tydlig kategorisering av olika utsläppsscope."
+        },
+        "fiscalYear": {
+          "title": "Räkenskapsår",
+          "paragraph1": "Vissa företag använder brutet räkenskapsår. I dessa fall presenteras utsläppen för det senare av de två kalenderåren i perioden, dvs. för företag som rapporterar 2022/2023 visas data för 2023."
+        }
+      },
+      "historicalData": {
+        "title": "Historisk data och mål",
+        "description": "Spårning av företagens utsläppshistorik och klimatåtaganden",
+        "historicEmissions": {
+          "title": "Historiska utsläpp",
+          "paragraph1": "Utsläppsdata från tidigare år har samlats in från den senaste rapporten, i den mån den presenteras där. Där det finns luckor i rapporterade utsläppsdata, till exempel om det saknas information om utsläpp för år mellan basåret och det senast rapporterade året, har Klimatkollen försökt samla in detta genom att söka efter äldre hållbarhetsrapporter. Den senast publicerade informationen prioriteras alltid, så om ett företag har uppdaterat sina beräkningar retroaktivt men inte publicerat justeringen kan äldre data visas."
+        },
+        "goals": {
+          "title": "Klimatmål",
+          "paragraph1": "AI-verktyget Garbo identifierar och extraherar mål och initiativ för utsläppsminskningar som företag beskriver i sin rapportering. Dessa data är inte manuellt verifierade."
+        }
+      },
+      "emissionCategories": {
+        "title": "Utsläpp och utsläppskategorier",
+        "description": "Förstå olika typer av utsläpp och hur de kategoriseras",
+        "paragraph1": "Företag rapporterar sina utsläpp enligt GHG-protokollets tre scope:",
+        "scope1": {
+          "title": "Scope 1: Direkta utsläpp",
+          "paragraph1": "Scope 1-utsläpp är direkta växthusgasutsläpp från källor som ägs eller kontrolleras av företaget, till exempel bränsleförbränning i företagsfordon, värmepannor på plats och tillverkningsprocesser. Klimatkollen presenterar scope 1-utsläpp som de rapporteras av företagen."
+        },
+        "scope2": {
+          "title": "Scope 2: Indirekta energiutsläpp",
+          "paragraph1": "Scope 2-utsläpp beräknas primärt med marknadsbaserad metod, där det tas hänsyn till om företagen köper förnybar el. Om sådan data saknas används platsbaserad metod istället."
+        },
+        "scope3": {
+          "title": "Scope 3: Värdekedjeutsläpp",
+          "paragraph1": "Värdekedjeutsläpp rapporteras enligt GHG-protokollets kategorier när det är tillgängligt.",
+          "paragraph2": "När ett totalvärde saknas för scope 3 summerar vi siffrorna för de redovisade scope 3-kategorierna.",
+          "paragraph3": "När företag rapporterar utsläpp per kategori enligt GHG-protokollet presenteras data direkt på företagets sida. För företag som använder andra uppdelningar gör Klimatkollen en bedömning av överensstämmelsen med GHG-protokollet. Företag som till exempel slår ihop flera kategorier till 'övrigt' eller rapporterar uppströms och nedströms transporter som en kategori får inte scope 3-utsläppen uppdelade per kategori.",
+          "link": {
+            "title": "Rapportering av utsläpp i Scope 3 för fastighetsägare",
+            "text": "För fastighetsägare följer Klimatkollen matchningen enligt vägledningen Rapportering av utsläpp i Scope 3 för fastighetsägare."
+          }
+        },
+        "financedEmissions": {
+          "title": "Finansierade utsläpp: Scope 3 kategori 15: Investeringar",
+          "paragraph1": "Finansierade utsläpp rapporteras ofta med fördröjning, eftersom de ofta baseras på föregående års data från de bolag som ingår i investeringen. Vi visar utsläppsdata i scope 3 kategori 15 det år det rapporteras publikt i årsredovisningen, även om det ibland anges att datan i denna kategori är från ett tidigare år."
+        },
+        "biogenicEmissions": {
+          "title": "Biogena utsläpp",
+          "paragraph1": "Biogena utsläpp rapporteras separat från scope 1, 2 och 3, i enlighet med GHG-protokollets anvisningar."
+        },
+        "emissionOffsets": {
+          "title": "Koldioxidkompensationer",
+          "paragraph1": "Dessa inkluderas inte, i linje med vad GHG-protokollet anger."
+        }
+      },
+      "relatableNumbers": {
+        "title": "Jämförbara siffror",
+        "description": "Läs mer om hur vi sätter siffrorna i ett mer begripligt sammanhang.",
+        "paragraph1": "Utsläppssiffror är ofta svåra att greppa, så vi har översatt förändringar i utsläpp över tid till mer lättbegripliga termer, för att illustrera hur mycket en ökning eller minskning av utsläpp faktiskt betyder i praktiken.",
+        "paragraph2": "I stället för att jämföra de totala utsläppen fokuserar vi på förändringen — till exempel hur mycket ett företags eller en kommuns utsläpp har ökat eller minskat jämfört med föregående år. ",
+        "forestFire": {
+          "title": "Skogsbränder",
+          "paragraph1": "Vi har räknat ut hur stor skogsbrand som skulle krävas  för att generera motsvarande mängd utsläpp. Vi utgår från följande antaganden:",
+          "paragraph2": "Utifrån utsläpps­förändringen räknar vi ut hur många hektar som krävs för att motsvara den mängden CO₂. Därefter jämförs siffran med välkända ytstorlekar som fotbollsplaner, tennisbanor eller städer. Då kan vi säga till exempel: “Det här utsläppet motsvarar utsläppen från en skogsbrand stor som X fotbollsplaner“.",
+          "bullet1": "I genomsnitt innehåller varje hektar skogsmark omkring 50 ton kol (C). (1)",
+          "bullet2": "Kol omvandlas till koldioxid (CO₂) genom faktorn 44/12 (molekylvikter), vilket innebär att en hektar motsvarar ungefär 50 × (44/12) ≈ 183 ton CO₂.",
+          "source": "https://climate.mit.edu/ask-mit/how-many-new-trees-would-we-need-offset-our-carbon-emissions"
+        },
+        "citizens": {
+          "title": "Invånare",
+          "paragraph": "För att göra utsläppsförändringen mer begriplig jämför vi med de genomsnittliga årliga konsumtionsbaserade utsläppen per person och år. I vårt fall använder vi antagandet att en genomsnittlig person står för 9 ton CO₂‑ekvivalenter (tCO₂e) per år. (2)",
+          "source": "https://konsumtionskompassen.se/"
+        }
+      }
+    },
+    "nation": {
+      "nationDataOverview": {
+        "title": "Territoriellt utsläppsperspektiv",
+        "description": "Vilken data vi samlar in och presenterar om Sveriges nationella utsläpp",
+        "paragraph1": "Klimatkollen visar utsläppsdata för Sverige på nationell nivå, med SMHI:s Nationella emissionsdatabas som främsta källa. För att vår nationella, läns-, kommun- och företagsdata ska vara jämförbar visas sedan augusti 2025 utsläpp av alla växthusgaser (CO₂e), inte enbart koldioxid.",
+        "paragraph2": "Den genomsnittliga årliga utsläppsförändringen för Sverige beräknas med hjälp av sammansatt årlig tillväxttakt (CAGR, compound annual growth rate).",
+        "paragraph3": "Vi visar även hur utsläppen skulle behöva minska för att klara Parisavtalet. Tidigare användes lokala koldioxidbudgetar, baserade på en nationell budget framtagen av forskare vid Uppsala universitet och Tyndall Centre i Storbritannien. Sedan augusti 2025 baserar vi istället ”Pariskurvan” på <0>Carbon Law</0>.",
+        "paragraph4": "Prognosen för framtida utsläpp baseras på hur Sveriges utsläpp har utvecklats historiskt sedan Parisavtalet 2015. Trendlinjen viktas enligt den statistiska metoden least absolute deviations (LAD), som ger mindre vikt åt enskilda extremvärden och en mer rättvis och realistisk bild av de framtida utsläppen. Läs mer om våra utsläppsberäkningar <0>här</0>.",
+        "paragraph5": "Utöver totala utsläpp visar Klimatkollen en sektorsuppdelning av Sveriges växthusgasutsläpp och länkar till länsdata för varje län.",
+        "link": {
+          "title": "Sveriges nationella utsläpp",
+          "text": "Se Sveriges nationella utsläppsdata på Klimatkollen"
+        }
+      },
+      "nationEmissionsLayers": {
+        "title": "Fler utsläppsperspektiv",
+        "description": "Klimatkollen visar en bredare bild av Sveriges växthusgasutsläpp utifrån rådighet, 1990–2025.",
+        "readMore": "Läs mer:",
+        "intro": {
+          "title": "Varför en bredare bild",
+          "paragraph1": "I klimatdebatten avses ofta de territoriella fossila utsläppen inom Sveriges gränser – det mått som används i klimatmålen och rapporteras internationellt. De siffrorna är viktiga, men de täcker inte allt som Sverige kan påverka.",
+          "paragraph2": "Klimatkollen ersätter inte den officiella statistiken. Vi redovisar en bredare bild av utsläppen utifrån rådighet: utsläpp som svenska beslut och aktiviteter kan påverka på olika sätt – hemma och utomlands.",
+          "paragraph3": "Tidsserierna löper från 1990 till 2025. Där officiella serier tar slut tidigare dokumenterar vi hur luckor fylls så att serierna förblir jämförbara."
+        },
+        "perspectives": {
+          "title": "Tre perspektiv som vi kombinerar",
+          "paragraph1": "Vi visar tre kompletterande perspektiv på Sveriges utsläpp:",
+          "production": "Produktionsbaserade utsläpp – utsläpp kopplade till den svenska ekonomin (ungefär som territoriella utsläpp, men inklusive svenska rederier och flygbolag i internationell trafik).",
+          "consumption": "Konsumtionsbaserade utsläpp utomlands – utsläpp orsakade av svensk slutlig efterfrågan där utsläppen sker utanför Sverige, inklusive justerade siffror för utrikesflyg och en uppskattning av privat e-handel från utlandet.",
+          "biogenic": "Biogena koldioxidutsläpp – CO₂ som frigörs när biomassa förbränns i Sverige (till exempel i fjärrvärme, massa- och pappersindustri samt fordon på biodrivmedel).",
+          "paragraph2": "Territoriella fossila utsläpp är det vi vanligtvis hör om i media och samhällsdebatten. Klimatkollen visar de territoriella utsläppen som startpunkt och bygger sedan mot den större totalen som Sverige har rådighet över genom att kombinera produktionsbaserade utsläpp, konsumtionsbaserade utsläpp utomlands och biogen koldioxid – utan dubbelräkning av inhemska utsläpp."
+        },
+        "territorial": {
+          "title": "Territoriella utsläpp",
+          "paragraph1": "Nationell total från Naturvårdsverket, 1990–2025. Det är den officiella territoriella växthusgasserien som ofta används när man talar om “Sveriges utsläpp”.",
+          "paragraph2": "Internationellt kan metan från energisektorn vara underrapporterat i vissa inventeringar. Arbete pågår för att förbättra rapporteringen; här följer vi den officiella svenska serien.",
+          "sources": {
+            "nv": "Naturvårdsverket – Sveriges utsläpp och upptag av växthusgaser"
+          }
+        },
+        "production": {
+          "title": "Produktionsbaserade utsläpp",
+          "paragraph1": "Produktionsbaserade utsläpp, redovisade av SCB, kopplar växthusgaser till den svenska ekonomin snarare än till Sveriges geografiska territorium. Enligt residensprincipen ingår här även utsläpp utomlands från svenska rederier och flygbolag.",
+          "paragraph2": "För 2008–2025 använder vi SCB:s miljöräkenskaper. För tidigare år bryggar vi tillbaka till 1990 med SCB:s territoriella serier med och utan internationella transporter (bunkring). År 2008 ligger miljöräkenskapernas värde 54 procent upp i gapet mellan utsläpp exklusive och inklusive bunkring; samma andel används tillbaka till 1990 så att tidsserien blir konsistent.",
+          "paragraph3": "Detta är inte samma sak som en ren bunkringsansats (bränslen sålda i svenska hamnar och på flygplatser), som kan tankas av både svenska och utländska aktörer. Miljöräkenskaperna följer i stället svenska ekonomiska aktörer.",
+          "sources": {
+            "scbBunker": "SCB – Totala utsläpp och upptag av växthusgaser efter växthusgas och sektor",
+            "scbAccounts": "SCB – Miljöräkenskaper, utsläpp till luft efter näringsgren",
+            "scbQuality": "SCB – Kvalitetsdeklaration, miljöräkenskaperna – utsläpp till luft"
+          }
+        },
+        "consumption": {
+          "title": "Konsumtionsbaserade utsläpp utomlands",
+          "paragraph1": "Dessa siffror omfattar utsläpp orsakade av svensk slutlig efterfrågan (hushåll, offentlig konsumtion och investeringar) som uppstår utanför Sverige. Inhemska utsläpp som redan ingår i den produktionsbaserade serien tas bort så att de två kan summeras utan dubbelräkning.",
+          "paragraph2": "För 2008–2023 utgår vi från SCB:s konsumtionsbaserade statistik (summan av inhemska efterfrågekomponenter). För 2024–2025 håller vi 2023 års nivå för den SCB-baserade delen. För 1990–2007 skalas Global Carbon Projects konsumtionsbaserade CO₂ för Sverige upp till alla växthusgaser med global GHG/CO₂-kvot från EDGAR, som spårar SCB:s kvot inom cirka 5 procent för 2008–2023.",
+          "paragraph3": "Utrikesflyg: i likhet med Stockholm Environment Institute (SEI) ersätter vi SCB:s flygutsläpp med Chalmers beräkningar för svenskarnas utrikesflyg (1990–2017), framskrivna till 2025 med Trafikanalys personkilometer, för att få med bland annat höghöjdseffekten. En liknande SEI-ansats skiljer sig som mest med cirka 1,6 procent i överlappande år.",
+          "paragraph4": "Privat e-handel från utlandet (2020–2025): försändelser till privatpersoner under vissa trösklar saknas i stor utsträckning i SCB:s konsumtionskategorier. Vi skattar utsläpp med Svensk Handels omsättning för utländsk e-handel multiplicerad med den konsumtionsbaserade utsläppsintensiteten för kläder (COICOP 03.1.2). Kläder och elektronik dominerar svensk e-handel; intensiteterna är likartade. Uppskattningen för 2025 är cirka 326 000 ton CO₂e – ungefär motsvarande utsläppen i Gävle kommun under 2024.",
+          "paragraph5": "Så byggs serien “enbart utomlands” (förenklat): ta bort SCB:s flygutsläpp från konsumtionstotalen; ta bort andelen kvarvarande utsläpp med uppkomst i Sverige; lägg till Chalmers/Trafikanalys utrikesflyg; lägg till e-handelsuppskattningen från 2020. För åren före 2008 bakåtskrivs flyg- och importandelar med SCB:s monetära data samt BNP/import, och korskontrolleras mot SCB för 2008–2023.",
+          "paragraph6": "Osäkerhet finns kring e-handel (Svensk Handels värdeutveckling kontra paketvolymer i Transportföretagens Paketindex) och kring inbäddade transporter i intensiteterna. Vi dokumenterar antagandena snarare än att behandla serien som officiell statistik.",
+          "sources": {
+            "gcp": "Global Carbon Project – supplemental data till Global Carbon Budget",
+            "edgar": "EDGAR – växthusgasutsläpp för världens länder",
+            "scb": "SCB – Miljöpåverkan från konsumtion efter produktgrupp",
+            "chalmers": "Kamb & Larsson (Chalmers) – Klimatpåverkan från svenskars flygresor 1990–2017",
+            "trafa": "Trafikanalys – luftfartsstatistik",
+            "svenskHandel": "Svensk Handel – E-handelsindikatorn helår 2025",
+            "sei": "SEI – Konsumtionskompassen, verktyg och metod om konsumtionsbaserade utsläpp"
+          }
+        },
+        "biogenic": {
+          "title": "Biogena koldioxidutsläpp",
+          "paragraph1": "Territoriella biogena CO₂-utsläpp från förbränning av biomassa i Sverige, 1990–2025. Naturvårdsverkets data används för 1990–2024 och skrivs fram till 2025 med utvecklingstalet i SCB:s data för 2024–2025.",
+          "paragraph2": "Endast CO2-utsläpp kan vara biogena i betydelsen att biomassa som förbränns antas tas upp i växande biomassa i fotosyntesen, ett sådant upptag sker inte för övriga växthusgaser. Klimatkollens sammanställning fokuserar endast på mänskligt orsakade biogena koldioxidutsläpp och inte upptag av desamma. Utsläpp från svartlut ingår numera i Naturvårdsverkets tidsserie på nationell nivå.",
+          "paragraph3": "Vi använder territoriell biogen CO₂ snarare än en produktionsbaserad residensjustering, eftersom skillnaden är marginell för den här serien och vi då kan hålla en konsekvent nationell källa/metod över hela perioden. Vi inkluderar inte LULUCF (netto från markanvändning) här; fokus är förbränningsutsläpp. Biogen CO₂ påverkar klimatet här och nu men koldioxiden kan tas upp igen, exempelvis när nya träd planteras. Det kan dock ta flera decennier för ny skog att binda samma mängd koldioxid.",
+          "sources": {
+            "nv": "Naturvårdsverket – Utsläpp av biogen koldioxid från förbränning av biomassa i Sverige",
+            "scb": "SCB – Miljöräkenskaper, utsläpp till luft (för framskrivning 2024–2025)"
+          }
+        },
+        "total": {
+          "title": "Totala utsläpp som Sverige har rådighet över",
+          "paragraph1": "Den samlade siffra som visas är summan av: produktionsbaserade utsläpp; biogen CO₂; och konsumtionsbaserade utsläpp utomlands (med Chalmers/Trafikanalys-flyg och utländsk e-handel, där inhemska konsumtionsutsläpp har tagits bort för att undvika dubbelräkning).",
+          "paragraph2": "År 2025 är denna total cirka 159 Mton CO₂e, jämfört med cirka 47 Mton för enbart territoriella fossila utsläpp – det vill säga ungefär tre gånger så stor. Trenderna skiljer sig mellan utsläppsperspektiven: produktionsbaserade utsläpp har minskat sedan 1990, konsumtionsbaserade utsläpp utomlands har minskat men mer måttligt, och biogen CO₂ har mer än fördubblats när uppvärmning och bränslen ställts om mot biomassa.",
+          "paragraph3": "Rådigheten, det vill säga möjligheten att påverka utsläppen, är inte lika stark för varje ton. Sverige har mer direkt rättslig och ekonomisk kontroll över inhemsk produktion än över en utländsk underleverantör i en värdekedja. Den kvantitativa totalen visar storleksordningen; möjligheten till politisk påverkan beror fortfarande på vilket utsläppsflöde det gäller."
+        }
+      }
+    },
+    "municipalityAndRegion": {
+      "municipalityAndRegionDataOverview": {
+        "title": "Kommun- och länsdata översikt",
+        "description": "Vilken data vi samlar in och presenterar om kommunerna och länen",
+        "paragraph1": "Klimatkollen visar data om utsläpp i Sveriges kommuner och län, med SMHI:s Nationella emissionsdatabas som främsta källa. För att vår kommundata, länsdata och företagsdata ska vara jämförbara visas sedan augusti 2025 utsläpp av alla växthusgaser (CO₂e) inte enbart koldioxid.",
+        "paragraph2": "Den genomsnittliga årliga utsläppsförändringen för respektive kommun eller län beräknas med hjälp av sammansatt årlig tillväxttakt (CAGR, compound annual growth rate).",
+        "paragraph3": "Vi visar även hur utsläppen skulle behöva minska för att klara Parisavtalet. Tidigare användes lokala koldioxidbudgetar, baserade på en nationell budget framtagen av forskare vid Uppsala universitet och Tyndall Centre i Storbritannien. Sedan augusti 2025 baserar vi istället ”Pariskurvan” på <0>Carbon Law</0>.",
+        "paragraph4": "Prognosen för framtida utsläpp baseras på hur utsläppen i respektive kommun eller län har utvecklats historiskt sedan Parisavtalet 2015. Trendlinjen viktas enligt den statistiska metoden least absolute deviations (LAD), som ger mindre vikt åt enskilda extremvärden och en mer rättvis och realistisk bild av de framtida utsläppen. Läs mer om våra utsläppsberäkningar <0>här</0>.",
+        "paragraph5": "Utöver utsläppsdata visas även nyckeltal för hur det går i kommunerna och länen med att ställa om och minska utsläppen."
+      },
+      "municipalityKPIs": {
+        "title": "Nyckeltal omställning i kommunerna",
+        "description": "Här förklaras vilken data vi visar om klimatomställningen i kommunerna",
+        "paragraph1": "Utöver data om hur det går med utsläppen jämfört med hur det behöver gå enligt Parisavtalet, så visar vi även data om hur det går med olika delomställningar som behöver ske för att minska utsläppen i kommunerna.",
+        "paragraph2": "Vi har utgått ifrån kommunal rådighet, påverkan på utsläppen, bredd av områden och tillgång till stabil data. Utifrån dessa kriterier har vi hittills presenterat data om följande nyckeltal.",
+        "list": {
+          "evs": "Elbilarna. Ökningstakten i kommunerna för andelen nyregistrerade laddbara bilar",
+          "consumption": "Konsumtionen. Hushållens konsumtionsutsläpp i ton per invånare och kommun",
+          "chargers": "Laddarna. Antal elbilar per publik laddningspunkt per kommun",
+          "bicycles": "Cyklarna. Antal meter cykelväg per invånare per kommun",
+          "plans": "Planerna. Vilka kommuner har en gällande klimathandlingsplan",
+          "procurements": "Upphandlingarna. Vilka kommuner ställer klimatkrav vid offentliga upphandlingar"
+        }
+      },
+      "sources": {
+        "title": "Våra källor",
+        "description": "Utforska de offentligt tillgängliga källorna och verifierade data som används av Klimatkollen",
+        "paragraph1": "Klimatkollen bygger på offentligt tillgängliga källor och verifierad data. Vi tillhandahåller alla källor så att du enkelt kan granska och utforska dem vidare. Om du upptäcker några fel, mejla oss gärna på hej@klimatkollen.se så vi kan rätta till dem.",
+        "paragraph2": "Företagsdata hämtas från deras egna årsredovisningar och hållbarhetsrapporter.",
+        "links": {
+          "smhi": {
+            "title": "Nationella emissionsdatabasen",
+            "text": "Växthusgasutsläpp i kommunerna och länen",
+            "link": "https://nationellaemissionsdatabasen.smhi.se/"
+          },
+          "skr": {
+            "title": "Sveriges Kommuner och Regioner",
+            "text": "Politisk ledning i kommunerna och länen",
+            "link": "https://skr.se/kommunerochregioner/valochpolitiskastyrenikommunerochregioner.8381.html#h-Styreikommunereftervalet2022"
+          },
+          "wikidata": {
+            "title": "Wikidata",
+            "text": "Kommun- och länsvapen samt befolkningsantal",
+            "link": "https://www.wikidata.org/wiki/Wikidata:Country_subdivision_task_force/Sweden/Municipalities"
+          },
+          "trafikanalys": {
+            "title": "Trafikanalys",
+            "text": "Andel elbilar",
+            "link": "https://www.trafa.se/vagtrafik/fordon/"
+          },
+          "nvdb": {
+            "title": "Nationell vägdatabas",
+            "text": "Cykelvägar per kommun",
+            "link": "https://www.nvdb.se/sv"
+          },
+          "sei": {
+            "title": "Stockholm Environment Institute (SEI)",
+            "text": "Hushållens konsumtionsbaserade utsläpp. Konsumtionskompassen, 2025. CC BY-NC-ND 4.0",
+            "link": "https://konsumtionskompassen.se/"
+          },
+          "powerCircle": {
+            "title": "Power Circles databas ELIS",
+            "text": "Laddinfrastrukturdata från branschorganisationen",
+            "link": "https://powercircle.org/elbilsstatistik/"
+          },
+          "klimatplaner": {
+            "title": "Klimatplaner",
+            "text": "Insamlade av medlemmar i Klimatklubben och Naturskyddsföreningen",
+            "link": "https://validate.klimatkollen.se/municipality-sources"
+          },
+          "upphandlingsmyndigheten": {
+            "title": "Upphandlingsmyndigheten",
+            "text": "Information om klimatkrav i kommunala upphandlingar",
+            "link": "https://www.klimatkollen.se/data/procurements/NUE2022_DATA_2023-12-20.xlsx"
+          },
+          "greenpeace": {
+            "title": "Greenpeace",
+            "text": "Kartläggning av klimatkrav i offentliga upphandlingar",
+            "link": "https://docs.google.com/spreadsheets/d/1EdHUa49HJZn0rXqM-6tChdim4TJzXnwA/edit#gid=1040317160"
+          }
+        }
+      },
+      "climatePlanContentKpis": {
+        "title": "Klimatplanens mål och åtgärder",
+        "description": "Så läser vi mål, utsläppstäckning, tydlighet och antal åtgärder ur klimatplaner",
+        "paragraph1": "Vi läser varje kommuns klimatplan för dess övergripande mål (nettonoll och 2030) och dess åtgärder. För åtgärderna redovisar vi tre saker: hur stor del av de lokala utsläppen som finns i sektorer där planen har precisa åtgärder, hur precist planen beskriver varje aktivitetsförskjutning den siktar på, och hur många unika åtgärder den innehåller. Ingen av siffrorna mäter om planen är tillräckligt ambitiös, hur mycket den minskar utsläppen eller om den genomförs.",
+        "methodVersion": "v3-transition-best-2026-12",
+        "version": "Metodversion {{version}}",
+        "whatItMeasuresTitle": "Vad det mäter",
+        "whatItMeasures": [
+          "Om planen anger ett år för nettonoll (eller klimatneutralitet) och ett utsläppsmål för 2030.",
+          "Hur stor del av de lokala territoriella utsläppen som finns i sektorer där planen har precisa åtgärder.",
+          "Hur precist planen beskriver varje aktivitetsförskjutning: vem / vad / när / hur.",
+          "Hur många unika åtgärder planen innehåller."
+        ],
+        "whatItDoesNotTitle": "Vad det inte mäter",
+        "whatItDoesNotMeasure": [
+          "Om planen är tillräckligt ambitiös.",
+          "Om åtgärderna minskar utsläppen tillräckligt, eller alls.",
+          "Om de täckta utsläppen faktiskt minskar.",
+          "Om fler åtgärder är bättre."
+        ],
+        "readingTitle": "Så läser du siffrorna tillsammans",
+        "readingLead": "Målen visar vart kommunen vill nå; de andra siffrorna beskriver åtgärderna som ska ta den dit. Föredra färre, väl specificerade åtgärder i de sektorer som släpper ut mest framför många vaga.",
+        "readingPoints": [
+          {
+            "label": "Mål",
+            "body": "Nettonoll: året då planen säger att kommunen når nettonoll eller klimatneutralitet. 2030: planens procentuella minskning av alla utsläpp till 2030 och dess basår. Mål för enskilda sektorer visas inte. Har planen flera mål föredrar vi mål för hela det geografiska området framför mål för kommunens egen verksamhet. Direkta mål visas först på varje kort. Har planen också ett möjliggörande mål (kommunen lovar att skapa förutsättningar, t.ex. för invånarnas konsumtion, i stället för att själv nå resultatet) visas det under det direkta målet, eller märks ”Möjliggörande mål” om det är det enda."
+          },
+          {
+            "label": "Utsläppstäckning",
+            "body": "Andel av de lokala utsläppen i sektorer där planen har minst 2 precisa aktivitetsförskjutningar. Visar var precisa åtgärder finns, inte hur mycket de minskar utsläppen."
+          },
+          {
+            "label": "Klimatplantydlighet",
+            "body": "Hur precist varje aktivitetsförskjutning beskrivs, bedömt på den mest precisa åtgärden per förskjutning. Mäter inte klimateffekt."
+          },
+          {
+            "label": "Klimatplansåtgärder",
+            "body": "Unika klimatåtgärder efter att nästan likadana slagits ihop. Endast volym."
+          }
+        ],
+        "coverageStepsTitle": "Så beräknas utsläppstäckningen",
+        "coverageSteps": [
+          {
+            "title": "1. Gruppera lokala utsläpp i sex sektorer",
+            "body": "Vi använder SMHI:s territoriella utsläpp för senaste året och grupperar dem i transporter, industri, jordbruk och markanvändning, byggnader, energi och avfall. Utrikes flyg och sjöfart räknas inte eftersom kommuner inte kan styra dem. Arbetsmaskiner och produktanvändning räknas inte eftersom de inte säkert kan kopplas till en av de sex sektorerna; tillsammans är de oftast omkring 12 % av en kommuns utsläpp. Diagrammet på varje kommunsida visar hur mycket som lämnas utanför där."
+          },
+          {
+            "title": "2. Hitta precisa förskjutningar i varje sektor",
+            "body": "Vi använder samma från → till-förskjutningar som i klimatplantydlighet. En förskjutning räknas som precis när minst en av dess åtgärder säger vad som faktiskt ska göras (ett konkret vad), inte bara en avsikt. Ribban är medvetet lägre än i klimatplantydlighet, så att täckningen visar var planen agerar snarare än hur väl den är formulerad. En förskjutning kopplad till två sektorer räknas i båda."
+          },
+          {
+            "title": "3. Markera täckta sektorer",
+            "body": "En sektor är täckt när planen har minst 2 olika precisa förskjutningar i den. En enda precis förskjutning räcker inte för att en hel sektor ska räknas som täckt."
+          },
+          {
+            "title": "4. Summera täckta utsläpp",
+            "body": "Poängen är andelen av utsläppen i de sex sektorerna som finns i täckta sektorer, från 0 % till 100 %. Saknas utsläppsdata eller sektorkopplade åtgärder visas otillräcklig data."
+          }
+        ],
+        "stepsTitle": "Så beräknas klimatplantydlighet",
+        "steps": [
+          {
+            "title": "1. Gruppera åtgärder efter aktivitetsförskjutning",
+            "body": "Varje åtgärd kopplas till de förskjutningar den siktar på, skrivna som från → till (t.ex. bil → cykel, bil → gång, olja → fjärrvärme). Varje unikt från → till-par är en egen grupp; en åtgärd kan ingå i flera. Åtgärder som inte anger både från och till räknas inte."
+          },
+          {
+            "title": "2. Kontrollera vem / vad / när / hur",
+            "body": "För varje åtgärd kontrollerar vi om planen anger vem som berörs eller ansvarar, vad som ska göras, när det gäller och hur det fungerar. Varje del räknas som angiven eller saknad."
+          },
+          {
+            "title": "3. Poängsätt varje åtgärd",
+            "body": "Per åtgärd: 100 × (0,35·vad + 0,25·hur + 0,20·vem + 0,20·när). Saknas vad får åtgärden 0."
+          },
+          {
+            "title": "4. Behåll den mest precisa åtgärden per förskjutning",
+            "body": "I varje grupp representerar den högst poängsatta åtgärden förskjutningen. Kommunens poäng är snittet över förskjutningarna, så en plan belönas eller straffas inte för att upprepa samma idé. Vid lika poäng behålls den åtgärd som kommer först i planen. Staplarna för vem / vad / när / hur visar snittet över dessa bästa åtgärder."
+          }
+        ],
+        "shiftCategoriesTitle": "Kategorier av aktivitetsförskjutningar",
+        "shiftCategoriesLead": "Varje förskjutning sorteras in i en av sex kategorier från Transition Element Framework. Plandetaljerna visar kategorierna för varje åtgärd; klimatplantydligheten grupperar fortfarande åtgärderna efter deras exakta förskjutning från → till.",
+        "shiftCategories": [
+          {
+            "name": "Typförskjutning",
+            "definition": "Själva aktiviteten eller tekniken byts mot en med lägre utsläpp.",
+            "examples": "Exempel: bensinbil → elbil; gaspanna → värmepump."
+          },
+          {
+            "name": "Resursförskjutning",
+            "definition": "Aktiviteten är densamma men drivs med ett bränsle eller en insats med lägre utsläpp.",
+            "examples": "Exempel: diesel → biogas i stadsbussar; olja → flis i ett värmeverk."
+          },
+          {
+            "name": "Nyttjandeförskjutning",
+            "definition": "Aktiviteten behövs mindre eller delas, så att den sker mer sällan.",
+            "examples": "Exempel: alla kör ensamma → bilpool; köpa nytt → reparera och återbruka."
+          },
+          {
+            "name": "Arbetseffektivitetsförskjutning",
+            "definition": "Mindre arbete behövs för att nå samma resultat.",
+            "examples": "Exempel: värma en dåligt isolerad byggnad → en energirenoverad byggnad; spridda leveranser → samordnade godsrutter."
+          },
+          {
+            "name": "Resurseffektivitetsförskjutning",
+            "definition": "Mindre av en resurs används per producerad enhet.",
+            "examples": "Exempel: äldre värmepump → effektivare värmepump; gammal gatubelysning → LED-belysning."
+          },
+          {
+            "name": "Kolförskjutning",
+            "definition": "Kol fångas in, lagras eller hålls kvar i stället för att släppas ut.",
+            "examples": "Exempel: avfallsförbränning → förbränning med koldioxidavskiljning (CCS); dikade våtmarker → återställda våtmarker."
+          }
+        ],
+        "caveatsTitle": "Förbehåll",
+        "caveats": [
+          "Extraktionskvaliteten kan få precisa åtgärder att se vaga ut, eller missa mål som finns i planen.",
+          "Vem / vad / när / hur är modellsammanfattningar, inte ordagranna citat.",
+          "Tydlig formulering ≠ effektiv åtgärd; vag formulering ≠ oambitiös plan.",
+          "Åtgärder som inte anger en från → till-förskjutning ingår inte i tydlighetspoängen.",
+          "Förskjutningarnas namn kommer från extraktionen, så nära synonymer (t.ex. bil och privatbil) kan räknas som två förskjutningar.",
+          "Utsläppstäckningen visar var precisa åtgärder finns, inte hur mycket de minskar utsläppen eller om de räcker för sektorn.",
+          "Industrin räknas med i utsläppstäckningen, men stora anläggningar styrs ofta mer av EU:s utsläppshandel än av kommunen.",
+          "Reglerna för utsläppstäckning (2 förskjutningar per sektor, ett konkret vad per förskjutning) är en bedömning och kan justeras.",
+          "Antal åtgärder är volym, inte kvalitet.",
+          "Alla 290 kommuner har inte en analyserad plan än."
+        ]
+      }
+    }
+  },
+  "supportPage": {
+    "header": {
+      "title": "Stöd Klimatkollen",
+      "description": "Hjälp oss att fortsätta vårt arbete med att samla in och sprida klimatdata, så att fler får koll på hur det går med klimatomställningen. Det finns flera sätt att stötta"
+    },
+    "donations": {
+      "title": "Skänk pengar",
+      "description": "Stöd vårt arbete med ett ekonomiskt bidrag",
+      "details": [
+        "Swish: 123 384 67 48",
+        "Bankgiro: 5793-3178",
+        "IBAN: SE-96 8000 0832 7973 4619 5055",
+        "Din donation bidrar till att upprätthålla vår infrastruktur och datainsamlingsarbete"
+      ],
+      "action": {
+        "text": "Gör en donation",
+        "link": "mailto:hej@klimatkollen.se"
+      },
+      "email": {
+        "subject": "Donationsförfrågan - Klimatkollen",
+        "body": "Hej,\n\nJag vill göra en donation till Klimatkollen.\n\nSumma:\n\nVänligen hjälp oss att fortsätta vårt arbete med klimatdata.\n\nMed vänliga hälsningar,"
+      }
+    },
+    "openSource": {
+      "title": "Hjälp oss koda",
+      "description": "Om du är utvecklare kan du bidra med kod",
+      "details": [
+        "Källkoden är öppen och tillgänglig på GitHub",
+        "Bidra till vårt verktyg för dataanalys",
+        "Hjälp oss förbättra användargränssnittet",
+        "Lägg till nya funktioner"
+      ],
+      "action": {
+        "text": "Se på GitHub",
+        "link": "https://github.com/klimatbyran"
+      }
+    },
+    "volunteer": {
+      "title": "Bli volontär",
+      "description": "Bidra med din tid och dina färdigheter",
+      "details": [
+        "Hjälp till med research och dataanalys",
+        "Skapa innehåll och spridning i sociala medier",
+        "Ordna evenemang och stärk vårt nätverk",
+        "Ge oss råd och tips för att växa"
+      ],
+      "action": {
+        "text": "Gå med i vår Discord",
+        "link": "https://discord.gg/N5P64QPQ6v"
+      }
+    },
+    "partnerships": {
+      "title": "Bli vår nya partner",
+      "description": "Samarbeta med oss för öppenhet och ansvarsutkrävande",
+      "details": [
+        "Har ni klimatdata om kommuner eller företag?",
+        "Kan ni hjälpa oss att ta Klimatkollen till fler länder?",
+        "Bedriver ni forskning inom AI och klimat?",
+        "Borde vi göra projekt tillsammans?"
+      ],
+      "action": {
+        "text": "Bli partner",
+        "link": "mailto:hej@klimatkollen.se"
+      },
+      "email": {
+        "subject": "Partnerskapsförfrågan - [Organisationsnamn]",
+        "body": "Hej,\n\nJag är intresserad av att bli partner med Klimatkollen.\n\nOrganisationsnamn:\nIntresseområde:\nFöreslaget samarbete:\n\nSer fram emot att diskutera potentiella partnerskapsmöjligheter.\n\nMed vänliga hälsningar,"
+      }
+    },
+    "organizationSupport": {
+      "title": "Bli Stödföretag",
+      "description": "Stötta vårt arbete med öppen klimatdata för allmänheten.",
+      "details": [
+        "Vår logotyp på er webbplats",
+        "Er logotyp på vår webbplats",
+        "Bli del av rörelsen för öppen klimatdata",
+        "25 000 kronor per år"
+      ],
+      "action": {
+        "text": "Stöd företag",
+        "link": "mailto:hej@klimatkollen.se"
+      },
+      "email": {
+        "subject": "Stöd företagsförfrågan - [Företagsnamn]",
+        "body": "Hej,\n\nJag är intresserad av att få veta mer om möjligheten till företagsstöd hos Klimatkollen.\n\nOrganisationsnamn:\n\nSer fram emot att diskutera ett samarbete.\n\nMed vänliga hälsningar,"
+      },
+      "readMore": {
+        "text": "Läs mer",
+        "content": {
+          "header": "Bli stödföretag – ta ställning för öppen klimatdata",
+          "intro": [
+            "Genom att publicera öppna klimatdata bidrar Klimatkollen till transparens och ett ökat stöd för Parisavtalet i politik och näringsliv. För om vi inte vet hur det går med utsläppen – och hur det borde gå – kommer vi inte kunna göra det som krävs för att minska dem i linje med Parisavtalet.",
+            "Klimatkollen är en data-driven ideell förening som bygger en rörelse kring öppna klimatdata.",
+            "Vi samverkar med näringsliv, akademi och civilsamhälle för ökad slagkraft. För oss står AI, öppna data, bred kommunikation och medborgarengagemang i centrum.",
+            "Var en del av rörelsen för öppen klimatdata – bli stödföretag i dag!"
+          ],
+          "benefitsHeader": "Som stödföretag får du:",
+          "benefits": [
+            "Vår logotyp på er webbplats, visar ert engagemang för öppen klimatdata",
+            "Er logotyp på vår webbplats, syns bland andra företagsgivare",
+            "Notifiering när vi publicerar ny data om ditt företag",
+            "Automatisk uppdatering av er klimatdata till företagets Wikipedia-sida"
+          ],
+          "cost": "25 000 kronor / år (inkl moms)"
+        }
+      }
+    },
+    "contact": {
+      "title": "Kontakta oss",
+      "description": "Har du frågor om stöd till Klimatkollen, eller vill hitta andra sätt att bidra? Vi skulle gärna höra från dig.",
+      "action": {
+        "text": "Skicka ett mejl",
+        "link": "mailto:hej@klimatkollen.se"
+      }
+    }
+  },
+  "territoryOverview": {
+    "kicker": "Det korta svaret",
+    "averageLead": "är genomsnittet för {{metric}}.",
+    "booleanLead_one": "av totalt {{total}} {{entities}} {{verdict}}",
+    "booleanLead_other": "av totalt {{total}} {{entities}} {{verdict}}",
+    "lowerIsBetter": "Lägre är bättre",
+    "higherIsBetter": "Högre är bättre",
+    "bestList": "De starkaste resultaten på det här måttet.",
+    "worstList": "De svagaste resultaten på det här måttet.",
+    "everyTitleMunicipalities": "Alla kommuner",
+    "everyTitleRegions": "Alla län",
+    "everyDescription": "Sök, eller klicka på en kolumnrubrik för att sortera. Klicka på ett namn för att se hela sidan.",
+    "searchMunicipality": "Sök kommuner (avgränsa med kommatecken)",
+    "searchRegion": "Sök län (avgränsa med kommatecken)",
+    "showColumn": "Visa också",
+    "colMunicipality": "Kommun",
+    "colRegion": "Län",
+    "colCounty": "Län",
+    "colOnTrack": "I linje med Parisavtalet?",
+    "badgeOnTrack": "I linje",
+    "badgeOffTrack": "Inte i linje",
+    "badgeNoData": "Ingen data",
+    "showMoreRows": "Visa {{count}} till",
+    "showingMunicipalities": "Visar {{shown}} av {{total}} kommuner",
+    "showingRegions": "Visar {{shown}} av {{total}} län",
+    "noMatches": "Inga träffar.",
+    "source": "Källa:"
+  },
+  "regionalOverviewPage": {
+    "errorTitle": "Det gick inte att hämta länsinformation",
+    "errorDescription": "Försök igen senare",
+    "title": "Länsöversikt",
+    "description": "Översikt över utsläpp och omställning på länsnivå",
+    "lead": "Hur Sveriges län minskar utsläppen, och var omställningen rör sig. Välj ett mått för att jämföra dem."
+  },
+  "detailPage": {
+    "totalEmissions": "Totala utsläpp {{year}}",
+    "totalEmissionsTooltip": "Detta är de senast rapporterade utsläppen.",
+    "emissionsDevelopment": "Utsläppsutveckling",
+    "inTons": "I ton CO₂e",
+    "annualChange": "Årlig förändring",
+    "meetsParisGoal": "Klarar Parisavtalet",
+    "meetsParisOnTrack": "Utsläppen minskar tillräckligt snabbt.",
+    "meetsParisOffTrack": "Utsläppen behöver minska snabbare.",
+    "meetsParisUnknown": "Inte tillräckligt med data för att säga ännu.",
+    "changeSince2015": "Årlig utsläppsförändring sedan 2015",
+    "sectorEmissions": "Utsläppskällor",
+    "sectorEmissionsYear": "Utsläpp per sektor år {{year}}",
+    "filteredSectors": "Filtrerade sektorer",
+    "sectorChart": {
+      "clickToFilter": "Klicka för att filtrera bort",
+      "clickToShow": "Klicka för att visa"
+    },
+    "sectors": {
+      "industry": "Industri",
+      "productUse": "Produktanvändning",
+      "internationalTransport": "Utrikes transporter",
+      "agriculture": "Jordbruk",
+      "electricityAndHeating": "El och fjärrvärme",
+      "workingMachines": "Arbetsmaskiner",
+      "waste": "Avfall",
+      "ownHeating": "Uppvärmning av byggnader",
+      "transport": "Transporter"
+    },
+    "graph": {
+      "historical": "Historiskt",
+      "estimated": "Uppskattat",
+      "trend": "Trend",
+      "carbonLaw": "Parisavtalet",
+      "noData": "Inga data tillgängliga",
+      "pastPath": "Det som hänt",
+      "trendPath": "Vart dagens takt leder",
+      "parisPath": "Det Parisavtalet kräver",
+      "todayMarker": "idag",
+      "twoFuturesOvershoot": "År {{year}} ger dagens takt <0>{{factor}}</0> gånger mer utsläpp än Parisbanan.",
+      "twoFuturesOvershootMild": "År {{year}} ger dagens takt mer utsläpp än Parisbanan.",
+      "twoFuturesUndershoot": "År {{year}} ger dagens takt <0>{{factor}}</0> gånger mindre utsläpp än Parisbanan.",
+      "twoFuturesUndershootMild": "År {{year}} ger dagens takt mindre utsläpp än Parisbanan.",
+      "twoFuturesAligned": "År {{year}} ligger dagens takt i linje med Parisbanan.",
+      "planTarget2030": "Planens 2030-mål (−{{percent}} % jämfört med {{baseYear}})",
+      "planTargetNetZero": "Planens nettonollmål ({{year}})",
+      "planTargetClimateNeutral": "Planens mål om klimatneutralitet ({{year}})"
+    }
+  },
+  "municipalitiesOverviewPage": {
+    "errorTitle": "Det gick inte att hämta kommuninformation",
+    "errorDescription": "Försök igen senare",
+    "title": "Kommunöversikt",
+    "description": "Data om utsläpp och klimatomställning i kommunerna",
+    "lead": "Hur Sveriges kommuner minskar utsläppen, och var omställningen rör sig. Välj ett mått för att jämföra dem."
+  },
+  "municipalityDetailPage": {
+    "metaTitle": "Data om utsläpp och omställning",
+    "metaDescription": "Se utsläppsdata och klimatomställning för {{municipality}} kommun på Klimatkollen.",
+    "procurementScore": {
+      "high": "Ja",
+      "medium": "Kanske",
+      "low": "Nej"
+    },
+    "region": "Län",
+    "politicalRule": "Politiskt styre",
+    "politicalKSO": "Kommunstyrelsens ordförande",
+    "totalEmissionsTooltip": "Detta är de senast rapporterade utsläppen. För beräknade uppskattningar för innevarande år, se grafen Utsläppsutveckling nedan.",
+    "graph": {
+      "overview": "Översikt",
+      "sectors": "Utsläppskällor"
+    },
+    "annualChangeSince2015": "Årlig utsläppsförändring sedan 2015",
+    "reductionToMeetParis": "Utsläppsminskning för att klara Parisavtalet",
+    "cannotReduceToParis": "Klarar ej Parisavtalet",
+    "consumptionEmissionsPerCapita": "Konsumtionsutsläpp per invånare",
+    "climatePlan": "Klimatplan",
+    "noPlan": "Saknar plan",
+    "noClimatePlan": "Saknar klimatplan",
+    "climatePlanNoYear": "Plan utan angivet år",
+    "adopted": "Antagen {{year}}",
+    "procurementRequirements": "Klimatkrav i upphandlingar",
+    "sustainableTransport": "Hållbar transport",
+    "electricCarChange": "Ökning av andel elbilar",
+    "electricCarsPerChargePoint": "Elbilar per laddpunkt",
+    "noChargePoints": "Saknar laddpunkter",
+    "bicycleMetrePerCapita": "Cykelvägsmeter per invånare",
+    "climatePlanWebsiteKpis": {
+      "title": "Vad klimatplanen säger",
+      "lead": "Vad kommunens klimatplan åtar sig, och hur åtgärderna förhåller sig till de lokala utsläppen. Siffrorna beskriver plantexten — inte om den genomförs eller hur mycket den minskar utsläppen.",
+      "methodLink": "Så läser vi planerna",
+      "earlyEstimate": "Tidig uppskattning — alla åtgärder är inte kopplade till klimatteman än",
+      "guideEyebrow": "Läsguide",
+      "guideTitle": "Så läser du siffrorna tillsammans",
+      "guideLead": "Målen visar vart kommunen vill nå. Utsläppstäckning och tydlighetsgrad visar hur planens åtgärder stödjer det. Några precisa åtgärder i de sektorer som släpper ut mest kan betyda mer än en lång lista med vaga.",
+      "guide": {
+        "actionDetail": {
+          "label": "Tydlighetsgrad",
+          "body": "Hur precist planen beskriver varje aktivitetsförskjutning den siktar på (vem / vad / när / hur), bedömt på den bästa åtgärden per förskjutning. Mäter inte klimateffekt."
+        },
+        "emissionsCoverage": {
+          "label": "Utsläppstäckning",
+          "body": "Andel av de lokala utsläppen i sektorer där planen har minst 2 precisa aktivitetsförskjutningar. Visar var precisa åtgärder finns, inte hur mycket de minskar utsläppen."
+        },
+        "actionsFound": {
+          "label": "Klimatplansåtgärder",
+          "body": "Unika klimatåtgärder i planen efter att nästan likadana slagits ihop. Endast volym — fler är inte automatiskt bättre."
+        }
+      },
+      "slots": {
+        "who": "Vem",
+        "what": "Vad",
+        "when": "När",
+        "how": "Hur"
+      },
+      "actionDetailTitle": "Tydlighetsgrad",
+      "actionDetailQuestion": "Hur vagt eller tydligt beskriver planen sina aktivitetsförskjutningar?",
+      "actionDetailCaveat": "För varje förskjutning planen siktar på — som bil → cykel — bedömer vi den mest precisa åtgärden på vem / vad / när / hur. Det mäter formulering, inte ambition eller förväntade utsläppsminskningar.",
+      "actionDetailLearnMore": "Så beräknas tydlighetsgraden",
+      "actionDetailLearnMoreBody1": "Vi grupperar planens åtgärder efter aktivitetsförskjutning (från → till, t.ex. bil → cykel eller olja → fjärrvärme) och behåller den mest precisa åtgärden i varje grupp. Poängen är snittet av de bästa åtgärderna, så upprepade vaga åtgärder varken höjer eller sänker den.",
+      "actionDetailLearnMoreBody2": "Varje åtgärd kontrolleras för vem som berörs eller ansvarar, vad som ska göras, när och hur. Vad väger tyngst; saknas vad får åtgärden 0. Staplarna visar hur mycket varje del bidrar till poängen, i snitt över den bästa åtgärden per förskjutning.",
+      "actionDetailLearnMoreBody3": "Åtgärder som inte anger en förskjutning (från → till) visas i plandetaljerna men poängsätts inte här.",
+      "slotBreakdownTitle": "Poäng per vad / hur / när / vem",
+      "coverageTitle": "Matchning mellan åtgärder och utsläpp",
+      "coverageLearnMore": "Så beräknas utsläppstäckningen",
+      "coverageLearnMoreChart": "Så läser du diagrammet: andel utsläpp = sektorns andel av alla lokala utsläpp, samma som i sektordiagrammet ovan. Arbetsmaskiner och produktanvändning passar inte in i någon av de sex sektorerna, så staplarna blir tillsammans mindre än 100 %. Andel åtgärder = åtgärder kopplade till en sektor ÷ alla sektorkopplingar; en åtgärd kopplad till två sektorer räknas i båda. Täckt = minst 2 precisa förskjutningar i sektorn.",
+      "coverageLearnMoreBody1": "En sektor räknas som täckt när planen har minst 2 olika aktivitetsförskjutningar i den (från → till, t.ex. bil → cykel) där minst en åtgärd säger vad som faktiskt ska göras.",
+      "coverageLearnMoreBody2": "Utsläppen är SMHI:s territoriella utsläpp för senaste året, grupperade i sex sektorer. Utrikes flyg och sjöfart, arbetsmaskiner och produktanvändning räknas inte, eftersom de inte kan styras lokalt eller säkert kopplas till en sektor. Diagrammet ovan visar hur mycket som lämnas utanför för den här kommunen.",
+      "coverageLearnMoreBody3": "Täckningen visar var precisa åtgärder finns, inte hur mycket de minskar utsläppen. Industrin ingår, trots att stora anläggningar ofta styrs mer av EU:s utsläppshandel än av kommunen.",
+      "actionsFoundTitle": "Klimatplansåtgärder",
+      "sectors": {
+        "transport": "Transporter",
+        "industry": "Industri",
+        "afolu": "Jordbruk och markanvändning",
+        "buildings": "Byggnader",
+        "energy": "Energi",
+        "waste": "Avfall",
+        "other": "Övrigt och tvärgående"
+      },
+      "actionsCount_one": "{{count}} åtgärd",
+      "actionsCount_other": "{{count}} åtgärder",
+      "noneFound": "Inga hittade",
+      "slotMissing": "Saknas",
+      "activityShiftLabel": "Kategori av aktivitetsförskjutning",
+      "shiftCategoryNames": {
+        "TypeShift": "Typförskjutning",
+        "ResourceShift": "Resursförskjutning",
+        "UtilisationShift": "Nyttjandeförskjutning",
+        "WorkEfficiencyShift": "Arbetseffektivitetsförskjutning",
+        "ResourceEfficiencyShift": "Resurseffektivitetsförskjutning",
+        "CarbonShift": "Kolförskjutning"
+      },
+      "catalogueEyebrow": "Detaljer",
+      "catalogueTitle": "Se vad som finns i planen",
+      "catalogueSummary": "{{actions}} åtgärder i planen · {{themes}} tydligt namngivna teman vi kunde matcha",
+      "catalogueShow": "Visa detaljer",
+      "catalogueHide": "Dölj detaljer",
+      "catalogueBySector": "Åtgärder hittade per sektor",
+      "catalogueEmpty": "Inga åtgärder hittades i detta planutdrag ännu.",
+      "actionsFoundLead": "Unika klimatåtgärder i planen, efter att nästan likadana slagits ihop.",
+      "targetsTitle": "Mål i planen",
+      "targetNotAssessed": "Inte granskat än",
+      "netZeroLabel": "Nettonollmål",
+      "netZeroBy": "Nettonoll {{year}}",
+      "climateNeutralBy": "Klimatneutral {{year}}",
+      "netZeroNone": "Inget hittat",
+      "by2030Label": "Mål för 2030",
+      "by2030Value": "−{{percent}} % till 2030",
+      "by2030Base": "Jämfört med {{year}}",
+      "by2030BaseUnknown": "Basår anges inte",
+      "by2030None": "Inget hittat",
+      "enablingTag": "Möjliggörande mål",
+      "enablingHint": "Kommunen lovar att skapa förutsättningar för detta, inte att själv nå det.",
+      "alsoEnabling": "Vill också möjliggöra:",
+      "scopeOrganisation": "Gäller bara kommunens egen verksamhet",
+      "scopeConsumption": "Konsumtionsbaserade utsläpp",
+      "chartEmissionsSide": "Andel av utsläppen",
+      "chartActionsSide": "Andel av planens åtgärder",
+      "coveredBadge": "Täckt",
+      "notCoveredBadge": "Inte täckt",
+      "coverageMarkHeader": "✓",
+      "coverageMarkHint": "Täckt av konkreta åtgärder",
+      "coverageDetailEmissions": "{{percent}} av alla lokala utsläpp",
+      "coverageDetailActions_one": "{{count}} åtgärd ({{percent}} % av planens sektorkopplade åtgärder)",
+      "coverageDetailActions_other": "{{count}} åtgärder ({{percent}} % av planens sektorkopplade åtgärder)",
+      "coverageDetailCovered_one": "Ja: {{count}} precis förskjutning från → till (minst 2 krävs)",
+      "coverageDetailCovered_other": "Ja: {{count}} precisa förskjutningar från → till (minst 2 krävs)",
+      "coverageDetailNotCovered_one": "Nej: {{count}} precis förskjutning från → till (minst 2 krävs)",
+      "coverageDetailNotCovered_other": "Nej: {{count}} precisa förskjutningar från → till (minst 2 krävs)",
+      "coverageUnknown": "Inte kontrollerat än: planen lästes innan vi räknade precisa förskjutningar",
+      "coverageUnknownShort": "Inte kontrollerat än",
+      "chartUncounted": "Räknas inte: {{percent}} % av de lokala utsläppen kommer från arbetsmaskiner och produktanvändning. De passar inte in i någon av de sex sektorerna och har därför ingen stapel och ingår inte i utsläppstäckningen. Därför blir andelarna ovan tillsammans mindre än 100 %.",
+      "chartAria": "Divergerande stapeldiagram: varje sektors andel av alla lokala utsläpp till vänster och andel av planens sektorkopplade åtgärder till höger",
+      "chartNoData": "Det finns inga sektorsutsläpp för den här kommunen.",
+      "transitionsSummary_one": "Baserat på {{count}} aktivitetsförskjutning",
+      "transitionsSummary_other": "Baserat på {{count}} aktivitetsförskjutningar",
+      "transitionsTitle": "Mest precisa åtgärden per förskjutning",
+      "transitionsEmpty": "Inga aktivitetsförskjutningar (som bil → cykel) hittade i planen än.",
+      "transitionGroupSize_one": "bäst av {{count}} åtgärd",
+      "transitionGroupSize_other": "bäst av {{count}} åtgärder",
+      "transitionsShowAll": "Visa alla {{count}} förskjutningar",
+      "transitionsShowFewer": "Visa färre",
+      "transitionsShow": "Visa",
+      "transitionsHide": "Dölj"
+    }
+  },
+  "sector": {
+    "energy": {
+      "name": "Energi",
+      "title": "Energi­sektorn",
+      "industryGroups": {
+        "energy": "Energi"
+      }
+    },
+    "materials": {
+      "name": "Material",
+      "title": "Material­sektorn",
+      "industryGroups": {
+        "materials": "Material"
+      }
+    },
+    "industrials": {
+      "name": "Industri",
+      "title": "Industri­sektorn",
+      "industryGroups": {
+        "capitalGoods": "Kapitalvaror",
+        "commercialProfessionalServices": "Kommersiella och professionella tjänster",
+        "transportation": "Transport"
+      }
+    },
+    "consumerDiscretionary": {
+      "name": "Sällanköpsvaror",
+      "title": "Sällanköpsvaru­sektorn",
+      "industryGroups": {
+        "automobilesComponents": "Bilar och komponenter",
+        "consumerDurablesApparel": "Konsumentvaror och kläder",
+        "consumerServices": "Konsumenttjänster",
+        "consumerDiscretionaryDistributionRetail": "Distribution och detaljhandel för sällanköpsvaror"
+      }
+    },
+    "consumerStaples": {
+      "name": "Dagligvaror",
+      "title": "Dagligvaru­sektorn",
+      "industryGroups": {
+        "consumerStaplesDistributionRetail": "Distribution och detaljhandel för dagligvaror",
+        "foodBeverageTobacco": "Livsmedel, drycker och tobak",
+        "personalCareProducts": "Personvårdsprodukter"
+      }
+    },
+    "healthCare": {
+      "name": "Hälsovård",
+      "title": "Hälsovårds­sektorn",
+      "industryGroups": {
+        "healthCareEquipmentServices": "Medicinteknisk utrustning och vårdtjänster",
+        "pharmaceuticalsBiotechnologyLifeSciences": "Läkemedel, bioteknik och life sciences"
+      }
+    },
+    "financials": {
+      "name": "Finans",
+      "title": "Finans­sektorn",
+      "industryGroups": {
+        "banks": "Banker",
+        "financialServices": "Finansiella tjänster",
+        "insurance": "Försäkringar"
+      }
+    },
+    "informationTechnology": {
+      "name": "IT",
+      "title": "IT-sektorn",
+      "industryGroups": {
+        "softwareServices": "Programvara och tjänster",
+        "technologyHardwareEquipment": "Teknisk hårdvara och utrustning",
+        "semiconductorsSemiconductorEquipment": "Halvledare och halvledarutrustning"
+      }
+    },
+    "communicationServices": {
+      "name": "Kommunikation",
+      "title": "Kommunikations­sektorn",
+      "industryGroups": {
+        "telecommunicationServices": "Telekommunikationstjänster",
+        "mediaEntertainment": "Media och underhållning"
+      }
+    },
+    "utilities": {
+      "name": "Kraftförsörjning",
+      "title": "Kraftförsörjnings­sektorn",
+      "industryGroups": {
+        "utilities": "Kraftförsörjning"
+      }
+    },
+    "realEstate": {
+      "name": "Fastigheter",
+      "title": "Fastighets­sektorn",
+      "industryGroups": {
+        "equityRealEstateInvestmentTrustsReits": "Equity Real Estate Investment Trusts (REITs)",
+        "realEstateManagementDevelopment": "Fastighetsförvaltning och fastighetsutveckling"
+      }
+    }
+  },
+  "scope": {
+    "scope1": "Utsläpp från egna källor eller kontrollerade av organisationen.",
+    "scope2": "Indirekta utsläpp från produktion av köpt el, ånga, värme och kyla som konsumeras av organisationen.",
+    "scope3": "Indirekta utsläpp från organisationens värdekedja.",
+    "biogenic": "Biogena utsläpp är koldioxidutsläpp som uppstår från icke-fossila (sk. förnybara) källor, som tex förbränning av biobränslen eller biprodukter vid pappersmasatillverkning. Enligt GHG-protokollet redovisas dessa utsläpp separat från scope 1-3, eftersom de är aktiv del av kolets kretslopp."
+  },
+  "team": {
+    "ola": {
+      "role": "Medgrundare",
+      "description": "Opinionsbildare, medgrundare av Klimatkollen, tidigare kommunikationschef på Centerpartiet och kundansvarig på Forsman & Bodenfors."
+    },
+    "frida": {
+      "role": "Medgrundare",
+      "description": "Klimatspecialist och medgrundare till Klimatkollen. Initiativtagare till Our Kids' Climate och författare till boken \"Prata med barn om klimatet\" (Natur & Kultur). EU Climate Pact Ambassador och Climate Reality Leader."
+    },
+    "elvira": {
+      "role": "Tech Lead",
+      "description": "Tech lead och teknisk fysiker på Klimatkollen och Precisit. Lång erfarenhet av grön och cirkulär tech vid flera prisbelönta startups och del av ledarteamet på IT-konsultbyrån Precisit."
+    },
+    "christian": {
+      "role": "Tech Advisor",
+      "description": "Prisbelönt utvecklare, digital entreprenör och en av Sveriges mest inflytelserika personer inom tech. Grundare av digitala innovationsbyrån Iteam och medgrundare av Öppna skolplattformen. Talare inom AI och digital innovation och rådgivare till regeringen."
+    },
+    "kayla": {
+      "role": "Utvecklare",
+      "description": "Frontendutvecklare med passion för hållbarhet och användarvänliga digitala lösningar. Har tidigare arbetat som miljökonsult med fokus på att tolka regleringar och beräkna växthusgasutsläpp för företag."
+    },
+    "catharina": {
+      "role": "Kommunikatör",
+      "description": "Kommunikatör och filmare med fokus på klimat och hållbarhet, är med och driver Ett hållbart Lidingö, har en bakgrund som managementkonsult."
+    },
+    "elin": {
+      "role": "Utvecklare",
+      "description": "AI- och backendutvecklare med fokus på att skapa tillförlitliga och produktionsklara AI-lösningar. Har en bakgrund både som konsult och inom forskning. Hjälper Klimatkollen i arbetet med att använda AI för att tillgängliggöra klimatdata."
+    },
+    "myvi": {
+      "role": "Dataanalytiker",
+      "description": "Dataanalytiker specialiserad på att automatisera dataflöden och omvandla rådata till insikter och visualiseringar. Tidigare på Telia, AVL, KPMG, Vinnova och som biträdande professor i matematisk fysik vid Bharath Institute Of Science And Technology i Chennai, Indien."
+    }
+  },
+  "board": {
+    "ola": {
+      "role": "Styrelseleordförande",
+      "description": "Opinionsbildare, medgrundare av Klimatkollen, tidigare kommunikationschef på Centerpartiet och kundansvarig på Forsman & Bodenfors."
+    },
+    "frida": {
+      "role": "Vice styrelseordförande",
+      "description": "Klimatspecialist och medgrundare till Klimatkollen. Initiativtagare till Our Kids' Climate och författare till boken \"Prata med barn om klimatet\" (Natur & Kultur). EU Climate Pact Ambassador och Climate Reality Leader."
+    },
+    "maria": {
+      "role": "Styrelseledamot",
+      "description": "Journalist, författare, föreläsare och grundare av Klimatklubben. Utsedd till en av Sveriges 101 hållbarhetsmäktigaste 2021."
+    },
+    "carlJohan": {
+      "role": "Styrelseledamot",
+      "description": "Hållbarhetsstrateg på Diamant & Schulz, tidigare på Doings och Forsman & Bodenfors, författare till boken \"Hållbariseringen\", Årets marknadsföringsbok 2022."
+    },
+    "madeleine": {
+      "role": "Styrelseledamot",
+      "description": "Ansvarig för solparker inom Green Power Sweden, tidigare samhällspolitisk chef för WWF Sverige, styrelseledamot i Naturskyddsföreningen och politiskt sakkunnig på Miljödepartementet."
+    }
+  },
+  "emissionsBreakdown": {
+    "scope1": "Scope 1",
+    "scope2": "Scope 2",
+    "scope3": "Scope 3",
+    "title": "Fördelning av utsläpp {{year}}",
+    "tooltip": "Fördelning av utsläpp mellan olika scope enligt GHG-protokollet",
+    "unit": "ton CO₂e",
+    "scope3Categories": "Scope 3-kategorier",
+    "upstream": "Uppströms",
+    "downstream": "Nedströms",
+    "notReported": "Ej rapporterat",
+    "biogenicEmissions": "Biogena utsläpp"
+  },
+  "companies": {
+    "categories": {
+      "1": {
+        "name": "Inköpta varor och tjänster",
+        "description": "Utsläpp från produktion av varor och tjänster som köps av organisationen."
+      },
+      "2": {
+        "name": "Kapitalvaror",
+        "description": "Utsläpp från produktion av kapitalvaror som köps av organisationen."
+      },
+      "3": {
+        "name": "Bränsle- och energirelaterade aktiviteter",
+        "description": "Utsläpp från produktion av bränslen och energi som köps av organisationen, inklusive transport och distribution, som inte inkluderas i scope 2."
+      },
+      "4": {
+        "name": "Uppströms transport och distribution",
+        "description": "Utsläpp från transport och distribution av inköpta varor mellan leverantörer och/eller inom organisationen."
+      },
+      "5": {
+        "name": "Avfall genererat i verksamheten",
+        "description": "Utsläpp från behandling av avfall som genereras av organisationen."
+      },
+      "6": {
+        "name": "Tjänsteresor",
+        "description": "Utsläpp från resor i tjänsten med fordon som inte ägs av organisationen."
+      },
+      "7": {
+        "name": "Pendlingsresor",
+        "description": "Utsläpp från anställdas resor mellan hemmet och arbetsplatsen."
+      },
+      "8": {
+        "name": "Uppströms leasade tillgångar",
+        "description": "Utsläpp från verksamhet i leasade tillgångar som inte inkluderas i scope 1 och 2."
+      },
+      "9": {
+        "name": "Nedströms transport och distribution",
+        "description": "Utsläpp från transport och distribution av sålda varor mellan organisationen och kund."
+      },
+      "10": {
+        "name": "Bearbetning av sålda produkter",
+        "description": "Utsläpp från vidareförädling av sålda insatsvaror."
+      },
+      "11": {
+        "name": "Användning av sålda produkter",
+        "description": "Utsläpp från användning av sålda produkter av kunden."
+      },
+      "12": {
+        "name": "Slutbehandling av sålda produkter",
+        "description": "Utsläpp från avfallshantering av sålda produkter vid slutet av livscykeln."
+      },
+      "13": {
+        "name": "Nedströms leasade tillgångar",
+        "description": "Utsläpp från verksamhet i nedströms leasade tillgångar som inte inkluderas i scope 1 och 2."
+      },
+      "14": {
+        "name": "Franchiser",
+        "description": "Utsläpp från franchisetagares verksamhet som inte inkluderas i scope 1 och 2."
+      },
+      "15": {
+        "name": "Investeringar",
+        "description": "Utsläpp från organisationens investeringar i andra företag, samt andra finansierade utsläpp."
+      },
+      "16": {
+        "name": "Övrigt",
+        "description": "Utsläpp som inte är kopplade till de 15 Scope 3-kategorierna."
+      },
+      "statedTotal": "Redovisad total"
+    },
+    "card": {
+      "noData": "Ingen data",
+      "unknownSector": "Okänd sektor",
+      "emissions": "Utsläpp",
+      "emissionsChangeRate": "Förändringstakt",
+      "emissionsChangeRateInfo": "Förändringstakt för utsläpp jämfört med föregående rapporteringsperiod.",
+      "emissionsChangeRateInfoExtended": "Det här värdet är ovanligt högt på grund av inkonsekvent rapportering mellan de två senaste perioderna, vilket gör att procentförändringen inte speglar den faktiska utvecklingen.",
+      "meetsParis": "Är på väg att uppfylla Parisavtalet?",
+      "turnover": "Omsättning",
+      "turnoverAmount": "mdr",
+      "employees": "Anställda",
+      "companyReport": "Hållbarhetsrapport",
+      "missingReport": "Saknar report",
+      "reportYear": "Rapporterat från {{year}}",
+      "scope3Coverage": "Scope 3-rapportering",
+      "notEnoughData": "För lite data för att avgöra",
+      "reportingSince": "Rapporterat sedan",
+      "scope1": "Scope 1",
+      "scope2": "Scope 2"
+    },
+    "emissionsHistory": {
+      "noReportingPeriods": "Inga rapporteringsperioder tillgängliga",
+      "title": "Utsläppsutveckling",
+      "tooltip": "Visar de rapporterade utsläppen över tid. Klicka på en punkt för att ta bort linjen från grafen. Hovra över punkten för att se värdena för rapporteringsperioden.",
+      "unit": "I ton CO₂e",
+      "totalEmissions": "Totala utsläpp",
+      "baseYear": "Basår",
+      "baseYearInfo": "Basår syftar på ett specifikt år som väljs som referenspunkt för att jämföra framtida utsläpp mot.",
+      "total": "Totalt",
+      "approximated": "Approximerat",
+      "trend": "Trend",
+      "carbonLaw": "Parisavtalet",
+      "pastPath": "Det som hänt",
+      "trendPath": "Vart dagens takt leder",
+      "parisPath": "Det Parisavtalet kräver",
+      "todayMarker": "idag",
+      "twoFuturesOvershoot": "År {{year}} ger dagens takt <0>{{factor}}</0> gånger mer utsläpp än Parisbanan.",
+      "twoFuturesOvershootMild": "År {{year}} ger dagens takt mer utsläpp än Parisbanan.",
+      "twoFuturesUndershoot": "År {{year}} ger dagens takt <0>{{factor}}</0> gånger mindre utsläpp än Parisbanan.",
+      "twoFuturesUndershootMild": "År {{year}} ger dagens takt mindre utsläpp än Parisbanan.",
+      "twoFuturesAligned": "År {{year}} ligger dagens takt i linje med Parisbanan.",
+      "scope1": "Scope 1 - Direkta utsläpp",
+      "scope2": "Scope 2 - Indirekta utsläpp",
+      "scope3": "Scope 3 - Tillskrivna värdekedje- och produktlivscykelutsläpp",
+      "trendInfo": "Approximerat värde baseras på genomsnittlig förändring på {{percentage}} sedan {{baseYear}} för alla rapporteringsperioder",
+      "exploreStep0Description": "Detta visar utsläppsdata från före företagets basår. Medan det är historiskt intressant är dessa data ofta opålitliga för att förutsäga framtida trender eftersom företag fortfarande utvecklade sina mätmetoder och kan ha använt olika rapporteringsstandarder.",
+      "exploreStep0Label": "Historisk data (före basår)",
+      "exploreStep1Label": "Pålitlig företagsdata",
+      "exploreStep1Description": "Detta visar företagets utsläpp från deras basår till den senaste rapporteringsperioden. Denna data anses vara pålitlig och jämförbar eftersom företaget har etablerade mätmetoder och konsekventa rapporteringsstandarder.",
+      "exploreStep2Label": "Framtida trendprognos",
+      "exploreStep2Description": "Detta visar vår bästa uppskattning av hur företagets utsläpp kan förändras i framtiden, baserat på deras senaste prestation. Vi beräknar denna trend noggrant, men det är viktigt att notera att att förutsäga utsläpp är utmanande - företag har ofta få datapunkter och utsläpp kan variera betydligt från år till år.",
+      "exploreStep3Label": "Parisavtalets målsökväg",
+      "exploreStep3Description": "Denna gröna linje visar utsläppsminskningssökvägen som behövs för att uppnå Parisavtalets mål. Målet är att minska utsläppen med cirka 11,7% varje år, vilket betyder ungefär halvera utsläppen var 5-6:e år. Detta är den globala standarden för klimatåtgärder.",
+      "exploreStep4Label": "2050-jämförelse",
+      "exploreStep4Description": "Detta steg visar var företagets trendlinje och Paris-målsökvägen hamnar 2050. Medan ett företag bara kan vara något över eller under målet 2050 kommer nästa steg att visa varför den kumulativa effekten över många år är det som verkligen betyder något.",
+      "exploreStep5Label": "Kumulativ påverkan",
+      "exploreStep5Description": "Detta steg avslöjar den verkliga historien: det handlar inte bara om var vi hamnar 2050, utan om de totala utsläppen under hela resan. Tänk på det som ett bankkonto - små skillnader i utgifter varje månad lägger till stora skillnader över åren. De skuggade områdena visar de totala utsläppens 'skuld' eller 'besparingar' jämfört med Paris-målet.",
+      "trendExplanationFallback": "Denna trendlinje visar vår bästa uppskattning av framtida utsläpp baserat på företagets senaste prestation. Vi använder statistiska metoder för att beräkna detta, men förutsägelser blir mindre säkra ju längre in i framtiden vi tittar.",
+      "exploreBackButton": "Tillbaka",
+      "exploreNextButton": "Nästa",
+      "exploreExitButton": "Avsluta",
+      "baseYearLabel": "Basår",
+      "underParisTarget": "under Paris-målet",
+      "overParisTarget": "över Paris-målet",
+      "parisAlignedPathLabel": "Uppskattade utsläpp för Paris-anpassad sökväg",
+      "companyEmissionsLabel": "Uppskattade företagsutsläpp",
+      "budgetStatusLabel": "Budgetstatus",
+      "underBudget": "Under budget",
+      "overBudget": "Över budget",
+      "cumulativePeriod": "2025-2050 kumulativt",
+      "totalEmissionsSaved": "totala utsläpp sparade jämfört med Paris-målet",
+      "totalEmissionsExcess": "totala utsläpp i överskott jämfört med Paris-målet"
+    },
+    "turnoverEmissionsHistory": {
+      "title": "Utsläppsintensitet",
+      "tooltip": "Utsläppsintensitet är utsläpp delat med omsättning (t CO₂e per miljon). Jämför två år — lägre är bättre. Intensiteten minskar när utsläppen faller snabbare än omsättningen växer, eller när utsläppen minskar samtidigt som omsättningen ökar.",
+      "unit": "Utsläpp i ton CO₂e · Omsättning i företagets valuta",
+      "intensityPanel": {
+        "intensityUnit": "t CO₂e per miljon i omsättning",
+        "question": "Har utsläppsintensiteten minskat?",
+        "verdictStableLabel": "Oförändrad",
+        "intensityChange": "Intensitet",
+        "emissionsLabel": "Utsläpp",
+        "turnoverLabel": "Omsättning",
+        "periodBaseYearNote": "Basår jämfört med senast rapporterade året med utsläpps- och omsättningsdata. Lägre är bättre.",
+        "periodFirstYearNote": "Första året med utsläpps- och omsättningsdata, jämfört med senast rapporterade året. Lägre är bättre.",
+        "verdictYes": "Utsläppsintensiteten har minskat. Företaget släpper ut mindre per omsatt krona än tidigare.",
+        "verdictNoRed": "Utsläppsintensiteten har ökat. Företaget släpper ut mer per omsatt krona än tidigare.",
+        "verdictNoYellow": "Utsläppsintensiteten har legat ungefär oförändrad. Företaget släpper ut ungefär lika mycket per omsatt krona som tidigare."
+      }
+    },
+    "list": {
+      "error": {
+        "fetchingCompanyInfo": "Det gick inte att hämta företagsinformation",
+        "tryAgainLater": "Försök igen senare"
+      },
+      "dataSelector": {
+        "label": "Välj datapunkt"
+      },
+      "kpis": {
+        "meetsParis": {
+          "label": "Parisavtalet",
+          "description": "Utsläppstrend jämfört med Parisavtalet",
+          "detailedDescription": "Vilka företag är på väg att klara Parisavtalet?",
+          "source": "Klimatkollen Analys",
+          "nullValues": "Okänt",
+          "booleanLabels": {
+            "true": "Klarar Parisavtalet",
+            "false": "Missar Parisavtalet"
+          }
+        },
+        "emissionsChangeFromBaseYear": {
+          "label": "Utsläppsförändring",
+          "description": "Förändring i utsläpp från basår till senaste rapporteringsår. Endast företag med jämförbara utsläppsdata rankas.",
+          "detailedDescription": "Procentuell förändring i totala utsläpp från företagets basår till senaste rapporteringsår. Rankningen omfattar endast företag med definierat basår, giltiga basårsutsläpp och minst ett senare rapporteringsår med jämförbar data.",
+          "source": "Företagsrapporteringsdata",
+          "nullValues": "Ej jämförbar"
+        },
+        "trendSlope": {
+          "label": "Utsläppstrend",
+          "description": "Beräknad årlig förändring från LAD-trendlinje",
+          "detailedDescription": "Lutning av Least Absolute Deviations-trendlinjen anpassad till rapporterade utsläpp.",
+          "source": "Klimatkollen Analys",
+          "nullValues": "Otillräcklig data"
+        }
+      },
+      "insights": {
+        "noData": {
+          "company": "Ingen företagsdata tillgänglig",
+          "metric": "Ingen data tillgänglig för {{metric}}"
+        },
+        "keyStatistics": {
+          "average": "Genomsnitt:"
+        },
+        "distribution": {
+          "title": "Fördelning",
+          "subtitle": "Visar hur företagen sprider sig längs skalan för vald indikator. Blå staplar betyder bättre resultat, rosa sämre, och den streckade linjen markerar genomsnittet."
+        }
+      },
+      "sort": {
+        "placeholder": "Sortera efter",
+        "emissions": "Utsläpp",
+        "turnover": "Omsättning",
+        "employees": "Antal anställda",
+        "name": "Företagsnamn"
+      },
+      "company": {
+        "turnover": "Omsättning",
+        "employees": "Anställda",
+        "emissions": "Utsläpp",
+        "readAnnualReport": "Läs årsredovisning"
+      }
+    },
+    "overview": {
+      "unknownSector": "Okänd sektor",
+      "unknownIndustryGroup": "Okänd branschgrupp",
+      "sector": "Sektor",
+      "industryGroup": "Branschgrupp",
+      "selectYear": "Välj år",
+      "latestYear": "Senaste året",
+      "totalEmissions": "Rapporterade utsläpp",
+      "tonsCO2e": "ton CO₂e",
+      "changeSinceLastYear": "Förändring sedan föregående år",
+      "onTrackToMeetParis": "På väg att klara Parisavtalet",
+      "noData": "Ingen data",
+      "turnover": "Omsättning",
+      "employees": "Anställda",
+      "notReported": "Ej tillgänglig",
+      "readAnnualReport": "Läs årsredovisning",
+      "readMore": "Läs mer",
+      "readLess": "Läs mindre",
+      "aiGeneratedData": "Innehåller AI-extraherade värden. För att läsa mer, besök vår sida om Källor och metoder.",
+      "billion": "mdr",
+      "million": "milj",
+      "financialsTooltip": "Finansierade utsläpp rapporteras ofta med fördröjning, eftersom de ofta baseras på föregående års data från de bolag som ingår i investeringen. Vi visar utsläppsdata i scope 3 kategori 15 det år det rapporteras publikt i årsredovisningen, även om det ibland anges att datan i denna kategori är från ett tidigare år."
+    },
+    "sectionedCompanyList": {
+      "otherCompanies": "Övriga företag",
+      "companies": "företag"
+    },
+    "scope3Chart": {
+      "category": "Kategori",
+      "tonsCO2e": "ton CO₂e",
+      "clickToFilter": "Klicka för att filtrera bort",
+      "clickToShow": "Klicka för att visa",
+      "resetAll": "Återställ alla",
+      "showingCategories": "Visar {{shown}} av {{total}} kategorier. Gömda kategorier:"
+    },
+    "scope3Data": {
+      "categories": "Scope 3-kategorier",
+      "selectYear": "Välj år",
+      "latestYear": "Senaste året",
+      "visualisation": "Visualisering",
+      "data": "Data",
+      "historicalDevelopment": "Historisk utveckling",
+      "ofTotal": "Andel av total",
+      "followOnDescription": "Utforska den fulla Scope 3-kategoriuppdelningen nedan — en djupare bild av var utsläppen i värdekedjan kommer ifrån."
+    },
+    "scopeReportingList": {
+      "category": "Kategori"
+    },
+    "sectorComparison": {
+      "sectorUnknown": "Okänd sektor",
+      "emissionsReduction": "Utsläppsminskning",
+      "reportingYears": "Rapporterade år",
+      "reportedCategories": "Rapporterade scope 3-kategorier",
+      "comparisonIn": "Jämförelse inom {{sectorName}}"
+    },
+    "tooltip": {
+      "noDataAvailable": "Ingen data tillgänglig",
+      "tonsCO2e": "tCO₂e",
+      "trend": "Trend:",
+      "increasing": "↗ Ökar",
+      "decreasing": "↘ Minskar"
+    },
+    "logoDevDialog": {
+      "title": "Generera logo.dev URL",
+      "domain": "Domän",
+      "theme": "Tema",
+      "themeOptions": {
+        "auto": "Automatiskt (standard)",
+        "light": "Ljust",
+        "dark": "Mörkt"
+      },
+      "generate": "Generera"
+    },
+    "understandingEmissions": {
+      "title": "Förstå utsläppen",
+      "subtitle": "Se hur {{companyName}}s rapporterade klimatavtryck för {{year}} fördelas mellan egna verksamheter och värdekedjan, och vad varje scope betyder.",
+      "notReported": "Ej rapporterat",
+      "breakdownAria": "Andel av rapporterade utsläpp: egna verksamheter kontra värdekedjan",
+      "tabs": {
+        "overview": "Helhetsbilden",
+        "scope1": "Scope 1",
+        "scope2": "Scope 2",
+        "scope3": "Scope 3"
+      },
+      "overview": {
+        "headline": "Egna verksamheter kontra värdekedjan",
+        "body": "År {{year}} rapporterade {{companyName}} totala växthusgasutsläpp på {{total}}. Ungefär {{ownShare}} % kom från egna verksamheter (scope 1 och 2), medan {{valueChainShare}} % kom från värdekedjan (scope 3).",
+        "bulletOwn": "Egna verksamheter (scope 1 och 2): Direkta utsläpp från källor som företaget äger eller kontrollerar, till exempel anläggningar och företagsfordon (scope 1), samt indirekta utsläpp från köpt el, värme, kyla och ånga (scope 2).",
+        "bulletValueChain": "Värdekedjan (scope 3): Övriga indirekta utsläpp kopplade till företagets verksamhet, inklusive inköpta varor och tjänster, transporter, affärsresor, anställdas pendling, investeringar och andra aktiviteter uppströms och nedströms.",
+        "bulletScopes": "Scope 1, 2 och 3 definieras av GHG-protokollet, det internationellt erkända ramverket för att mäta och rapportera växthusgasutsläpp. Utforska flikarna för att se hur varje scope bidrar till {{companyName}}s klimatavtryck.",
+        "bodyOwnOnly": "År {{year}} rapporterade {{companyName}} totala växthusgasutsläpp på {{total}}. Egna verksamheter (scope 1 och 2) summerar till {{ownValue}}. Scope 3 (värdekedjan) är inte rapporterat för året, så vi kan inte visa den fulla uppdelningen mellan egna verksamheter och värdekedjan.",
+        "bodyValueChainOnly": "År {{year}} rapporterade {{companyName}} totala växthusgasutsläpp på {{total}}. Värdekedjan (scope 3) är {{valueChainValue}}. Egna verksamheter (scope 1 och 2) är inte rapporterade för året, så vi kan inte visa den fulla uppdelningen mellan egna verksamheter och värdekedjan.",
+        "industryNote": "Den skillnaden hjälper till att förklara varför utsläppsprofiler kan skilja sig kraftigt mellan branscher. Stålbolag genererar till exempel ofta stora direkta utsläpp från produktionen, medan modeföretag typiskt har en större andel utsläpp kopplade till leverantörer och produktanvändning.",
+        "scope2MethodNote": "Obs om scope 2: siffrorna baseras i första hand på marknadsbaserad metod (som speglar köpt förnybar el och liknande instrument). Om marknadsbaserad data saknas använder vi platsbaserad metod i stället. Valet kan förändra scope 2, och därmed egna verksamheter, kraftigt."
+      },
+      "scope1": {
+        "headline": "Direkta utsläpp som företaget skapar",
+        "body": "Scope 1 täcker direkta växthusgasutsläpp från källor som {{companyName}} äger eller kontrollerar, till exempel anläggningar och företagsfordon. År {{year}} är den siffran {{value}}.",
+        "examples": "Typiska exempel är bränsle i företagsfordon, pannor eller ugnar på företagets anläggningar och tillverkningsprocesser som släpper ut växthusgaser på plats.",
+        "bodyNotReported": "{{companyName}} rapporterade inte scope 1 för {{year}}."
+      },
+      "scope2": {
+        "headline": "Utsläpp från köpt energi",
+        "body": "Scope 2 täcker indirekta utsläpp från köpt el, värme, kyla och ånga som {{companyName}} använder. År {{year}} är den siffran {{value}}.",
+        "examples": "Utsläppen sker hos kraftverket eller energileverantören i stället för på plats, men räknas ändå som egna verksamheter. Klimatkollen använder i första hand marknadsbaserad scope 2 (som speglar köp av förnybar el och liknande instrument); om den saknas faller vi tillbaka på platsbaserad scope 2. Vilken metod som finns tillgänglig kan förändra den här siffran kraftigt.",
+        "bodyNotReported": "{{companyName}} rapporterade inte scope 2 för {{year}}."
+      },
+      "scope3": {
+        "headline": "Den bredare värdekedjan",
+        "body": "Scope 3 täcker övriga indirekta utsläpp kopplade till {{companyName}}s verksamhet i värdekedjan. År {{year}} är det rapporterade Scope 3-totalet {{value}}.",
+        "driversTitle": "Största rapporterade Scope 3-drivkrafter",
+        "driversHint": "Det här är de största kategorierna företaget rapporterat. Längre ner på sidan finns den fulla interaktiva uppdelningen.",
+        "noCategories": "Det här företaget har inte publicerat någon Scope 3-kategoriuppdelning för året, så vi kan bara visa Scope 3-totalen.",
+        "bodyNotReported": "{{companyName}} rapporterade inte Scope 3 för {{year}}.",
+        "examples": "Det inkluderar inköpta varor och tjänster, transporter, affärsresor, anställdas pendling, investeringar och andra aktiviteter uppströms och nedströms."
+      },
+      "groups": {
+        "own": "Egna verksamheter",
+        "valueChain": "Värdekedjan"
+      },
+      "reported": "Rapporterat"
+    }
+  },
+  "nation": {
+    "detailPage": {
+      "regions": "Utforska Sveriges län"
+    },
+    "story": {
+      "unit": {
+        "mton": "Mton",
+        "mtonCo2e": "Mton CO₂e",
+        "millionTon": "miljoner ton",
+        "millionTco2e": "miljoner ton CO₂e"
+      },
+      "intro": {
+        "eyebrow": "Valet 2026",
+        "title": "Sveriges utsläpp",
+        "paragraph1": "Vi får ofta höra att Sveriges utsläpp är små och har minskat med en tredjedel, samtidigt som ekonomin har fördubblats. Men stämmer det verkligen? Låt oss titta på det.",
+        "usualLabel": "Det vi ofta hör om",
+        "fullLabel": "Sveriges egentliga utsläpp",
+        "previewRatio": "större än det vi brukar prata om"
+      },
+      "scrollHint": {
+        "scroll": "Scrolla",
+        "scrollDesktop": "Scrolla · PgUp/PgDn",
+        "swipe": "Svep",
+        "label": "Scrolla nedåt till nästa del av berättelsen"
+      },
+      "chapters": {
+        "intro": "Intro",
+        "journey": "Löken",
+        "interlude": "Perspektiv",
+        "stacked": "Historik",
+        "bathtubBridge": "Ackumulation",
+        "bathtub": "Badkaret",
+        "conclusion": "Slutsats"
+      },
+      "nav": {
+        "skipChapter": "Hoppa till nästa del",
+        "keyboardHint": "↑↓ eller PgUp/PgDn för att byta scen",
+        "freeScrollCue": "Scrolla fritt här nere",
+        "previousSection": "Föregående del",
+        "chaptersLabel": "Delar av berättelsen",
+        "onboardingDesktop": "Scrolla för att gå vidare i berättelsen, ett steg i taget.",
+        "onboardingMobile": "Svep för att gå vidare i berättelsen, ett steg i taget.",
+        "dismiss": "Okej"
+      },
+      "journey": {
+        "dataYear": "Siffran avser miljoner ton (Mton) CO₂e och år {{year}}.",
+        "dataYearShort": "Mton CO₂e, {{year}}",
+        "stepCounter": "Lager {{current}} av {{total}}",
+        "totalLabel": "Totalt",
+        "step1": {
+          "label": "Territoriella utsläpp",
+          "text": "Vi börjar med de territoriella utsläppen – det vanligaste måttet som används för att följa upp klimatmålen. Det är fossila utsläpp inom Sveriges gränser. Här ingår bland annat utsläpp från industrin, transporter, jordbruk, uppvärmning och avfall."
+        },
+        "step2": {
+          "label": "Produktionsbaserade utsläpp",
+          "text": "Med produktionsbaserade utsläpp menas utsläpp från den svenska ekonomin. Det är ungefär likvärdigt med de territoriella utsläppen, men omfattar också utsläpp från svenska rederier och flygbolag utomlands."
+        },
+        "step3": {
+          "label": "Konsumtionsbaserade utsläpp utomlands",
+          "text": "Svenskar orsakar också utsläpp utomlands genom vår konsumtion. Här inkluderas utsläpp från tillverkning och transport av importerade varor för svensk hushållskonsumtion, offentlig verksamhet och investeringar. Utsläpp från varor som produceras i Sverige och exporteras till andra länder räknas bort."
+        },
+        "step4": {
+          "label": "Privat e-handel",
+          "text": "Vi har också satt siffror på utsläppen från privat e-handelsimport, exempelvis från prylar vi klickar hem från Amazon och Shein. Dessa utsläpp ingår idag inte i den offentliga statistiken och adderar ytterligare 326 000 ton, motsvarande utsläppen i Gävle kommun 2024 (328 000 ton)."
+        },
+        "step5": {
+          "label": "Biogena utsläpp",
+          "text": "Till sist, biogena koldioxidutsläpp frigörs när trä och annat biologiskt material förbränns. Även om en stor del av detta ändå skulle förmultna och avge koldioxid, så sker utsläppen vid förbränning här och nu – och får en direkt klimatpåverkan. Koldioxiden kan tas upp igen, exempelvis när nya träd planteras. Det kan dock ta flera decennier för ny skog att binda samma mängd koldioxid."
+        }
+      },
+      "bathtub": {
+        "eyebrow": "Badkarseffekten",
+        "text": "Våra utsläpp av växthusgaser stannar kvar i atmosfären och ansamlas över tid. Som ett badkar, där vattnet fylls på och nivån stiger tills kranen dras åt. Sverige närmar sig gränsen då vi släppt ut mer än vi kan, för att klara Parisavtalet.",
+        "scrollCta": "Hur många ton har det blivit sedan 1990?",
+        "swipeCta": "Hur många ton har det blivit sedan 1990?",
+        "baselineCaption": "{{year}} var utsläppen {{value}} Mton CO₂e",
+        "rangeCaption": "{{fromYear}}–{{toYear}} tillkom {{value}} Mton CO₂e"
+      },
+      "graph": {
+        "territorialFossil": "Territoriella",
+        "productionBased": "Produktionsbaserade utsläpp",
+        "productionBeyondTerritorial": "Svenska rederier och flygbolag utomlands",
+        "biogenic": "Biogena",
+        "consumptionAbroad": "Konsumtionsbaserade utomlands"
+      },
+      "interlude": {
+        "title": "Den vanliga bilden av Sveriges utsläpp är ofullständig",
+        "body": "Genom att inkludera alla utsläpp som Sverige kan påverka får vi en mer heltäckande bild.",
+        "body2": "Men hur har det gått med utsläppen över tid?",
+        "stat": "Den fulla bilden är {{ratio}}× större: {{combined}} mot {{territorial}} territoriellt"
+      },
+      "stacked": {
+        "layerCounter": "Steg {{current}} av {{total}}",
+        "title": "Sveriges årliga utsläpp sedan 1990",
+        "layerCaption1": "Först har vi de territoriella utsläppen – alltså fossila utsläpp inom Sveriges gränser",
+        "layerCaption2": "Nu lägger vi till utsläpp från svenska rederier och flygbolag utomlands, tillsammans med de territoriella får vi då de produktionsbaserade utsläppen",
+        "layerCaption3": "Sedan lägger vi till de konsumtionsbaserade utsläppen utomlands, inklusive privat e-handelsimport.",
+        "layerCaption4": "Och slutligen de biogena utsläppen för att ge hela bilden.",
+        "scrubHint": "Svep över grafen för att se värden per år"
+      },
+      "bathtubBridge": {
+        "title": "Vissa utsläpp har minskat, andra har ökat. Sammantaget går utsläppsminskningarna för långsamt ner mot noll.",
+        "body": "Men årlig statistik döljer också en viktig detalj: utsläppen ackumuleras över tid i atmosfären."
+      },
+      "conclusion": {
+        "title": "Sveriges utsläpp är större än vad vi tror, de minskar för långsamt och våra ackumulerade utsläpp är stora",
+        "usualLabel": "Det vi vanligtvis diskuterar",
+        "fullLabel": "Sveriges egentliga utsläpp",
+        "since1990": "sedan 1990",
+        "methodologyLink": "Läs mer om hur vi räknar på Sveriges utsläpp",
+        "ctaLead": "Vill du gräva vidare i siffrorna?",
+        "ctaNation": "Utforska Sveriges data",
+        "ctaMunicipalities": "Hur ser det ut där du bor?",
+        "ctaRegions": "Hur ser det ut i ditt län?",
+        "shareCta": "Dela gärna vidare i dina sociala kanaler",
+        "shareText": "En berättelse om Sveriges utsläpp inför valet 2026 – från territoriella siffror till hela bilden.",
+        "shareNative": "Dela sidan",
+        "shareFacebook": "Dela på Facebook",
+        "shareLinkedIn": "Dela på LinkedIn",
+        "shareX": "Dela på X",
+        "shareBluesky": "Dela på Bluesky",
+        "copyLink": "Kopiera länk",
+        "linkCopied": "Länk kopierad!",
+        "recap": {
+          "onionHeadline": "Sveriges totala utsläpp {{year}}",
+          "chartHeadline": "Sveriges årliga utsläpp sedan 1990",
+          "bathtubHeadline": "Sveriges ackumulerade utsläpp sedan 1990",
+          "expandLabel": "Förstora: {{headline}}",
+          "expandHintClick": "Klicka för att förstora",
+          "expandHintTap": "Tryck för att förstora",
+          "closeLabel": "Stäng"
+        }
+      }
+    }
+  },
+  "mapControls": {
+    "zoomIn": "Zooma in",
+    "zoomOut": "Zooma ut",
+    "reset": "Återställ"
+  },
+  "regions": {
+    "detailPage": {
+      "municipalities": "Kommuner"
+    },
+    "map": {
+      "legend": {
+        "null": "Saknar data"
+      }
+    },
+    "kpis": {
+      "emissions": {
+        "label": "Totala utsläpp",
+        "description": "Länens totala utsläpp",
+        "detailedDescription": "De totala utsläppen av CO₂e för länet",
+        "source": "Nationella emissionsdatabasen"
+      }
+    },
+    "list": {
+      "dataSelector": {
+        "label": "Välj datapunkt",
+        "tooltips": {
+          "higherBetter": "Bättre",
+          "lowerBetter": "Bättre"
+        }
+      },
+      "kpis": {
+        "historicalEmissionChangePercent": {
+          "label": "Utsläppen",
+          "description": "Historisk förändring av utsläpp",
+          "detailedDescription": "Genomsnittlig årlig procentuell förändring av växthusgasutsläppen i Sveriges län sedan Parisavtalet år 2015.",
+          "source": "Nationella emissionsdatabasen",
+          "nullValues": "Saknar data"
+        },
+        "meetsParis": {
+          "label": "Parisavtalet",
+          "description": "Utsläppstrend jämfört med Parisavtalet",
+          "detailedDescription": "Vilka län är på väg att klara Parisavtalet?",
+          "source": "Nationella emissionsdatabasen",
+          "booleanLabels": {
+            "true": "Klarar Parisavtalet",
+            "false": "Missar Parisavtalet"
+          },
+          "nullValues": "Okänt",
+          "aboveString": "är på väg att klara Parisavtalet",
+          "belowString": "är på väg att missa Parisavtalet"
+        },
+        "planActionDetail": {
+          "label": "Klimatplantydlighet",
+          "description": "Hur precist planerna beskriver sina aktivitetsförskjutningar",
+          "detailedDescription": "Genomsnittlig klimatplantydlighet för länets kommuner med en analyserad plan. Varje kommuns poäng är snittet av den mest precisa åtgärden per aktivitetsförskjutning (0–100). Mäter formulering, inte ambition eller effekt.",
+          "source": "Klimatkollens klimatplansutdrag (Validate)",
+          "nullValues": "Inget utdrag ännu"
+        },
+        "emissionsCoverage": {
+          "label": "Utsläppstäckning",
+          "description": "Andel av de lokala utsläppen i sektorer med precisa åtgärder i planen",
+          "detailedDescription": "Snitt av länets kommuners utsläppstäckning: andelen av varje kommuns territoriella utsläpp i sektorer där planen har minst 2 precisa aktivitetsförskjutningar. Visar var precisa åtgärder finns, inte hur mycket de minskar utsläppen.",
+          "source": "Klimatkollens klimatplansutdrag (Validate)",
+          "nullValues": "Inget utdrag eller utsläppsdata ännu"
+        },
+        "actionsFound": {
+          "label": "Klimatplansåtgärder",
+          "description": "Unika klimatrelaterade åtgärder i planutdraget",
+          "detailedDescription": "Totalt antal unika klimatåtgärder i länets analyserade planer, efter att nästan likadana slagits ihop. Endast volym — fler är inte automatiskt bättre.",
+          "source": "Klimatkollens klimatplansutdrag (Validate)",
+          "nullValues": "Inget utdrag ännu"
+        }
+      },
+      "insights": {
+        "distribution": {
+          "title": "Fördelning",
+          "subtitle": "Visar hur länen sprider sig längs skalan för vald indikator. Blå staplar betyder bättre resultat, rosa sämre, och den streckade linjen markerar genomsnittet."
+        }
+      }
+    }
+  },
+  "municipalities": {
+    "name": "Namn",
+    "card": {
+      "meetsParis": "Är på väg att klara Parisavtalet?",
+      "yes": "Ja",
+      "no": "Nej",
+      "emissionRanking": "UTSLÄPPSRANKING",
+      "emission": "Utsläpp {{year}}",
+      "emissionInfo": "Kommunens utsläpp av CO₂e för år {{year}}.",
+      "changeRate": "Förändringstakt",
+      "changeRateInfo": "Förändringstakt för utsläppen sedan Parisavtalet tecknades 2015.",
+      "climatePlan": "Klimatplan",
+      "climatePlanAdopted": "Klimatplan antagen",
+      "noPlan": "Saknar plan",
+      "adopted": "Antagen {{year}}"
+    },
+    "graph": {
+      "noData": "Inga data tillgängliga",
+      "gap": "Gap",
+      "approximated": "Uppskattat totalt",
+      "estimated": "Uppskattat",
+      "trend": "Trend",
+      "carbonLaw": "Parisavtalet",
+      "unit": "ton CO₂e",
+      "total": "Totalt",
+      "year": "År",
+      "estimatedValue": "Utsläppsvärdet är uppskattat",
+      "overview": "Översikt",
+      "sectors": "Utsläppskällor"
+    },
+    "map": {
+      "legend": {
+        "null": "Saknar data"
+      }
+    },
+    "list": {
+      "source": "Källa:",
+      "dataSelector": {
+        "label": "Välj datapunkt",
+        "tooltips": {
+          "higherBetter": "Bättre",
+          "lowerBetter": "Bättre"
+        }
+      },
+      "kpis": {
+        "meetsParisGoal": {
+          "label": "Parisavtalet",
+          "description": "Utsläppstrend jämfört med Parisavtalet",
+          "detailedDescription": "Vilka kommuner är på väg att klara Parisavtalet?",
+          "source": "Nationella emissionsdatabasen",
+          "booleanLabels": {
+            "true": "Klarar Parisavtalet",
+            "false": "Missar Parisavtalet"
+          },
+          "aboveString": "är på väg att klara Parisavtalet",
+          "belowString": "är på väg att missa Parisavtalet"
+        },
+        "historicalEmissionChangePercent": {
+          "label": "Utsläppen",
+          "description": "Historisk förändring av utsläpp",
+          "detailedDescription": "Genomsnittlig årlig procentuell förändring av växthusgasutsläppen sedan Parisavtalet år 2015.",
+          "source": "Nationella emissionsdatabasen"
+        },
+        "electricCarChangePercent": {
+          "label": "Elbilarna",
+          "description": "Förändring i andel elbilar",
+          "detailedDescription": "Ökningstakten i kommunerna för andel nyregistrerade laddbara bilar 2015–2025, angivet i procentenheter per år.",
+          "source": "Trafikanalys"
+        },
+        "totalConsumptionEmission": {
+          "label": "Konsumtionen",
+          "description": "Konsumtionsutsläpp per invånare",
+          "detailedDescription": "Hushållens konsumtionsutsläpp (CO₂e) i ton per invånare och kommun år 2023. År 2050 ska utsläppen vara högst 1 ton per person och år för att ligga i linje med Parisavtalet",
+          "source": "Stockholm Environment Institute (2025), Konsumtionskompassen. Licens: CC BY-NC-ND 4.0."
+        },
+        "electricVehiclePerChargePoints": {
+          "label": "Laddarna",
+          "description": "Antal elbilar per laddningspunkt",
+          "detailedDescription": "Antal elbilar per publik laddningspunkt per kommun år 2025. Ju färre bilar per laddningspunkt desto bättre, god infrastruktur gynnar ökad elbilskonsumtion",
+          "source": "Power Circle",
+          "nullValues": "Saknar laddpunkter",
+          "missingCount_one": "{{count}} kommun saknar laddpunkter",
+          "missingCount_other": "{{count}} kommuner saknar laddpunkter"
+        },
+        "bicycleMetrePerCapita": {
+          "label": "Cyklarna",
+          "description": "Meter cykelväg per invånare",
+          "detailedDescription": "Antal meter cykelväg per invånare per kommun år 2025. Ju längre desto bättre, god infrastruktur gynnar ökad cykling",
+          "source0": "Nationella Vägdatabasen",
+          "source1": "SCB"
+        },
+        "climatePlan": {
+          "label": "Klimatplanerna",
+          "description": "Har en aktuell klimatplan",
+          "detailedDescription": "Vilka kommuner har en aktuell klimatplan?",
+          "source": "Klimatkollens register över kommunala klimatplaner (redigeras i Validate → Kommuner)",
+          "booleanLabels": {
+            "true": "Har klimatplan",
+            "false": "Saknar klimatplan"
+          },
+          "hasPlanSince": "Antog klimatplan {{year}}",
+          "aboveString": "har en klimatplan",
+          "belowString": "saknar en klimatplan"
+        },
+        "planActionDetail": {
+          "label": "Klimatplantydlighet",
+          "description": "Hur precist planen beskriver sina aktivitetsförskjutningar",
+          "detailedDescription": "För varje aktivitetsförskjutning i planen (t.ex. bil → cykel) bedöms den mest precisa åtgärden på vem / vad / när / hur; siffran är snittet över förskjutningarna (0–100). Mäter formulering, inte ambition eller effekt.",
+          "source": "Klimatkollens klimatplansutdrag (Validate)",
+          "nullValues": "Inget utdrag ännu"
+        },
+        "emissionsCoverage": {
+          "label": "Utsläppstäckning",
+          "description": "Andel av de lokala utsläppen i sektorer med precisa åtgärder i planen",
+          "detailedDescription": "Andelen av kommunens territoriella utsläpp (senaste året, sex sektorer) i sektorer där planen har minst 2 precisa aktivitetsförskjutningar: förskjutningar där minst en åtgärd säger vad som faktiskt ska göras. Utrikes transporter, arbetsmaskiner och produktanvändning räknas inte. Visar var precisa åtgärder finns, inte hur mycket de minskar utsläppen.",
+          "source": "Klimatkollens klimatplansutdrag (Validate)",
+          "nullValues": "Inget utdrag eller utsläppsdata ännu"
+        },
+        "actionsFound": {
+          "label": "Klimatplansåtgärder",
+          "description": "Unika klimatrelaterade åtgärder i planutdraget",
+          "detailedDescription": "Unika klimatåtgärder i planen efter att nästan likadana slagits ihop. Endast volym — fler är inte automatiskt bättre.",
+          "source": "Klimatkollens klimatplansutdrag (Validate)",
+          "nullValues": "Inget utdrag ännu"
+        }
+      },
+      "insights": {
+        "noData": {
+          "municipality": "Ingen kommundata tillgänglig",
+          "metric": "Ingen data tillgänglig för {{metric}}"
+        },
+        "keyStatistics": {
+          "average": "Genomsnitt",
+          "best": "Toppen",
+          "worst": "Botten"
+        },
+        "distribution": {
+          "title": "Fördelning",
+          "subtitle": "Visar hur kommunerna sprider sig längs skalan för vald indikator. Blå staplar betyder bättre resultat, rosa sämre, och den streckade linjen markerar riksgenomsnittet.",
+          "summary": "Sammanfattning",
+          "average": "Genomsnitt",
+          "higherBetter": "Bättre",
+          "lowerBetter": "Bättre",
+          "higherWorse": "Sämre"
+        }
+      }
+    }
+  },
+  "charts": {
+    "tooltip": {
+      "noData": "Ingen data"
+    }
+  },
+  "errorPage": {
+    "title": "Fel",
+    "description": "Ett fel uppstod när din förfrågan behandlades.",
+    "serverTitle": "Serverfel",
+    "serverDescription": "Något gick fel på våra servrar. Försök igen senare eller kontakta support om problemet kvarstår.",
+    "backToHome": "Tillbaka till startsidan",
+    "tryAgain": "Försök igen"
+  },
+  "notFoundPage": {
+    "title": "Sidan hittades inte",
+    "description": "Sidan du letar efter finns inte eller har flyttats.",
+    "backToHome": "Tillbaka till startsidan"
+  },
+  "unauthorizedPage": {
+    "title": "Åtkomst Nekad",
+    "errorMessage": "Du har inte den nödvändiga behörigheten för att visa denna sida"
+  },
+  "auth": {
+    "expired": {
+      "title": "Sessionen har gått ut",
+      "message": "Din session har gått ut. Logga in igen för att fortsätta.",
+      "cancel": "Avbryt",
+      "login": "Logga in"
+    }
+  },
+  "addCompanyPage": {
+    "title": "Lägg till företag",
+    "subtitle": "Skapa ett nytt företag genom att ange ett Wikidata-ID och namn. Valfria fält kan fyllas i vid skapandet.",
+    "sections": {
+      "required": "Obligatoriskt",
+      "descriptions": "Beskrivningar",
+      "linksAndMedia": "Länkar och media",
+      "other": "Övrigt",
+      "metadata": "Metadata"
+    },
+    "fields": {
+      "wikidataId": "Wikidata-ID",
+      "name": "Företagsnamn",
+      "descriptionEn": "Beskrivning (EN)",
+      "descriptionSv": "Beskrivning (SV)",
+      "url": "Webbplats-URL",
+      "logoUrl": "Logotyp-URL",
+      "lei": "LEI",
+      "tags": "Taggar",
+      "internalComment": "Intern kommentar",
+      "metadataComment": "Kommentar",
+      "metadataSource": "Käll-URL"
+    },
+    "placeholders": {
+      "name": "Företagsnamn",
+      "lei": "Legal Entity Identifier",
+      "tags": "Taggar separerade med komma",
+      "internalComment": "Intern anteckning (visas inte offentligt)"
+    },
+    "help": {
+      "wikidataId": "Hitta ID:t på wikidata.org (t.ex. Q12345)."
+    },
+    "validation": {
+      "wikidataIdRequired": "Wikidata-ID krävs.",
+      "nameRequired": "Företagsnamn krävs."
+    },
+    "submit": "Skapa företag",
+    "submitting": "Skapar…",
+    "success": {
+      "title": "Företag skapat",
+      "description": "Företaget har skapats.",
+      "viewCompany": "Visa företagssida"
+    },
+    "error": {
+      "title": "Kunde inte skapa företag"
+    }
+  },
+  "authCallbackPage": {
+    "failed": "Autentisering misslyckades",
+    "success": {
+      "title": "Inloggad",
+      "description": "Välkommen"
+    }
+  },
+  "privacyPage": {
+    "seoTitle": "Integritetspolicy - Klimatkollen",
+    "seoDescription": "Läs om hur Klimatkollen behandlar personuppgifter och värnar om din integritet.",
+    "seoHeading": "Integritetspolicy",
+    "seoText": "Klimatkollen värnar om din personliga integritet och följer dataskyddsförordningen (GDPR).",
+    "title": "Hur Klimatkollen behandlar personuppgifter",
+    "lastUpdated": "Senast publicerad: {{date}}",
+    "responsibilityTitle": "Personuppgiftsansvar",
+    "responsibilityText": "Klimatbyrån med organisationsnummer 802537-8814 är personuppgiftsansvarig när föreningens verksamheter behandlar personuppgifter.",
+    "dataCollectionTitle": "Vilka uppgifter behandlar vi?",
+    "dataCollectionText": "De personuppgifter vi samlar in är i första hand sådana som du själv uppger (namn, adress, mobilnummer etc.) när du exempelvis skriver upp dig för vårt nyhetsbrev eller blir medlem. Du kan också vara anställd hos en samarbetspartner eller annan kontakt till Klimatbyrån, då är personuppgifterna dina kontaktuppgifter i arbetet.",
+    "whyTitle": "Varför behandlar vi personuppgifterna?",
+    "whyText1": "Vi behandlar uppgifterna för att kunna fullfölja de åtaganden som är kopplade till det syfte som uppges vid insamlingstillfället eller för samarbetet. I övrigt använder vi dina uppgifter endast för ändamål som rör Klimatbyråns egen verksamhet. Vi lämnar inte ut uppgifterna till tredje part.",
+    "whyText2": "Klimatbyrån värnar om den personliga integriteten. Att hantera personuppgifter korrekt och säkert är en prioriterad fråga för oss. De som anförtror oss sina uppgifter ska vara trygga.",
+    "whyText3": "Vi följer Dataskyddsförordningen och de andra lagar och regler som gäller på dataskyddsområdet. Du har alltid rätt att begära korrigering eller radering av dina personliga uppgifter.",
+    "contactTitle": "Kontakta Oss",
+    "contactText1": "Om du har frågor eller önskemål kring hantering av dina personuppgifter, vänligen kontakta oss."
+  },
+  "learnMorePage": {
+    "title": "Globala utsläpp",
+    "subtitle": "Varför mätning, rapportering och transparens kring utsläpp är avgörande för att uppnå verklig förändring.",
+    "impactTitle": "Förstå påverkan",
+    "impactDescription": "Varje partikel representerar miljontals ton CO₂-utsläpp. Titta hur de ackumuleras över tid, vilket visar den exponentiella tillväxten av globala utsläpp sedan den industriella revolutionen.",
+    "impactDescription2": "Denna visualisering visar hur utsläppen har ökat dramatiskt sedan 1950, med en särskilt snabb tillväxt under senare decennier.",
+    "trackingTitle": "Mätning för att hantera",
+    "trackingDescription": "Vi kan inte effektivt minska vad som inte mäts. Noggranna mätningar av utsläpp är grunden för meningsfulla klimatåtgärder.",
+    "companies": "Företag",
+    "companiesDescription": "Företagens utsläpp utgör en betydande del av världens koldioxidutsläpp. Genom att mäta utsläppen kan företag identifiera minskningsmöjligheter.",
+    "communities": "Samhällen",
+    "communitiesDescription": "Samhällen behöver förstå sina koldioxidutsläpp för att kunna implementera effektiva minskningsstrategier och hållbara metoder.",
+    "countries": "Länder",
+    "countriesDescription": "Nationell utsläppsdata är kritisk för att kunna ställa och uppnå klimatmål, samt för att kunna hålla länder ansvariga för sina åtaganden.",
+    "dataGaps": "Luckor i datan",
+    "dataGapsDescription": "Om utsläppsdata saknas eller är felaktig begränsas vår möjlighet att fatta informerade beslut och genomföra effektiva klimatåtgärder.",
+    "whyTrackingMatters": "Varför mätning är viktigt",
+    "whyTrackingMattersDescription": "Komplett utsläppsmätning är avgörande för:",
+    "trackingBenefits": [
+      "Att sätta vetenskapligt baserade minskningsmål",
+      "Att identifiera de mest effektiva minskningsstrategierna",
+      "Att övervaka framsteg över tid",
+      "Att säkerställa ansvar och transparens",
+      "Att underlätta informerade policy- och regleringsbeslut"
+    ],
+    "csrdTitle": "Framtiden för utsläppsrapportering",
+    "csrdDescription": "EU:s direktiv om företagens hållbarhetsrapportering (CSRD) innebär ett betydande steg framåt mot standardiserad och omfattande utsläppsrapportering.",
+    "currentChallenges": "Historiska rapporteringsutmaningar",
+    "currentChallengesDescription1": "Inkonsekventa metoder mellan företag och regioner",
+    "currentChallengesDescription2": "Begränsad täckning av utsläpp",
+    "currentChallengesDescription3": "Brist på standardiserade verifieringsprocesser",
+    "currentChallengesDescription4": "Svårigheter med att följa framsteg mot Parisavtalets mål",
+    "csrdImprovements": "CSRD förbättringar",
+    "csrdImprovementsDescription1": "Standardiserade rapporteringskrav inom EU",
+    "csrdImprovementsDescription2": "Komplett täckning av miljöpåverkan",
+    "csrdImprovementsDescription3": "Obligatoriskt tredjepartssäkerställande",
+    "csrdImprovementsDescription4": "Digital taggning för förbättrad dataåtkomst och transparens",
+    "parisAlignment": "Anpassning till Parisavtalet",
+    "parisAlignmentDescription": "CSRD hjälper till att spåra framsteg mot Parisavtalets mål genom:",
+    "parisAlignmentDescription1": "Att kräva detaljerade övergångsplaner",
+    "parisAlignmentDescription2": "Att kräva vetenskapligt baserade mål",
+    "parisAlignmentDescription3": "Att säkerställa konsekvent framstegsspårning",
+    "implementationTimeline": "Implementeringstidslinje",
+    "implementationSteps": [
+      "2024: Stora börsnoterade företag",
+      "2025: Stora företag som ännu inte rapporterar",
+      "2026: Börsnoterade SMF och andra företag",
+      "Gradvis expansion för att täcka fler företag"
+    ]
+  },
+  "common": {
+    "loading": "Laddar...",
+    "error": "Fel",
+    "company": "Företag",
+    "municipality": "Kommun",
+    "region": "Län"
+  },
+  "regionDetailPage": {
+    "metaDescription": "Se utsläppsdata och klimatomställning för {{region}} på Klimatkollen."
+  },
+  "nationDetailPage": {
+    "title": "Sveriges klimatomställning",
+    "description": "Nationell översikt över utsläpp och klimatomställning i Sverige jämfört med Parisavtalets mål."
+  },
+  "valet2026Page": {
+    "title": "Sveriges utsläpp",
+    "description": "En berättelse om Sveriges utsläpp inför valet 2026 – från territoriella siffror till hela bilden."
+  },
+  "globalSearch": {
+    "title": "Hitta ett företag, en kommun, ett län eller land",
+    "searchCategoryCompany": "Företag",
+    "searchCategoryCompanies": "Företag",
+    "searchCategoryMunicipality": "Kommun",
+    "searchCategoryMunicipalities": "Kommuner",
+    "searchCategoryRegion": "Län",
+    "searchCategoryRegions": "Län",
+    "searchCategoryNation": "Land",
+    "searchCategoryNations": "Länder",
+    "searchCategoryBlogPost": "Blogginlägg",
+    "searchCategoryBlogPosts": "Blogginlägg",
+    "searchCategoryPage": "Sida",
+    "placeholder": "Exempel: Alfa Laval, Göteborg, Parisavtalet",
+    "headerButtonTitle": "Sök efter data",
+    "searchDialog": {
+      "title": "Sök",
+      "description": "Sök efter företag, kommuner, län, länder eller blogginlägg",
+      "emptyText": "Börja skriva för att söka efter företag, kommuner, län, länder eller blogginlägg",
+      "loadingText": "Hämtar företag, kommuner, län, länder och blogginlägg...",
+      "shortcutTipText": "Starta sök med Ctrl+K / ⌘+K"
+    }
+  },
+  "dataGuide": {
+    "buttonFallbackTitle": "Förstå datan",
+    "selectItemPrompt": "Välj ett ämne du vill veta mer om"
+  },
+  "rankedList": {
+    "name": "Namn",
+    "search": {
+      "placeholder": "Sök..."
+    },
+    "rank": "Placering: {{rank}} av {{total}}",
+    "sort": {
+      "asc": "Sortera från lågt till högt",
+      "desc": "Sortera från högt till lågt"
+    },
+    "pagination": {
+      "previousPage": "Föregående sida",
+      "nextPage": "Nästa sida"
+    }
+  },
+  "rankedInsights": {
+    "belowAverage": "{{entityPlural}} under genomsnittet",
+    "aboveAverage": "{{entityPlural}} över genomsnittet",
+    "titleBest": "Topp {{nrOfEntities}} {{entityPlural}}",
+    "titleTop": "Bästa {{nrOfEntities}} {{entityPlural}}",
+    "titleWorst": "Botten {{nrOfEntities}} {{entityPlural}}"
+  },
+  "chartLegend": {
+    "clickToFilterOut": "Klicka för att filtrera bort",
+    "scrollToSeeMore": "Scrolla för att se mer"
+  },
+  "trendAnalysis": {
+    "insufficientData": "Ingen trendlinje visas på grund av otillräcklig data ({{dataPoints}} punkter). Behöver minst 2 datapunkter för att bygga tillförlitlig trend.",
+    "insufficientDataSinceBaseYear": "Ingen trendlinje visas på grund av otillräcklig data sedan basåret {{baseYear}} ({{dataPoints}} användbara punkter). Behöver minst 2 datapunkter sedan basåret för att bygga tillförlitlig trend."
+  },
+  "newsletterArchivePage": {
+    "title": "Nyhetsbrevsarkiv",
+    "description": "Läs tidigare nyhetsbrev",
+    "loading": "Laddar...",
+    "error": "Fel vid inläsning av data",
+    "next": "Nästa",
+    "previous": "Föregående"
+  },
+  "explorePage": {
+    "title": "Utforska data",
+    "description": "Utforska och jämför utsläppsdata och klimatmål för företag och kommuner.",
+    "comparison": {
+      "compare": "Jämför",
+      "compareModeActive": "Jämför aktivt",
+      "chipAriaWithCount": "Jämförelse: {{count}} av {{max}} valda",
+      "toggleMode": "Växla jämförelseläge",
+      "selected": "{{count}} valda ({{min}}–{{max}})",
+      "clearSelection": "Rensa val",
+      "viewComparison": "Visa jämförelse",
+      "backToList": "Tillbaka till listan",
+      "backToPrevious": "Gå tillbaka",
+      "title": "Jämförelse sida vid sida",
+      "comparing": "Jämför {{count}} enheter",
+      "viewDetails": "Visa all data",
+      "metric": "Värde",
+      "mobileScrollHint": "Alla enheter listas under varje värde för enkel jämförelse.",
+      "addToComparison": "Lägg till i jämförelse",
+      "addedToComparison": "Tillagd i jämförelse",
+      "variantMismatchTitle": "Kan inte blanda enhetstyper",
+      "variantMismatchMessage": "Du kan bara jämföra kommuner, län eller företag av samma typ. Rensa ditt val för att börja om.",
+      "notEnoughSelected": "Välj fler enheter att jämföra",
+      "notEnoughSelectedDescription": "Välj minst {{min}} enheter för att öppna jämförelsevyn.",
+      "loadErrorTitle": "Kunde inte ladda jämförelsen",
+      "loadErrorDescription": "En eller flera valda enheter kunde inte laddas. Försök igen eller gå tillbaka och ändra ditt val.",
+      "pickerLoadError": "Kunde inte ladda valda enheter. Försök igen eller ta bort ett val från listan.",
+      "addEntity": {
+        "default": "Lägg till enheter",
+        "company": "Lägg till företag",
+        "municipality": "Lägg till kommun",
+        "region": "Lägg till län"
+      },
+      "pickerTitle": {
+        "default": "Lägg till i jämförelse",
+        "company": "Lägg till företag i jämförelse",
+        "municipality": "Lägg till kommun i jämförelse",
+        "region": "Lägg till län i jämförelse"
+      },
+      "pickerPlaceholder": {
+        "default": "Sök kommuner, län eller företag",
+        "company": "Sök företag",
+        "municipality": "Sök kommuner",
+        "region": "Sök län"
+      },
+      "pickerDone": "Klar",
+      "pickerLoading": "Söker...",
+      "pickerEmpty": {
+        "default": "Inga resultat hittades",
+        "company": "Inga företag hittades",
+        "municipality": "Inga kommuner hittades",
+        "region": "Inga län hittades"
+      },
+      "pickerSelectedHeading": "Valda ({{count}}/{{max}})",
+      "sections": {
+        "climateTarget": "Klimatmål",
+        "emissions": "Utsläpp",
+        "sustainableTransport": "Hållbar transport",
+        "procurement": "Upphandling",
+        "politics": "Politik",
+        "climatePlan": "Klimatplan",
+        "companyOverview": "Företagsöversikt",
+        "reporting": "Rapportering",
+        "overview": "Översikt"
+      },
+      "metrics": {
+        "municipalityCount": "Kommuner i länet"
+      }
+    },
+    "filter": "Filter:",
+    "removeFilter": "Ta bort filter",
+    "sorting": "Sorterar:",
+    "sortingOptions": {
+      "aToZ": "A-Ö",
+      "zToA": "Ö-A",
+      "bestFirst": "Visa bäst först",
+      "worstFirst": "Visa sämst först"
+    },
+    "municipalities": {
+      "muncipality": "Kommun",
+      "municipalities": "Kommuner",
+      "title": "Kommuners klimatdata",
+      "description": "Översikt över utsläpp och omställning i kommunerna",
+      "errorTitle": "Det gick inte att hämta kommuninformation",
+      "errorDescription": "Försök igen senare",
+      "searchPlaceholder": "Sök kommun (separera med komma)",
+      "filteringOptions": {
+        "selectRegion": "Välj län",
+        "allRegions": "Alla län",
+        "sortBy": "Sortera efter",
+        "sortOptions": {
+          "reduction": "Utsläppsminskning",
+          "emissions": "Totala utsläpp",
+          "climate_plan": "Klimatplan",
+          "bicycle": "Cykelvägar",
+          "charging": "Laddinfrastruktur",
+          "name": "Namn"
+        }
+      },
+      "sortingOptions": {
+        "placeholder": "Sortera efter",
+        "meetsParis": "Klarar Parisavtalet",
+        "name": "Namn",
+        "emissions": "Totala utsläpp",
+        "emissionsChangeRate": "Utsläppsförändring (%)"
+      }
+    },
+    "regions": {
+      "regions": "Län",
+      "searchPlaceholder": "Sök län (separera med komma)",
+      "noRegionsFound": "Inga län hittades",
+      "tryDifferentCriteria": "Försök med andra sökkriterier.",
+      "errorTitle": "Det gick inte att hämta länsinformation",
+      "errorDescription": "Försök igen senare",
+      "municipalityCount": "{{count}} kommuner",
+      "changeRateLabel": "Utsläppsförändring (%)",
+      "changeRateInfo": "Förändring av utsläpp sedan 2015",
+      "sortingOptions": {
+        "emissions": "Totala utsläpp",
+        "emissionsChangeRate": "Utsläppsförändring (%)",
+        "name": "Namn",
+        "meetsParis": "Klarar Parisavtalet"
+      }
+    },
+    "companies": {
+      "company": "Företag",
+      "companies": "Företag",
+      "title": "Företagens klimatdata",
+      "description": "Översikt över företagens klimatpåverkan och hållbarhetsarbete",
+      "errorTitle": "Det gick inte att hämta företagsinformation",
+      "errorDescription": "Försök igen senare",
+      "filteringOptions": {
+        "meetsParis": "Klarar Parisavtalet",
+        "meetsParisYes": "Ja",
+        "meetsParisNo": "Nej",
+        "meetsParisUnknown": "Okänt"
+      },
+      "sortingOptions": {
+        "emissionsChange": "Utsläppsförändring (%)",
+        "totalEmissions": "Totala utsläpp",
+        "scope3Coverage": "Scope 3-rapportering",
+        "meetsParis": "Klarar Parisavtalet",
+        "name": "Namn"
+      },
+      "sector": "Sektor",
+      "industryGroup": "Branschgrupp",
+      "searchPlaceholder": "Sök företag (separera med komma)",
+      "noCompaniesFound": "Inga företag hittades",
+      "tryDifferentCriteria": "Försök med andra sökkriterier",
+      "showMoreRows": "Visa {{count}} till",
+      "showingCount": "Visar {{shown}} av {{total}} företag",
+      "sorting": "Sorterar:",
+      "filtering": "Filter:",
+      "allSectors": "Alla sektorer",
+      "allIndustryGroups": "Alla branschgrupper",
+      "sectionTitle": "Företag",
+      "noCompaniesInSection": "Inga företag i denna kategori"
+    }
+  },
+  "insightCategories": {
+    "analysis": "Analys",
+    "guide": "Guide",
+    "methodology": "Metodik"
+  },
+  "graphs": {
+    "pieChart": {
+      "clickToFilter": "Klicka för att filtrera",
+      "doubleClickToFilter": "Dubbelklicka för att filtrera",
+      "ofTotal": "Andel av total",
+      "emissions": "Utsläpp",
+      "close": "Stäng"
+    }
+  },
+  "language": {
+    "sv": "Svenska",
+    "en": "Engelska"
+  },
+  "relatableNumbers": {
+    "title": "Hur mycket är det?",
+    "tooltip": "Läs mer om hur siffrorna beräknas på metodsidan.",
+    "description": "{{companyName}} {{emissionsChangeStatus}} sina utsläpp med <highlightNumber>{{emissionsInTonnes}} ({{yearOverYearChange}})</highlightNumber> tCO2e jämfört med föregående år. Detta kan jämföras med:",
+    "prefixFire": "Utsläpp motsvarande en skogsbrand",
+    "prefixEmissions": "{{count}} svenska invånares årsutsläpp.",
+    "increased": "ökade",
+    "decreased": "minskade",
+    "patterns": {
+      "city": "{{prefix}} {{count}} gånger större än {{entity}}.",
+      "unit": "{{prefix}} stor som {{count}} {{entity}}.",
+      "citizens": "{{prefix}}"
+    },
+    "entities": {
+      "stockholm": {
+        "name": "Stockholm",
+        "type": "city"
+      },
+      "monaco": {
+        "name": "Monaco",
+        "type": "city"
+      },
+      "footballFields": {
+        "name": "fotbollsplaner",
+        "type": "unit"
+      },
+      "tennisCourts": {
+        "name": "tennisbanor",
+        "type": "unit"
+      }
+    }
+  },
+  "filterPopover": {
+    "filter": "Filter",
+    "searchInFilter": "Sök i filter...",
+    "noFiltersFound": "Inga filter hittades."
+  },
+  "sortPopover": {
+    "sort": "Sortera",
+    "sortBy": "Sortera efter",
+    "noResults": "Inga sortering alternativ tillgänliga",
+    "sortDirection": {
+      "none": "Standard",
+      "asc": "Låg till hög",
+      "desc": "Hög till låg"
+    }
+  }
+}

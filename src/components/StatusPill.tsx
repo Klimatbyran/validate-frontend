@@ -10,6 +10,8 @@ export interface StatusPillProps {
   jobExists?: boolean;
   /** Orange corner flag — this step has run more than once. */
   isRerun?: boolean;
+  /** Hover text. */
+  title?: string;
   onClick?: () => void;
 }
 
@@ -24,12 +26,14 @@ export function StatusPill({
   isActive,
   jobExists,
   isRerun,
+  title,
   onClick,
 }: StatusPillProps) {
   return (
     <button
       type="button"
       onClick={onClick}
+      title={title}
       className={`
         relative px-2 py-1 rounded border text-[10px] font-medium
         hover:shadow-sm hover:scale-105 transition-all

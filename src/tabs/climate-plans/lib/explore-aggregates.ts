@@ -3,15 +3,27 @@ import type {
   ExploreMunicipalityRecord,
   MapKpiId,
   PipelineCommitment,
+  SectorYearEmissions,
   TefGroupStrength,
   TefHit,
 } from "./explore-types";
-import {
-  CONFIDENCE_WEIGHT,
-  inferMatchConfidence,
-  tefGroupFromSectorPath,
-} from "./tef-groups";
+import { inferMatchConfidence, tefGroupFromSectorPath } from "./tef-groups";
 import { foldPlaceName } from "./municipality-names";
+import {
+  classifyCatalogueTefHit,
+  runtimeShadowStableId,
+} from "./tef-hit-source";
+import { computeEmissionFocusGap } from "./website-kpis";
+import {
+  broadWordingShare,
+  interventionCompletenessShare,
+} from "./plan-concreteness";
+import {
+  bestConfidence,
+  groupTefHitsByMeasure,
+  measureWeightedStrength,
+  uniqueTefMeasureCount,
+} from "./tef-measure-groups";
 
 export function collectTefHits(measures: Measure[]): TefHit[] {
   const hits: TefHit[] = [];
@@ -30,9 +42,15 @@ export function collectTefHits(measures: Measure[]): TefHit[] {
           confidence: inferMatchConfidence(match.match_confidence, score),
           measureText: measure.measure_text,
           description: match.description ?? "",
+          source: classifyCatalogueTefHit({
+            stableId: match.stable_id,
+            shortLabel: match.short_label,
+            sectorPath: match.sector_path,
+          }),
           ...(typeof match.explicit === "boolean"
             ? { explicit: match.explicit }
             : {}),
+          gateDomain: shift.transition_element_gate_domain ?? null,
           shiftFrom: shift.shift_from,
           shiftTo: shift.shift_to,
           need: shift.need,
@@ -43,6 +61,36 @@ export function collectTefHits(measures: Measure[]): TefHit[] {
           interventionScore: measure.intervention_score,
         });
       }
+
+      // Runtime shadow taxonomy gaps (second-pass review) — not in catalogue matches.
+      if (!shift.shadow_element_id) continue;
+      const status = shift.shadow_element_status;
+      if (status === "rejected" || status === "merged") continue;
+      const sectorPath =
+        shift.shadow_element_sector_path?.trim() ||
+        "Shadow Proposals > Unclassified";
+      const shortLabel =
+        shift.shadow_element_short_label?.trim() ||
+        `Shadow gap (${shift.shadow_element_id.slice(0, 8)})`;
+      hits.push({
+        stableId: runtimeShadowStableId(shift.shadow_element_id),
+        shortLabel,
+        sectorPath,
+        group: tefGroupFromSectorPath(sectorPath),
+        confidence: "mid",
+        measureText: measure.measure_text,
+        description: shift.shadow_element_description ?? "",
+        source: "runtime-shadow",
+        gateDomain: shift.transition_element_gate_domain ?? null,
+        shiftFrom: shift.shift_from,
+        shiftTo: shift.shift_to,
+        need: shift.need,
+        shiftScore: shift.score,
+        interventionWho: measure.intervention_who,
+        interventionWhat: measure.intervention_what,
+        interventionHow: measure.intervention_how,
+        interventionScore: measure.intervention_score,
+      });
     }
   }
   return hits;
@@ -80,11 +128,15 @@ export function highScoreShare(
   );
 }
 
-/** Share of TEF hits judged explicit (ignores hits without the field). */
+/**
+ * Share of unique measures judged explicit (ignores measures without the field).
+ * A measure counts as explicit if any of its TEF match rows is explicit.
+ */
 export function explicitTefShare(hits: TefHit[]): number | null {
-  const judged = hits.filter((h) => typeof h.explicit === "boolean");
+  const groups = groupTefHitsByMeasure(hits);
+  const judged = groups.filter((g) => typeof g.explicit === "boolean");
   if (judged.length === 0) return null;
-  return judged.filter((h) => h.explicit === true).length / judged.length;
+  return judged.filter((g) => g.explicit === true).length / judged.length;
 }
 
 /** Share of measures that produced at least one TEF match. */
@@ -99,18 +151,18 @@ export function tefMatchRate(measures: Measure[]): number | null {
 }
 
 /**
- * Count of activity shifts attached to an active shadow TEF element.
+ * Count of measures with at least one active shadow TEF attachment.
  * Rejected/merged shadows keep their id on the API but are excluded here.
  */
 export function shadowHitCount(measures: Measure[]): number {
   let count = 0;
   for (const measure of measures) {
-    for (const shift of measure.activity_shifts ?? []) {
-      if (!shift.shadow_element_id) continue;
+    const hasActiveShadow = (measure.activity_shifts ?? []).some((shift) => {
+      if (!shift.shadow_element_id) return false;
       const status = shift.shadow_element_status;
-      if (status === "rejected" || status === "merged") continue;
-      count += 1;
-    }
+      return status !== "rejected" && status !== "merged";
+    });
+    if (hasActiveShadow) count += 1;
   }
   return count;
 }
@@ -137,23 +189,24 @@ export function countOwnCommitments(commitments: PipelineCommitment[]): number {
 export interface TopTefSummary {
   stableId: string;
   shortLabel: string;
+  /** Unique measures matched to this TEF (not activity-shift rows). */
   hitCount: number;
 }
 
-/** Top TEFs by hit count (stable_id), for map detail bridging to framework view. */
+/** Top TEFs by unique measure count (stable_id), for map detail → framework. */
 export function topTefsByHitCount(hits: TefHit[], limit = 3): TopTefSummary[] {
-  const byId = new Map<string, TopTefSummary>();
+  const byId = new Map<string, TefHit[]>();
   for (const hit of hits) {
-    const existing = byId.get(hit.stableId);
-    if (existing) existing.hitCount += 1;
-    else
-      byId.set(hit.stableId, {
-        stableId: hit.stableId,
-        shortLabel: hit.shortLabel,
-        hitCount: 1,
-      });
+    const list = byId.get(hit.stableId) ?? [];
+    list.push(hit);
+    byId.set(hit.stableId, list);
   }
-  return [...byId.values()]
+  return [...byId.entries()]
+    .map(([stableId, groupHits]) => ({
+      stableId,
+      shortLabel: groupHits[0]!.shortLabel,
+      hitCount: uniqueTefMeasureCount(groupHits),
+    }))
     .sort(
       (a, b) =>
         b.hitCount - a.hitCount || a.shortLabel.localeCompare(b.shortLabel),
@@ -171,19 +224,18 @@ export function tefGroupStrengths(hits: TefHit[]): TefGroupStrength[] {
 
   return [...byGroup.entries()]
     .map(([group, groupHits]) => {
-      const weightSum = groupHits.reduce(
-        (sum, hit) => sum + CONFIDENCE_WEIGHT[hit.confidence],
-        0,
-      );
-      const maxWeight = groupHits.length * CONFIDENCE_WEIGHT.high;
-      const highCount = groupHits.filter((h) => h.confidence === "high").length;
+      const measureGroups = groupTefHitsByMeasure(groupHits);
+      const measureCount = measureGroups.length;
+      const highCount = measureGroups.filter(
+        (g) => bestConfidence(g.hits) === "high",
+      ).length;
       return {
         group,
-        hitCount: groupHits.length,
+        hitCount: measureCount,
         uniqueTefCount: new Set(groupHits.map((h) => h.stableId)).size,
-        uniqueMeasureCount: new Set(groupHits.map((h) => h.measureText)).size,
-        weightedStrength: maxWeight === 0 ? 0 : weightSum / maxWeight,
-        highShare: groupHits.length === 0 ? 0 : highCount / groupHits.length,
+        uniqueMeasureCount: measureCount,
+        weightedStrength: measureWeightedStrength(groupHits),
+        highShare: measureCount === 0 ? 0 : highCount / measureCount,
       };
     })
     .sort((a, b) => b.hitCount - a.hitCount);
@@ -253,6 +305,7 @@ export function mapKpiValue(
   record: ExploreMunicipalityRecord,
   kpi: MapKpiId,
   tefGroupFilter: string | null,
+  sectorEmissions: SectorYearEmissions[] = [],
 ): MapKpiValue {
   const hits =
     tefGroupFilter && tefGroupFilter !== "all"
@@ -283,6 +336,20 @@ export function mapKpiValue(
         booleanValue: null,
         kind: "numeric",
         unit: "groups",
+      };
+    case "climateTargetCount":
+      return {
+        numeric: record.climateTargetCount,
+        booleanValue: null,
+        kind: "numeric",
+        unit: "targets",
+      };
+    case "quantifiedClimateTargetCount":
+      return {
+        numeric: record.quantifiedClimateTargetCount,
+        booleanValue: null,
+        kind: "numeric",
+        unit: "targets",
       };
     case "distinctTefs":
       return {
@@ -376,6 +443,13 @@ export function mapKpiValue(
         kind: "numeric",
         unit: "share",
       };
+    case "interventionCompletenessShare":
+      return {
+        numeric: interventionCompletenessShare(record),
+        booleanValue: null,
+        kind: "numeric",
+        unit: "share",
+      };
     case "highInterventionShare":
       return {
         numeric: highScoreShare(record.measures, "intervention_score"),
@@ -432,6 +506,13 @@ export function mapKpiValue(
         kind: "numeric",
         unit: "share",
       };
+    case "broadWordingShare":
+      return {
+        numeric: broadWordingShare(record),
+        booleanValue: null,
+        kind: "numeric",
+        unit: "share",
+      };
     case "tefMatchRate":
       return {
         numeric: tefMatchRate(record.measures),
@@ -453,6 +534,15 @@ export function mapKpiValue(
         kind: "numeric",
         unit: "refs",
       };
+    case "emissionFocusGap": {
+      const gap = computeEmissionFocusGap(record, sectorEmissions).gapShare;
+      return {
+        numeric: gap,
+        booleanValue: null,
+        kind: "numeric",
+        unit: "share",
+      };
+    }
   }
 }
 
@@ -484,6 +574,14 @@ export function mergeRegionRecords(
   const companions = records.every((r) => r.companionReferenceCount == null)
     ? null
     : records.reduce((s, r) => s + (r.companionReferenceCount ?? 0), 0);
+  const climateTargets = records.every((r) => r.climateTargetCount == null)
+    ? null
+    : records.reduce((s, r) => s + (r.climateTargetCount ?? 0), 0);
+  const quantifiedTargets = records.every(
+    (r) => r.quantifiedClimateTargetCount == null,
+  )
+    ? null
+    : records.reduce((s, r) => s + (r.quantifiedClimateTargetCount ?? 0), 0);
   return {
     id: `region:${regionName}`,
     name: regionName,
@@ -500,8 +598,11 @@ export function mergeRegionRecords(
     adaptationCommitmentCount: adaptation,
     ownCommitmentCount: own,
     companionReferenceCount: companions,
+    climateTargetCount: climateTargets,
+    quantifiedClimateTargetCount: quantifiedTargets,
     markdownChars,
     tefHits,
+    goals: records.flatMap((r) => r.goals),
     documentTitle: null,
     adoptedYear: null,
     sourceUrl: null,
@@ -532,6 +633,18 @@ export const MAP_KPI_META: Record<
     calculation:
       "Count distinct similarGroupId values, plus each climate+actionable commitment that has no group id (a singleton). That is the unique-commitment set the later measure steps see.",
   },
+  climateTargetCount: {
+    label: "Climate targets",
+    data: "Pipeline Commitment.climateTarget === true from classifyCommitmentHistoric (GHG outcome targets: absolute/intensity reductions, net zero, climate neutral, fossil free).",
+    calculation:
+      "Count of climate-target commitments on the latest plan. Grey = plan not re-run since the climate-target marker shipped.",
+  },
+  quantifiedClimateTargetCount: {
+    label: "Quantified climate targets",
+    data: "Climate targets with a % reduction path Explore can score (REDUCE_BY + % / net-zero-like types) and a climateTargetYear.",
+    calculation:
+      "Subset of climate targets. REACH_LEVEL / absolute-tonne goals are listed in Goal tracking but not counted here.",
+  },
   distinctTefs: {
     label: "Distinct TEFs",
     data: "activity_shifts[].transition_element_matches[].stable_id from scored pipeline measures.",
@@ -545,9 +658,9 @@ export const MAP_KPI_META: Record<
   },
   tefGroupStrength: {
     label: "TEF strength",
-    data: "Match confidence (high=3, mid=2, low=1) on TEF hits, optionally filtered to one group.",
+    data: "Match confidence (high=3, mid=2, low=1) on unique measures matched to TEFs, optionally filtered to one group.",
     calculation:
-      "Sum(weights) / (3 × hit count). 1.0 means every hit is high-confidence.",
+      "Per measure use best confidence among its match rows; Sum(weights) / (3 × unique measures). 1.0 means every matched measure is high-confidence.",
   },
   avgInterventionScore: {
     label: "Avg intervention score",
@@ -584,6 +697,12 @@ export const MAP_KPI_META: Record<
     data: "measures[].intervention_who and intervention_what.",
     calculation: "Share where both who and what are filled (not none).",
   },
+  interventionCompletenessShare: {
+    label: "Who/what/when/how filled",
+    data: "measures[].intervention_who, _what, _when, _how from scoreMeasures.",
+    calculation:
+      "Share of measures where all four slots are filled (not none). Describes plan text completeness — not whether the action will happen.",
+  },
   highInterventionShare: {
     label: "High intervention share",
     data: "measures[].intervention_score (1–7).",
@@ -608,9 +727,15 @@ export const MAP_KPI_META: Record<
   },
   explicitTefShare: {
     label: "Explicit TEF share",
-    data: "transition_element_matches[].explicit from tePicker judge().",
+    data: "transition_element_matches[].explicit from tePicker judge(), rolled up per unique measure.",
     calculation:
-      "Among hits that carry the field: share where explicit === true. Null when no judged hits.",
+      "Among measures with a judgment: share where any match row is explicit === true. Null when no judged measures.",
+  },
+  broadWordingShare: {
+    label: "Broad wording share",
+    data: "Measure-level roll-up of TEF match explicit flags (tePicker judge).",
+    calculation:
+      "Among measures with ≥1 judged TEF hit: share whose hits are all implied (explicit === false). A measure counts as explicit if any hit is explicit. Higher ≈ broader wording that could fit several actions — not a quality score. Null when no judged measures.",
   },
   tefMatchRate: {
     label: "TEF match rate",
@@ -618,15 +743,21 @@ export const MAP_KPI_META: Record<
     calculation: "Share of measures with at least one TEF match.",
   },
   shadowHitCount: {
-    label: "Shadow TEF hits",
+    label: "Shadow TEF measures",
     data: "activity_shifts[].shadowElement after matchTransitionElements.",
     calculation:
-      "Count of activity shifts attached to a shadow TEF that is not rejected or merged.",
+      "Count of measures with at least one activity shift attached to a shadow TEF that is not rejected or merged.",
   },
   companionReferenceCount: {
     label: "Companion document refs",
     data: "DocumentReference rows with relationship === companion (deduped by groupId).",
     calculation:
       "Distinct companion groups — signals the plan may be incomplete without its åtgärdsplan/bilaga.",
+  },
+  emissionFocusGap: {
+    label: "Emissions with no measures in the plan",
+    data: "Unearth/SMHI sector tonnes (six TEF-mapped buckets) vs scored measures with gate domain or TEF matches in that sector. Prefer climateCommitmentGroups / measures — not raw commitment counts.",
+    calculation:
+      "Share of mapped emissions in sectors with zero addressing measures. Machinery/product/other excluded. Lower is better. Prototype for website overview maps — see Website visuals view.",
   },
 };

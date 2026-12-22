@@ -1,0 +1,111 @@
+/*
+ * Styles for the Klimatkollen site mirror. Utilities come from the site's own
+ * Tailwind theme (see tailwind.config.js next to this file) and only apply
+ * inside `.site-mirror`. The rules below are the parts of the site's
+ * src/index.css that the municipality page relies on, scoped the same way.
+ */
+@config "./tailwind.config.js";
+
+@import "@fontsource/dm-sans/200.css";
+@import "@fontsource/dm-sans/300.css";
+@import "@fontsource/dm-sans/400.css";
+@import "@fontsource/dm-sans/500.css";
+@import "@fontsource/dm-sans/600.css";
+
+@tailwind components;
+@tailwind utilities;
+
+.site-mirror,
+body > [data-radix-popper-content-wrapper] {
+  font-family:
+    "DM Sans",
+    system-ui,
+    -apple-system,
+    sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+  color: #f7f7f7;
+  color-scheme: dark;
+
+  --grey: #878787;
+  --black-1: #2e2e2e;
+  --black-2: #121212;
+  --black-3: #000000;
+  --orange-1: #fde7ce;
+  --orange-2: #fdb768;
+  --orange-3: #f48f2a;
+  --orange-4: #b25f00;
+  --orange-5: #6b3700;
+  --blue-1: #d4e7f7;
+  --blue-2: #99cfff;
+  --blue-3: #59a0e1;
+  --blue-4: #206288;
+  --blue-5: #13364e;
+  --green-1: #f1ffcc;
+  --green-2: #d5fd63;
+  --green-3: #aae506;
+  --green-4: #6c9105;
+  --green-5: #3d4b16;
+  --pink-1: #fae1e9;
+  --pink-2: #eea0b7;
+  --pink-3: #f0759a;
+  --pink-4: #97455d;
+  --pink-5: #9d3c59;
+  --green-3-muted: color-mix(in srgb, var(--green-3) 20%, transparent);
+  --blue-3-muted: color-mix(in srgb, var(--blue-3) 20%, transparent);
+  --orange-3-muted: color-mix(in srgb, var(--orange-3) 20%, transparent);
+  --pink-3-muted: color-mix(in srgb, var(--pink-3) 20%, transparent);
+}
+
+.site-mirror {
+  background-color: #000;
+}
+
+/* Site: `* { @apply border-border }` with a transparent border colour. */
+.site-mirror *,
+body > [data-radix-popper-content-wrapper] * {
+  border-color: transparent;
+}
+
+.site-mirror :is(h1, h2, h3, h4, h5, h6) {
+  font-weight: 300;
+  letter-spacing: -0.025em;
+}
+
+.site-mirror .rounded-level-3 {
+  border-radius: 15px;
+}
+
+.site-mirror .container-type-inline-size {
+  container-type: inline-size;
+}
+
+.site-mirror .scrollbar-dark {
+  scrollbar-width: thin;
+  scrollbar-color: var(--black-1) transparent;
+}
+
+.site-mirror .scrollbar-legend {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--grey) 30%, transparent) transparent;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes barGrowFromLeft {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--insights-bar-width, 100%);
+  }
+}

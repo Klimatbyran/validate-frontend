@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   FileCheck,
   FileWarning,
+  History,
   Image,
   SearchCheck,
   Target,
@@ -105,6 +106,119 @@ function NotFoundInPdfFlag() {
   );
 }
 
+/** Flags a commitment classifyCommitmentHistoric found to be reporting an
+ * already-closed, already-evaluated outcome rather than a live target --
+ * e.g. a "Mål att nå år 2020" goal cell paired with a sibling "Utfall år
+ * 2020" cell showing the result already happened. Marked, not filtered:
+ * still shown everywhere else in the list, just flagged. targetYear is
+ * only ever set alongside historic=true (see classifyCommitmentHistoric's
+ * own prompt), so it's safe to show unconditionally here. */
+function HistoricFlag({
+  targetYear,
+  historicReason,
+}: {
+  targetYear: number | null;
+  historicReason: string | null;
+}) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-purple-03/40 bg-purple-03/10 px-1.5 py-0.5 text-[10px] font-medium text-purple-03"
+      title={
+        historicReason ??
+        "Reports an already-closed, already-evaluated outcome rather than a live target"
+      }
+    >
+      <History className="h-3 w-3" aria-hidden />
+      <span>Historic{targetYear ? ` (${targetYear})` : ""}</span>
+    </span>
+  );
+}
+
+/** Informational "might be a goal" marker (an overarching outcome rather
+ * than a concrete action). Purely a label: nothing filters or matches on
+ * it, and a possible goal can still be an activity shift. */
+function PossibleGoalFlag({ reason }: { reason: string | null | undefined }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-03/40 bg-amber-03/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-03"
+      title={
+        reason ??
+        "Might be a goal: an overarching outcome rather than a concrete action"
+      }
+    >
+      <Target className="h-3 w-3" aria-hidden />
+      <span>Possible goal</span>
+    </span>
+  );
+}
+
+const TARGET_TYPE_LABELS: Record<string, string> = {
+  ABSOLUTE: "Emissions",
+  INTENSITY: "Emissions per unit",
+  NET_ZERO: "Net zero",
+  CLIMATE_NEUTRAL: "Climate neutral",
+  FOSSIL_FREE: "Fossil free",
+};
+
+const BOUNDARY_LABELS: Record<string, string> = {
+  TERRITORIAL: "territorial",
+  CONSUMPTION: "consumption-based",
+  MUNICIPAL_ORGANISATION: "municipal organisation",
+};
+
+/** Compact one-line summary of a climate target, e.g. "Emissions −50 % by
+ * 2030 vs 1990 · territorial". */
+function climateTargetSummary(c: Commitment): string {
+  const parts: string[] = [
+    TARGET_TYPE_LABELS[c.climateTargetType ?? ""] ?? "Climate target",
+  ];
+  if (c.targetValue != null) {
+    const sign = c.targetDirection === "REDUCE_BY" ? "−" : "≤ ";
+    const unit =
+      c.targetUnit === "%" ? " %" : c.targetUnit ? ` ${c.targetUnit}` : "";
+    const per = c.intensityMetric ? ` ${c.intensityMetric}` : "";
+    parts.push(`${sign}${c.targetValue}${unit}${per}`);
+  }
+  const year = c.climateTargetYear ?? c.targetYear;
+  if (year) parts.push(`by ${year}`);
+  if (c.baseYear) parts.push(`vs ${c.baseYear}`);
+  let summary = parts.join(" ");
+  if (c.enablingTarget) summary += " (enabling)";
+  const scope = [
+    BOUNDARY_LABELS[c.emissionsBoundary ?? ""],
+    c.targetSector,
+  ].filter(Boolean);
+  if (scope.length) summary += ` · ${scope.join(", ")}`;
+  return summary;
+}
+
+/** Informational climate-target marker: a greenhouse-gas outcome (emissions
+ * level/reduction, net zero, climate neutral, fossil free). Purely a label:
+ * nothing filters or matches on it. */
+function ClimateTargetFlag({ commitment }: { commitment: Commitment }) {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center gap-1 rounded-md border border-amber-03/40 bg-amber-03/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-03"
+      title={commitment.climateTargetReason ?? "Climate target"}
+    >
+      <Target className="h-3 w-3" aria-hidden />
+      <span>{climateTargetSummary(commitment)}</span>
+    </span>
+  );
+}
+
+/** The climate-target flag, or on runs from before it existed, the older
+ * and broader "Possible goal" flag. */
+function GoalMarker({ commitment }: { commitment: Commitment }) {
+  if (commitment.climateTarget) {
+    return <ClimateTargetFlag commitment={commitment} />;
+  }
+  if (commitment.climateTarget == null && commitment.possibleGoal) {
+    return <PossibleGoalFlag reason={commitment.possibleGoalReason} />;
+  }
+  return null;
+}
+
 const ORIGIN_LABELS: Record<string, string> = {
   region: "region",
   national: "national",
@@ -141,7 +255,7 @@ function CommitmentReviewControls({
   reviewCtx,
 }: {
   commitment: Commitment;
-  columns: "extract" | "climate" | "actionable";
+  columns: "extract" | "climate" | "actionable" | "historic";
   reviewCtx: ReviewContext;
 }) {
   const entityKey = reviewKey(
@@ -333,6 +447,19 @@ export function DocumentReferencesList({
   );
 }
 
+/** Marks a commitment that an add-on run (supplementCommitments) added
+ * after the plan's full extraction. */
+function AddedFlag() {
+  return (
+    <span
+      className="rounded-full bg-green-03/15 px-1.5 py-0.5 text-[10px] font-medium text-green-03"
+      title="Added by an add-on run (Add missing commitments), not by the plan's full extraction"
+    >
+      added
+    </span>
+  );
+}
+
 export function CommitmentsList({
   commitments,
   documentReferences,
@@ -352,10 +479,23 @@ export function CommitmentsList({
   /** Full eligible set for suggest editors — when the visible list is
    * filtered or single-item, options still cover every group/theme. */
   optionCommitments,
+  /** Suppresses the review footer (ReviewControls/suggest-editors)
+   * entirely, regardless of columns -- for a step with no backend
+   * endpoint to save a correction to (e.g. classifyCommitmentHistoric),
+   * so the UI never implies an editability it doesn't actually have. */
+  readOnly = false,
+  /** Commitments an add-on run added; they get an "added" badge. */
+  addedIds,
 }: {
   commitments: Commitment[];
   documentReferences?: DocumentReference[];
-  columns: "extract" | "climate" | "actionable" | "similar" | "themes";
+  columns:
+    | "extract"
+    | "climate"
+    | "actionable"
+    | "historic"
+    | "similar"
+    | "themes";
   reviewCtx: ReviewContext;
   allVerifiedPhrases: string[];
   /** Only used when columns === "climate" — see the view-all-in-PDF button
@@ -367,6 +507,8 @@ export function CommitmentsList({
   focusSingle?: boolean;
   focusGroup?: boolean;
   optionCommitments?: Commitment[];
+  readOnly?: boolean;
+  addedIds?: Set<string>;
 }) {
   const optionsSource = optionCommitments ?? commitments;
   // Declared before the early return below so it's called unconditionally
@@ -374,7 +516,7 @@ export function CommitmentsList({
   // (extract/climate/actionable) list further down, not the grouped
   // similar/themes views.
   const [flagFilter, setFlagFilter] = useState<
-    "all" | "not-in-markdown" | "not-in-pdf"
+    "all" | "not-in-markdown" | "not-in-pdf" | "climate-target"
   >("all");
 
   if (commitments.length === 0) {
@@ -425,8 +567,16 @@ export function CommitmentsList({
               {c.stableId}
             </span>
             <FoundInDocumentFlag unverified={c.unverified} />
+            {addedIds?.has(c.id) && <AddedFlag />}
             {c.fromRecoveredImage && <ImageSourceFlag />}
             {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
+            {c.historic && (
+              <HistoricFlag
+                targetYear={c.targetYear}
+                historicReason={c.historicReason}
+              />
+            )}
+            <GoalMarker commitment={c} />
             <OriginFlag originatesFrom={c.originatesFrom} />
           </div>
           <p className="text-sm text-gray-01 break-words">{c.text}</p>
@@ -553,8 +703,16 @@ export function CommitmentsList({
               {c.stableId}
             </span>
             <FoundInDocumentFlag unverified={c.unverified} />
+            {addedIds?.has(c.id) && <AddedFlag />}
             {c.fromRecoveredImage && <ImageSourceFlag />}
             {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
+            {c.historic && (
+              <HistoricFlag
+                targetYear={c.targetYear}
+                historicReason={c.historicReason}
+              />
+            )}
+            <GoalMarker commitment={c} />
             <OriginFlag originatesFrom={c.originatesFrom} />
           </div>
           <p className="text-sm text-gray-01 break-words">{c.text}</p>
@@ -630,8 +788,158 @@ export function CommitmentsList({
   const filteredCommitments = commitments.filter((c) => {
     if (flagFilter === "not-in-markdown") return c.unverified;
     if (flagFilter === "not-in-pdf") return pdfMissingPhrases.has(c.text);
+    if (flagFilter === "climate-target") return Boolean(c.climateTarget);
     return true;
   });
+
+  // idx is always this commitment's position in filteredCommitments, even
+  // when called from the "historic" split below -- the extract-mode
+  // section-divider check a few lines in depends on comparing against
+  // filteredCommitments[idx - 1], which only makes sense against the
+  // original, unpartitioned ordering.
+  const renderCard = (c: Commitment, idx: number) => (
+    <div key={c.id} id={`commitment-${c.id}`} className="space-y-3">
+      {columns === "extract" &&
+        c.section !== filteredCommitments[idx - 1]?.section &&
+        referencesBySection.get(c.section)?.map((ref) => (
+          <div
+            key={ref.id}
+            className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-gray-01"
+          >
+            <p className="flex flex-wrap items-center gap-2 font-medium">
+              <MetaChip
+                label="Relationship"
+                tone={documentReferenceTone(ref.relationship)}
+              >
+                {ref.relationship}
+              </MetaChip>
+              This section references: {ref.name}
+            </p>
+            <p className="mt-1 text-xs text-gray-02 break-words">
+              &ldquo;{ref.quote}&rdquo;
+            </p>
+            <p className="mt-1 text-xs italic text-gray-02 break-words">
+              {ref.reasoning}
+            </p>
+            {ref.url && (
+              <a
+                href={ref.url}
+                target="_blank"
+                rel="noreferrer"
+                className="mt-1 inline-block break-all text-xs text-blue-500 underline"
+              >
+                {ref.url}
+              </a>
+            )}
+          </div>
+        ))}
+      <article className="rounded-lg border border-gray-03/50 bg-gray-03/20 p-3 min-w-0 space-y-2">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="font-mono text-xs text-gray-02">{c.stableId}</span>
+          <FoundInDocumentFlag unverified={c.unverified} />
+          {addedIds?.has(c.id) && <AddedFlag />}
+          {c.fromRecoveredImage && <ImageSourceFlag />}
+          {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
+          {c.historic && (
+            <HistoricFlag
+              targetYear={c.targetYear}
+              historicReason={c.historicReason}
+            />
+          )}
+          <GoalMarker commitment={c} />
+          <OriginFlag originatesFrom={c.originatesFrom} />
+          {!c.unverified && (
+            <button
+              onClick={() => setPdfViewer({ mode: "focused", commitment: c })}
+              className="inline-flex items-center gap-1 rounded-md border border-gray-03 bg-gray-03/40 px-2 py-1 text-xs text-gray-01 hover:bg-gray-03/60"
+              title={
+                c.fromRecoveredImage
+                  ? "Search for this passage in the source PDF — docling routed it through image recovery, but the PDF sometimes has real selectable text there anyway"
+                  : "Find and highlight this passage in the source PDF"
+              }
+            >
+              <SearchCheck className="w-3 h-3" />
+              Find in PDF
+            </button>
+          )}
+          {columns === "extract" && <MetaChip label="Type">{c.type}</MetaChip>}
+          {columns === "climate" && (
+            <>
+              <MetaChip label="Climate">
+                <YesNo value={c.climateRelevant} />
+              </MetaChip>
+              <MetaChip label="Adaptation">
+                <YesNo value={c.adaptation} />
+              </MetaChip>
+            </>
+          )}
+          {columns === "actionable" && (
+            <MetaChip label="Actionable">
+              <YesNo value={c.actionable} />
+            </MetaChip>
+          )}
+          {columns === "historic" && (
+            <MetaChip label="Historic">
+              <YesNo value={c.historic} />
+            </MetaChip>
+          )}
+          {/* The climate-target marker is set in the same step as historic,
+              so its verdict is shown here like the step's own. */}
+          {columns === "historic" && c.climateTarget != null && (
+            <MetaChip label="Climate target">
+              <YesNo value={c.climateTarget} />
+            </MetaChip>
+          )}
+        </div>
+        <p className="text-sm text-gray-01 break-words whitespace-pre-wrap">
+          {c.text}
+        </p>
+        {c.type === "TABLE" &&
+          c.tableMetadata &&
+          c.tableMetadata.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              {c.tableMetadata.map((field, i) => (
+                <MetaChip key={i} label={field.label}>
+                  {field.value}
+                </MetaChip>
+              ))}
+            </div>
+          )}
+        {columns === "extract" && c.section && (
+          <p className="text-xs text-gray-02 break-words">
+            Section: {c.section}
+          </p>
+        )}
+        {columns === "climate" && c.climateFilterReason && (
+          <p className="text-xs text-gray-02 break-words">
+            {c.climateFilterReason}
+          </p>
+        )}
+        {columns === "actionable" && c.actionableReason && (
+          <p className="text-xs text-gray-02 break-words">
+            {c.actionableReason}
+          </p>
+        )}
+        {columns === "historic" && c.historicReason && (
+          <p className="text-xs text-gray-02 break-words">{c.historicReason}</p>
+        )}
+        {columns === "historic" && c.climateTargetReason && (
+          <p className="text-xs text-gray-02 break-words">
+            Climate target: {c.climateTargetReason}
+          </p>
+        )}
+        {!readOnly && (
+          <QaFooter>
+            <CommitmentReviewControls
+              commitment={c}
+              columns={columns}
+              reviewCtx={reviewCtx}
+            />
+          </QaFooter>
+        )}
+      </article>
+    </div>
+  );
 
   return (
     <div className="space-y-3">
@@ -679,7 +987,8 @@ export function CommitmentsList({
       )}
       {!focusSingle &&
         (commitments.some((c) => c.unverified) ||
-          pdfMissingPhrases.size > 0) && (
+          pdfMissingPhrases.size > 0 ||
+          commitments.some((c) => c.climateTarget)) && (
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               onClick={() => setFlagFilter("all")}
@@ -720,132 +1029,63 @@ export function CommitmentsList({
             >
               Not in PDF text ({missingInView})
             </button>
+            {commitments.some((c) => c.climateTarget) && (
+              <button
+                onClick={() => setFlagFilter("climate-target")}
+                title="Climate targets: emissions reductions or levels, net zero, climate neutrality or fossil free. Informational only."
+                className={cn(
+                  "rounded-md border px-2.5 py-1 text-xs font-medium",
+                  flagFilter === "climate-target"
+                    ? "border-amber-03/50 bg-amber-03/15 text-amber-03"
+                    : "border-gray-03 bg-gray-03/20 text-gray-02 hover:bg-gray-03/40",
+                )}
+              >
+                Climate targets (
+                {commitments.filter((c) => c.climateTarget).length})
+              </button>
+            )}
           </div>
         )}
       {filteredCommitments.length === 0 ? (
         <p className="text-sm text-gray-02">
           No commitments match this filter.
         </p>
+      ) : columns === "historic" ? (
+        (() => {
+          const indexed = filteredCommitments.map((c, idx) => ({ c, idx }));
+          const historicOnes = indexed.filter(({ c }) => c.historic);
+          const others = indexed.filter(({ c }) => !c.historic);
+          return (
+            <>
+              {historicOnes.length > 0 && (
+                <section className="space-y-3">
+                  <header className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-gray-01">
+                      Historic
+                    </span>
+                    <span className="rounded-full bg-gray-04/60 px-2 py-0.5 text-[11px] tabular-nums text-gray-02">
+                      {historicOnes.length}
+                    </span>
+                  </header>
+                  {historicOnes.map(({ c, idx }) => renderCard(c, idx))}
+                </section>
+              )}
+              <section className="space-y-3">
+                <header className="flex items-center gap-2">
+                  <span className="text-sm font-semibold text-gray-01">
+                    Not historic
+                  </span>
+                  <span className="rounded-full bg-gray-04/60 px-2 py-0.5 text-[11px] tabular-nums text-gray-02">
+                    {others.length}
+                  </span>
+                </header>
+                {others.map(({ c, idx }) => renderCard(c, idx))}
+              </section>
+            </>
+          );
+        })()
       ) : (
-        filteredCommitments.map((c, idx) => (
-          <div key={c.id} id={`commitment-${c.id}`} className="space-y-3">
-            {columns === "extract" &&
-              c.section !== filteredCommitments[idx - 1]?.section &&
-              referencesBySection.get(c.section)?.map((ref) => (
-                <div
-                  key={ref.id}
-                  className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-gray-01"
-                >
-                  <p className="flex flex-wrap items-center gap-2 font-medium">
-                    <MetaChip
-                      label="Relationship"
-                      tone={documentReferenceTone(ref.relationship)}
-                    >
-                      {ref.relationship}
-                    </MetaChip>
-                    This section references: {ref.name}
-                  </p>
-                  <p className="mt-1 text-xs text-gray-02 break-words">
-                    &ldquo;{ref.quote}&rdquo;
-                  </p>
-                  <p className="mt-1 text-xs italic text-gray-02 break-words">
-                    {ref.reasoning}
-                  </p>
-                  {ref.url && (
-                    <a
-                      href={ref.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-block break-all text-xs text-blue-500 underline"
-                    >
-                      {ref.url}
-                    </a>
-                  )}
-                </div>
-              ))}
-            <article className="rounded-lg border border-gray-03/50 bg-gray-03/20 p-3 min-w-0 space-y-2">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-mono text-xs text-gray-02">
-                  {c.stableId}
-                </span>
-                <FoundInDocumentFlag unverified={c.unverified} />
-                {c.fromRecoveredImage && <ImageSourceFlag />}
-                {pdfMissingPhrases.has(c.text) && <NotFoundInPdfFlag />}
-                <OriginFlag originatesFrom={c.originatesFrom} />
-                {!c.unverified && (
-                  <button
-                    onClick={() =>
-                      setPdfViewer({ mode: "focused", commitment: c })
-                    }
-                    className="inline-flex items-center gap-1 rounded-md border border-gray-03 bg-gray-03/40 px-2 py-1 text-xs text-gray-01 hover:bg-gray-03/60"
-                    title={
-                      c.fromRecoveredImage
-                        ? "Search for this passage in the source PDF — docling routed it through image recovery, but the PDF sometimes has real selectable text there anyway"
-                        : "Find and highlight this passage in the source PDF"
-                    }
-                  >
-                    <SearchCheck className="w-3 h-3" />
-                    Find in PDF
-                  </button>
-                )}
-                {columns === "extract" && (
-                  <MetaChip label="Type">{c.type}</MetaChip>
-                )}
-                {columns === "climate" && (
-                  <>
-                    <MetaChip label="Climate">
-                      <YesNo value={c.climateRelevant} />
-                    </MetaChip>
-                    <MetaChip label="Adaptation">
-                      <YesNo value={c.adaptation} />
-                    </MetaChip>
-                  </>
-                )}
-                {columns === "actionable" && (
-                  <MetaChip label="Actionable">
-                    <YesNo value={c.actionable} />
-                  </MetaChip>
-                )}
-              </div>
-              <p className="text-sm text-gray-01 break-words whitespace-pre-wrap">
-                {c.text}
-              </p>
-              {c.type === "TABLE" &&
-                c.tableMetadata &&
-                c.tableMetadata.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {c.tableMetadata.map((field, i) => (
-                      <MetaChip key={i} label={field.label}>
-                        {field.value}
-                      </MetaChip>
-                    ))}
-                  </div>
-                )}
-              {columns === "extract" && c.section && (
-                <p className="text-xs text-gray-02 break-words">
-                  Section: {c.section}
-                </p>
-              )}
-              {columns === "climate" && c.climateFilterReason && (
-                <p className="text-xs text-gray-02 break-words">
-                  {c.climateFilterReason}
-                </p>
-              )}
-              {columns === "actionable" && c.actionableReason && (
-                <p className="text-xs text-gray-02 break-words">
-                  {c.actionableReason}
-                </p>
-              )}
-              <QaFooter>
-                <CommitmentReviewControls
-                  commitment={c}
-                  columns={columns}
-                  reviewCtx={reviewCtx}
-                />
-              </QaFooter>
-            </article>
-          </div>
-        ))
+        filteredCommitments.map((c, idx) => renderCard(c, idx))
       )}
     </div>
   );

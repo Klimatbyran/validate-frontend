@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import { authenticatedFetch } from "@/lib/api-helpers";
+import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 import type { PipelineReview } from "./usePipelineReviews";
 
 /** One sentence-level piece the model produced before this commitment's
@@ -27,6 +28,9 @@ export interface TableRowField {
 export interface Commitment {
   id: string;
   stableId: string;
+  /** When the row was created -- tells an add-on run's additions apart
+   * (see lib/supplementRun.ts). */
+  createdAt?: string;
   section: string;
   text: string;
   context: string;
@@ -57,6 +61,64 @@ export interface Commitment {
   actionableReason: string | null;
   similarGroupId: string | null;
   theme: string | null;
+  // Set by classifyCommitmentHistoric — true only when the commitment
+  // reports an already-closed, already-evaluated outcome (e.g. a "Mål att
+  // nå år 2020" goal cell paired with a sibling "Utfall år 2020" cell
+  // showing the result already happened) rather than a live target.
+  // Marked, not filtered -- still shown everywhere else, just flagged.
+  historic: boolean | null;
+  historicReason: string | null;
+  // The explicit calendar year the goal names (whether or not it has
+  // passed), and the literal phrase stating it (e.g. "Mål att nå år
+  // 2020") -- only ever set alongside historic=true, never guessed when
+  // no year is actually stated.
+  targetYear: number | null;
+  targetYearSource: string | null;
+  // Informational marker from classifyCommitmentHistoric's separate
+  // possible-goal call: an overarching outcome rather than a concrete
+  // action. Never used to filter or match anything; a possible goal can
+  // still be an activity shift. Absent/null on plans not re-run since.
+  possibleGoal?: boolean | null;
+  possibleGoalReason?: string | null;
+  // Climate-target marker from classifyCommitmentHistoric's separate call,
+  // replacing possibleGoal (which is only still set on older runs): true
+  // only for a greenhouse-gas outcome -- an emissions level/reduction, net
+  // zero, climate neutrality or a complete fossil-free end state. The other
+  // fields describe it (same shape as Garbo's company goals) and are null
+  // when climateTarget is false. Informational only. Absent/null on plans
+  // not re-run since.
+  climateTarget?: boolean | null;
+  // True when the plan commits to enabling the outcome ("skapa
+  // förutsättningar för att ...") rather than reaching it directly.
+  enablingTarget?: boolean | null;
+  climateTargetReason?: string | null;
+  climateTargetType?:
+    | "ABSOLUTE"
+    | "INTENSITY"
+    | "NET_ZERO"
+    | "CLIMATE_NEUTRAL"
+    | "FOSSIL_FREE"
+    | null;
+  targetDirection?: "REDUCE_BY" | "REACH_LEVEL" | null;
+  targetValue?: number | null;
+  targetUnit?: string | null;
+  intensityMetric?: string | null;
+  climateTargetYear?: number | null;
+  baseYear?: number | null;
+  baseYearSource?:
+    | "STATED_FOR_TARGET"
+    | "PLAN_BASE_YEAR"
+    | "PLAN_YEAR"
+    | "NOT_STATED"
+    | null;
+  emissionsBoundary?:
+    | "TERRITORIAL"
+    | "CONSUMPTION"
+    | "MUNICIPAL_ORGANISATION"
+    | "NOT_STATED"
+    | null;
+  targetSector?: string | null;
+  targetHorizon?: "NEAR_TERM" | "LONG_TERM" | null;
 }
 
 export interface TransitionElementMatch {
@@ -155,15 +217,20 @@ export interface ActivityShift {
     description: string;
   } | null;
   // Outcome of tePicker's domain-specificity gate and structural grouping
-  // step — "specific" | "multiple_specific" | "too_narrow" | "ambiguous" |
-  // "none". transitionElementGroupLabel carries the broader-category label
-  // for "too_narrow"/"ambiguous" results (e.g. the shared sector ancestor,
-  // or the broader TE that should exist instead).
+  // step — "match_is_specific" | "multiple_specific_matches" |
+  // "match_is_too_narrow" | "match_is_ambiguous" | "no_match_found". A
+  // shift matched before these were renamed may still carry the old bare
+  // names ("specific"/"too_narrow"/etc) -- see tef-match-display.ts's
+  // normalizeGroupKind. transitionElementGroupLabel carries the
+  // broader-category label for "match_is_too_narrow"/"match_is_ambiguous"
+  // results (e.g. the shared sector ancestor, or the broader TE that
+  // should exist instead).
   transitionElementGateDomain?: string | null;
   transitionElementGroupKind?: string | null;
   transitionElementGroupLabel?: string | null;
   // Second-pass review, only present when the primary outcome was weak
-  // (none / too_narrow / ambiguous). See reviewWeakMatch.ts.
+  // (no_match_found / match_is_too_narrow / match_is_ambiguous). See
+  // reviewWeakMatch.ts.
   aiReviewCategory?: string | null;
   aiReviewExplanation?: string | null;
   aiRecoveredMatch?: RecoveredTransitionElement | null;
@@ -190,6 +257,7 @@ export interface ExtractedMeasure {
   measureText: string;
   climateRelevanceScore: "high" | "mid" | "low";
   score: MeasureScore | null;
+  createdAt?: string;
 }
 
 /** A picture docling recovered from the source PDF — its layout model
@@ -213,6 +281,16 @@ export interface RecoveredImage {
    * Kept on every row, not just ones with a description/ocrText, so a
    * reviewer can audit whether this gate is catching the right pictures. */
   hasText: boolean;
+  /** ISO timestamp of when the VLM description was actually generated --
+   * for a cache hit, that's the ORIGINAL call, possibly from a much
+   * earlier rerun, not now. Null for an OCR-only row (no VLM call ever
+   * happened) and for rows from before this field existed. */
+  describedAt: string | null;
+  /** Set only when a VLM call was actually attempted (hasText was true)
+   * and failed -- distinguishes a real failure from "no VLM call was
+   * needed" (hasText false), both of which otherwise look identical
+   * (description null, describedAt null). */
+  vlmError: string | null;
 }
 
 export interface ClimatePlanDetail {
@@ -257,6 +335,10 @@ export interface ApprovedPlan {
   status: string;
 }
 
+export interface UpdatedPlanMunicipality extends ApprovedPlan {
+  extractedMunicipalityName: string;
+}
+
 /** Confirms (or corrects, via municipalityName) extractMunicipality's
  * guess — upserts a real Municipality row by that name (reusing one that
  * already exists for it) and links this plan to it. This is what lets
@@ -267,12 +349,13 @@ export async function approvePlan(
   planId: string,
   municipalityName?: string,
 ): Promise<ApprovedPlan> {
+  const trimmed = municipalityName?.trim();
   const res = await authenticatedFetch(
     `${getClimatePlansPipelineApiUrl()}/plans/${planId}/approve`,
     {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(municipalityName ? { municipalityName } : {}),
+      body: JSON.stringify(trimmed ? { municipalityName: trimmed } : {}),
     },
   );
   if (!res.ok) {
@@ -280,6 +363,33 @@ export async function approvePlan(
     throw new Error(text || `${res.status} ${res.statusText}`);
   }
   return (await res.json()) as ApprovedPlan;
+}
+
+/** Writes a corrected (or previously-null) municipality name onto the plan,
+ * upserts/links the Municipality row, and marks the plan APPROVED. Used
+ * from the extractMunicipality step editor — QA SUGGESTED_FIX reviews are
+ * overlay-only and do not mutate ClimatePlan on their own. */
+export async function updatePlanMunicipality(
+  planId: string,
+  municipalityName: string,
+): Promise<UpdatedPlanMunicipality> {
+  const trimmed = municipalityName.trim();
+  if (!trimmed) {
+    throw new Error("Municipality name cannot be empty");
+  }
+  const res = await authenticatedFetch(
+    `${getClimatePlansPipelineApiUrl()}/plans/${planId}/municipality`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ municipalityName: trimmed }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `${res.status} ${res.statusText}`);
+  }
+  return (await res.json()) as UpdatedPlanMunicipality;
 }
 
 export function useClimatePlanDetail(planId: string | null) {
@@ -291,7 +401,7 @@ export function useClimatePlanDetail(planId: string | null) {
     if (!planId) return;
     setIsLoading(true);
     try {
-      const res = await fetch(
+      const res = await garboAuthFetch(
         `${getClimatePlansPipelineApiUrl()}/plans/${planId}`,
       );
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);

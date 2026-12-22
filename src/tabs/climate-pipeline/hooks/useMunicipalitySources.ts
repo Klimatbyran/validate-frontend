@@ -11,6 +11,18 @@ export type MunicipalitySourceOrigin = "seed" | "companion" | "manual";
 
 export type MunicipalitySourceRunStatus = "started" | "failed";
 
+/** How far the document has got through the pipeline (computed by the
+ * pipeline API from the url's plan and its latest step rows). */
+export type MunicipalitySourceRunState =
+  | "no_url"
+  | "not_run"
+  | "start_failed"
+  | "started_no_plan"
+  | "running"
+  | "failed"
+  | "incomplete"
+  | "done";
+
 export interface MunicipalitySource {
   id: string;
   municipality: string;
@@ -31,9 +43,29 @@ export interface MunicipalitySource {
    * municipality can be told apart. */
   documentTitle: string | null;
   source: MunicipalitySourceOrigin;
+  /** When true, Klimatkollen uses this row (at most one per municipality). */
+  websitePrimary: boolean;
+  /** Our GCS-cached PDF (same meaning as ClimatePlan.pdfCacheUrl). */
+  pdfCacheUrl?: string | null;
+  sha256?: string | null;
   createdAt: string;
   updatedAt: string;
+  /** Absent from an older pipeline API. */
+  runState?: MunicipalitySourceRunState;
+  /** The plan run for this row, when one exists. */
+  planId?: string | null;
+  /** How planId was found: "url" (run from this row's url), "sha256" (the
+   * same PDF uploaded as a file) or "name" (a plan for this municipality
+   * that matched no row exactly, e.g. a file upload — the municipality was
+   * run, not necessarily this exact link). Absent from an older API. */
+  planMatch?: MunicipalitySourcePlanMatch | null;
+  /** When the matched plan's pipeline last started a step — also covers
+   * file uploads and reruns started outside this tab, which never set
+   * lastRunAt. Absent from an older API. */
+  planLastRunAt?: string | null;
 }
+
+export type MunicipalitySourcePlanMatch = "url" | "sha256" | "name";
 
 export type MunicipalitySourceEdit = Partial<
   Pick<
@@ -45,8 +77,13 @@ export type MunicipalitySourceEdit = Partial<
     | "planName"
     | "notes"
     | "documentTitle"
+    | "websitePrimary"
   >
->;
+> & {
+  /** Plan or companion. The municipality's main (seed) row keeps its type;
+   * the API refuses a companion without a title. */
+  source?: Exclude<MunicipalitySourceOrigin, "seed">;
+};
 
 export function useMunicipalitySources(county: string) {
   const [sources, setSources] = useState<MunicipalitySource[]>([]);
@@ -112,6 +149,9 @@ export interface NewMunicipalitySource {
   adoptedYear?: number | null;
   planName?: string | null;
   notes?: string | null;
+  /** "manual" (default): a plan, e.g. a newer or older version of the
+   * municipality's plan. "companion": an attachment to the plan. */
+  source?: Exclude<MunicipalitySourceOrigin, "seed">;
 }
 
 /** Adds a document a human already knows about but auto-discovery
@@ -176,26 +216,62 @@ export async function markMunicipalitySourceRun(
  * (records lastRunAt/lastRunStatus), retried once since it's a separate
  * request from the real trigger above and losing it silently once already
  * left a started run unrecorded. */
+/** Prefer stable GCS copy when we have pdfCacheUrl + sha256 (pipeline-api
+ * pdfCacheHints skips re-fetching a possibly-dead municipal url). */
+function pdfCacheHintForRow(row: {
+  url: string;
+  pdfCacheUrl?: string | null;
+  sha256?: string | null;
+}): { sourceUrl: string; publicUrl: string; sha256: string } | undefined {
+  const publicUrl = row.pdfCacheUrl?.trim();
+  const sha256 = row.sha256?.trim();
+  if (!publicUrl || !sha256) return undefined;
+  try {
+    if (new URL(publicUrl).hostname !== "storage.googleapis.com") {
+      return undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  return { sourceUrl: row.url, publicUrl, sha256 };
+}
+
 export async function runMunicipalitySource(
   id: string,
   url: string,
+  opts?: { pdfCacheUrl?: string | null; sha256?: string | null },
 ): Promise<void> {
+  const hint = pdfCacheHintForRow({
+    url,
+    pdfCacheUrl: opts?.pdfCacheUrl,
+    sha256: opts?.sha256,
+  });
   const result = await createJobsFromUrls({
     urls: [url],
     autoApprove: false,
     forceReindex: false,
     readImages: true,
+    // Without this, a byte-identical picture just replays its old cached
+    // VLM description -- including a bad one, e.g. a garbled OCR read
+    // from an earlier run. This button is specifically "run it again",
+    // so a stale image description is exactly the kind of thing it
+    // should fix, not silently keep.
+    forceRedescribeImages: true,
     callbackUrl: getClimatePlansPipelineWebhookUrl(),
     reportTypeSlug: CLIMATE_PLANS_PIPELINE_REPORT_TYPE_SLUG,
+    ...(hint ? { pdfCacheHints: [hint] } : {}),
   });
   const status: MunicipalitySourceRunStatus =
     !Array.isArray(result) && result.errors?.some((e) => e.url === url)
       ? "failed"
       : "started";
 
-  await postWithRetry(`${getClimatePlansPipelineApiUrl()}/municipality-sources/${id}/run`, {
-    status,
-  });
+  await postWithRetry(
+    `${getClimatePlansPipelineApiUrl()}/municipality-sources/${id}/run`,
+    {
+      status,
+    },
+  );
 }
 
 export interface RunRegionResult {
@@ -211,10 +287,7 @@ export interface RunRegionResult {
  * guarantee: if it still fails, the caller's catch block is responsible
  * for telling the user exactly which rows need the manual
  * markMunicipalitySourceRun fallback above. */
-async function postWithRetry(
-  url: string,
-  body: unknown,
-): Promise<Response> {
+async function postWithRetry(url: string, body: unknown): Promise<Response> {
   for (let attempt = 1; attempt <= 2; attempt++) {
     const res = await authenticatedFetch(url, {
       method: "POST",
@@ -247,17 +320,30 @@ async function postWithRetry(
  * municipality), so the UI confirms before calling this. */
 export async function runMunicipalityRegion(
   county: string,
-  rows: { id: string; url: string }[],
+  rows: {
+    id: string;
+    url: string;
+    pdfCacheUrl?: string | null;
+    sha256?: string | null;
+  }[],
 ): Promise<RunRegionResult> {
   const failedUrls = new Set<string>();
   if (rows.length > 0) {
+    const hints = rows
+      .map((r) => pdfCacheHintForRow(r))
+      .filter((h): h is NonNullable<typeof h> => h != null);
     const result = await createJobsFromUrls({
       urls: rows.map((r) => r.url),
       autoApprove: false,
       forceReindex: false,
       readImages: true,
+      // See runMunicipalitySource's own comment on this -- same reasoning,
+      // "run it again" should actually fix a stale cached image
+      // description, not replay it.
+      forceRedescribeImages: true,
       callbackUrl: getClimatePlansPipelineWebhookUrl(),
       reportTypeSlug: CLIMATE_PLANS_PIPELINE_REPORT_TYPE_SLUG,
+      ...(hints.length > 0 ? { pdfCacheHints: hints } : {}),
     });
     if (!Array.isArray(result) && result.errors) {
       for (const e of result.errors) failedUrls.add(e.url);
@@ -276,4 +362,14 @@ export async function runMunicipalityRegion(
     { county, results },
   );
   return (await res.json()) as RunRegionResult;
+}
+
+/** The newest of the tab's own lastRunAt and the plan's latest step start,
+ * so a row run by uploading a file still shows when it ran. */
+export function lastRunTime(source: MunicipalitySource): string | null {
+  const times = [source.lastRunAt, source.planLastRunAt].filter(
+    (t): t is string => !!t,
+  );
+  if (times.length === 0) return null;
+  return times.reduce((a, b) => (new Date(a) > new Date(b) ? a : b));
 }

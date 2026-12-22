@@ -70,6 +70,8 @@ export function emissionBucketForTefGroup(group: string): EmissionBucket {
 
 export function emissionBucketForSectorLabel(label: string): EmissionBucket {
   const key = label.trim().toLowerCase();
+  // International aviation and shipping bunkers: not something a municipality steers.
+  if (key.includes("utrikes") || key.includes("international")) return "other";
   if (key.includes("transport") || key.includes("transporter"))
     return "transport";
   if (key.includes("industri")) return "industry";
@@ -114,7 +116,7 @@ export const EMISSION_BUCKET_LABEL: Record<EmissionBucket, string> = {
   industry: "Industry",
   energy: "Electricity & district heat",
   heating: "Buildings / own heating",
-  agriculture: "Agriculture, forest & land",
+  agriculture: "Agriculture & land use",
   machinery: "Working machinery",
   waste: "Waste & sewage",
   product: "Product use",

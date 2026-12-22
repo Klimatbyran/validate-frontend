@@ -1,0 +1,212 @@
+// @ts-nocheck -- copied from Klimatbyran/frontend by scripts/sync-site-mirror.mjs
+import type { TFunction } from "i18next";
+import type { ListCardProps } from "@/site-mirror/vendor/components/explore/ListCard";
+import type { PageExploreCompany } from "@/site-mirror/vendor/types/pages";
+import type { Municipality } from "@/site-mirror/vendor/types/municipality";
+import type { RegionForExplore } from "@/site-mirror/vendor/hooks/regions/useRegionsForExplore";
+import { getProcurementRequirementsText } from "@/site-mirror/vendor/utils/municipality/procurement";
+import {
+  formatEmployeeCount,
+  formatEmissionsAbsolute,
+  formatPercent,
+  localizeUnit,
+  type SupportedLanguage,
+} from "@/site-mirror/vendor/utils/formatting/localization";
+import { formatTurnoverValue } from "@/site-mirror/vendor/utils/formatting/turnoverFormatting";
+import { getCompanyDetailPath } from "@/site-mirror/vendor/utils/companyRouting";
+import { getEntityDetailPath } from "@/site-mirror/vendor/utils/routing";
+
+export type ComparisonDetails = {
+  consumptionEmissionsPerCapita?: string | null;
+  consumptionEmissionsUnit?: string;
+  electricCarChangePercent?: string | null;
+  electricCarsPerChargePoint?: string | null;
+  electricCarsPerChargePointColorClass?: string;
+  bicycleMetrePerCapita?: string | null;
+  procurementRequirements?: string | null;
+  procurementColorClass?: string;
+  politicalRule?: string | null;
+  politicalKSO?: string | null;
+  turnover?: string | null;
+  turnoverIsAIGenerated?: boolean;
+  employees?: string | null;
+  employeesIsAIGenerated?: boolean;
+  scope1Emissions?: string | null;
+  scope2Emissions?: string | null;
+  scope3Emissions?: string | null;
+  municipalityCount?: string | null;
+};
+
+function formatTurnover(
+  value: number | null | undefined,
+  currency: string | null | undefined,
+  currentLanguage: SupportedLanguage,
+  t: TFunction,
+): string | null {
+  if (value == null) {
+    return null;
+  }
+
+  return formatTurnoverValue(value, currentLanguage, t, currency ?? undefined);
+}
+
+export function buildMunicipalityComparisonDetails(
+  municipality: Municipality,
+  currentLanguage: SupportedLanguage,
+  t: TFunction,
+): ComparisonDetails {
+  const evcp = municipality.electricVehiclePerChargePoints;
+
+  return {
+    consumptionEmissionsPerCapita: localizeUnit(
+      municipality.totalConsumptionEmission,
+      currentLanguage,
+    ),
+    consumptionEmissionsUnit: t("emissionsUnit"),
+    electricCarChangePercent: formatPercent(
+      municipality.electricCarChangePercent,
+      currentLanguage,
+      true,
+    ),
+    electricCarsPerChargePoint: evcp
+      ? localizeUnit(evcp, currentLanguage)
+      : t("municipalityDetailPage.noChargePoints"),
+    electricCarsPerChargePointColorClass:
+      evcp && evcp > 10 ? "text-pink-3" : "text-blue-3",
+    bicycleMetrePerCapita: localizeUnit(
+      municipality.bicycleMetrePerCapita,
+      currentLanguage,
+    ),
+    procurementRequirements: getProcurementRequirementsText(
+      municipality.procurementScore,
+      t,
+    ),
+    procurementColorClass:
+      municipality.procurementScore === 2
+        ? "text-blue-3"
+        : municipality.procurementScore === 1
+          ? "text-orange-2"
+          : "text-pink-3",
+    politicalRule:
+      municipality.politicalRule.length > 0
+        ? municipality.politicalRule.join(", ")
+        : null,
+    politicalKSO: municipality.politicalKSO || null,
+  };
+}
+
+function formatScopeEmissions(
+  scope1: number | null | undefined,
+  scope2: number | null | undefined,
+  scope3: number | null | undefined,
+  currentLanguage: SupportedLanguage,
+): Pick<
+  ComparisonDetails,
+  "scope1Emissions" | "scope2Emissions" | "scope3Emissions"
+> {
+  return {
+    scope1Emissions:
+      scope1 != null ? formatEmissionsAbsolute(scope1, currentLanguage) : null,
+    scope2Emissions:
+      scope2 != null ? formatEmissionsAbsolute(scope2, currentLanguage) : null,
+    scope3Emissions:
+      scope3 != null ? formatEmissionsAbsolute(scope3, currentLanguage) : null,
+  };
+}
+
+export function buildCompanyComparisonDetails(
+  company: PageExploreCompany,
+  currentLanguage: SupportedLanguage,
+  t: TFunction,
+): ComparisonDetails {
+  return {
+    turnover: formatTurnover(
+      company.turnover,
+      company.turnoverCurrency,
+      currentLanguage,
+      t,
+    ),
+    turnoverIsAIGenerated: company.turnoverIsAIGenerated,
+    employees:
+      company.employees != null
+        ? formatEmployeeCount(company.employees, currentLanguage)
+        : null,
+    employeesIsAIGenerated: company.employeesIsAIGenerated,
+    ...formatScopeEmissions(
+      company.scope1Emissions,
+      company.scope2Emissions,
+      company.scope3Emissions,
+      currentLanguage,
+    ),
+  };
+}
+
+export function buildRegionComparisonDetails(
+  region: RegionForExplore,
+  t: TFunction,
+): ComparisonDetails {
+  return {
+    municipalityCount: t("explorePage.regions.municipalityCount", {
+      count: region.municipalityCount,
+    }),
+  };
+}
+
+export function enrichComparisonItem(
+  card: ListCardProps,
+  options: {
+    municipality?: Municipality;
+    company?: PageExploreCompany;
+    region?: RegionForExplore;
+    currentLanguage: SupportedLanguage;
+    t: TFunction;
+  },
+): ListCardProps {
+  const { municipality, company, region, currentLanguage, t } = options;
+
+  if (card.variant === "municipality" && municipality) {
+    return {
+      ...card,
+      comparisonDetails: buildMunicipalityComparisonDetails(
+        municipality,
+        currentLanguage,
+        t,
+      ),
+    };
+  }
+
+  if (card.variant === "company" && company) {
+    return {
+      ...card,
+      comparisonDetails: buildCompanyComparisonDetails(
+        company,
+        currentLanguage,
+        t,
+      ),
+    };
+  }
+
+  if (card.variant === "region" && region) {
+    return {
+      ...card,
+      comparisonDetails: buildRegionComparisonDetails(region, t),
+    };
+  }
+
+  return card;
+}
+
+export function getMunicipalityLinkTo(name: string): string {
+  return `/municipalities/${name}`;
+}
+
+export function getCompanyLinkTo(company: {
+  id: string;
+  wikidataId?: string | null;
+}): string {
+  return getCompanyDetailPath(company);
+}
+
+export function getRegionLinkTo(name: string): string {
+  return getEntityDetailPath("region", name);
+}

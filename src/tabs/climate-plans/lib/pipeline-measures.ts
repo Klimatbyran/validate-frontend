@@ -2,6 +2,8 @@
 // for ClimatePlansExplorer and the explore dataset.
 
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
+import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
+import { mapPool } from "./explore-plans-api";
 import type {
   Measure,
   ActivityShift,
@@ -60,6 +62,9 @@ interface ApiActivityShift {
   shadowElement?: {
     id: string;
     status?: string | null;
+    shortLabel?: string | null;
+    description?: string | null;
+    sectorPath?: string | null;
   } | null;
   shadowElementId?: string | null;
 }
@@ -136,6 +141,9 @@ function toExplorerShift(shift: ApiActivityShift): ActivityShift {
     transition_element_gate_domain: shift.transitionElementGateDomain ?? null,
     shadow_element_id: shift.shadowElement?.id ?? shift.shadowElementId ?? null,
     shadow_element_status: shift.shadowElement?.status ?? null,
+    shadow_element_short_label: shift.shadowElement?.shortLabel ?? null,
+    shadow_element_description: shift.shadowElement?.description ?? null,
+    shadow_element_sector_path: shift.shadowElement?.sectorPath ?? null,
   };
 }
 
@@ -156,13 +164,16 @@ function toExplorerMeasure(m: ApiExtractedMeasure): Measure {
   };
 }
 
+/** Parallel GET /plans/:id requests -- keep low to bound API peak memory. */
+const PLAN_DETAIL_CONCURRENCY = 2;
+
 /** Fetches every plan that's been through scoreMeasures and returns them as
  * MunicipalityMeasures[]. Returns [] (not a thrown error) if the pipeline
  * API is unreachable. */
 export async function fetchPipelineMeasures(): Promise<MunicipalityMeasures[]> {
   const base = getClimatePlansPipelineApiUrl();
   try {
-    const res = await fetch(`${base}/plans`);
+    const res = await garboAuthFetch(`${base}/plans`);
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const plans = (await res.json()) as ApiPlanListItem[];
 
@@ -172,12 +183,17 @@ export async function fetchPipelineMeasures(): Promise<MunicipalityMeasures[]> {
       ),
     );
 
-    const details = await Promise.all(
-      scored.map(async (p) => {
-        const detailRes = await fetch(`${base}/plans/${p.id}`);
+    // A few at a time: each GET /plans/:id is a whole plan (markdown,
+    // reviews, every measure with its shifts), and firing them all at once
+    // ran the API out of heap.
+    const details = await mapPool(
+      scored,
+      PLAN_DETAIL_CONCURRENCY,
+      async (p) => {
+        const detailRes = await garboAuthFetch(`${base}/plans/${p.id}`);
         if (!detailRes.ok) return null;
         return (await detailRes.json()) as ApiPlanDetail;
-      }),
+      },
     );
 
     return details

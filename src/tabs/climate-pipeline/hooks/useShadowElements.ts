@@ -1,15 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import { authenticatedFetch } from "@/lib/api-helpers";
+import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 
 // "merged" is set only via confirmShadowElementMerges below, never via
 // updateShadowElementStatus's PATCH -- it always comes with a mergedIntoId,
 // which that endpoint doesn't accept.
+// "superseded" is set only by the shadow-TEF handoff import (pipeline
+// scripts/shadowHandoff/): the element was replaced by a reviewed TE
+// (supersededByTe). Like merged and rejected, hidden by default.
 export type ShadowElementStatus =
   | "preliminary"
   | "promoted"
   | "rejected"
-  | "merged";
+  | "merged"
+  | "superseded";
 
 // Set once by the mint check at creation time -- see reviewWeakMatch.ts's
 // buildMintCheckPrompt. "specific": tied to one measurable activity, no
@@ -58,6 +63,8 @@ export interface ShadowElement {
   activityShiftCategory: string;
   sectorPath: string | null;
   status: ShadowElementStatus;
+  /** Set with status superseded: the reviewed TE that replaced the element. */
+  supersededByTe?: string | null;
   qualityGrade: ShadowElementQuality;
   /** Reviewer note from the shadow-taxonomy UI; independent of status. */
   comment: string | null;
@@ -126,7 +133,7 @@ export function useShadowElements() {
   const fetchElements = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch(
+      const res = await garboAuthFetch(
         `${getClimatePlansPipelineApiUrl()}/shadow-elements`,
       );
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
@@ -238,6 +245,58 @@ export async function rejectShadowElementsWithRecovery(
     throw new Error(text || `${res.status} ${res.statusText}`);
   }
   return (await res.json()) as RejectWithRecoveryResult[];
+}
+
+export interface RecoverSingleShiftResult {
+  recoveredShift: RecoveredShiftSummary;
+  shadowElementAutoRejected: boolean;
+}
+
+/** Per-commitment counterpart to rejectShadowElementsWithRecovery above --
+ * moves just this one shift onto a chosen real element, leaving its shadow
+ * element's other attachments untouched. If this was the shadow element's
+ * last remaining attachment, the backend auto-rejects it -- reflected here
+ * via shadowElementAutoRejected so the caller knows to refresh. */
+export async function reattachShift(
+  shiftId: string,
+  realStableId: string,
+): Promise<RecoverSingleShiftResult> {
+  const res = await authenticatedFetch(
+    `${getClimatePlansPipelineApiUrl()}/shadow-elements/shifts/${shiftId}/reattach`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ realStableId }),
+    },
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `${res.status} ${res.statusText}`);
+  }
+  return (await res.json()) as RecoverSingleShiftResult;
+}
+
+export interface MarkNotACommitmentResult {
+  shiftId: string;
+  shadowElementAutoRejected: boolean;
+}
+
+/** For a shift that was never a genuine commitment -- a bad extraction, not
+ * a mismatch that needs a different real element. Detaches it from its
+ * shadow element the same way reattachShift does, but records no real
+ * match, since there isn't one. */
+export async function markShiftNotACommitment(
+  shiftId: string,
+): Promise<MarkNotACommitmentResult> {
+  const res = await authenticatedFetch(
+    `${getClimatePlansPipelineApiUrl()}/shadow-elements/shifts/${shiftId}/not-a-commitment`,
+    { method: "POST" },
+  );
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `${res.status} ${res.statusText}`);
+  }
+  return (await res.json()) as MarkNotACommitmentResult;
 }
 
 /** Reverts one merged element back to standalone preliminary. */

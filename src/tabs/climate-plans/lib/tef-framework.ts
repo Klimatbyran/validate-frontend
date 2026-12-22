@@ -4,8 +4,12 @@ import type {
   TefFrameworkScope,
   TefHit,
 } from "./explore-types";
-import { CONFIDENCE_WEIGHT } from "./tef-groups";
 import { foldRegionName, namesMatch } from "./municipality-names";
+import { dominantHitSource, type TefHitSource } from "./tef-hit-source";
+import {
+  measureWeightedStrength,
+  uniqueTefMeasureCount,
+} from "./tef-measure-groups";
 
 export type { TefFrameworkMetric, TefFrameworkScope };
 
@@ -29,8 +33,8 @@ export const TEF_SECTORS = [
   {
     id: "afolu",
     code: "T-3",
-    label: "AFOLU",
-    aliases: ["afolu", "agriculture"],
+    label: "Agriculture & land use",
+    aliases: ["afolu", "agriculture", "agriculture & land use"],
     rgb: [249, 115, 22] as const,
   },
   {
@@ -73,10 +77,19 @@ export interface TefFrameworkCell {
   sectorPath: string;
   sectorId: TefSectorId | "other";
   sectorLabel: string;
+  /**
+   * True when the catalogue entry has no sector (unclassified extended TEF or
+   * shadow TEF) and the sector was taken from the matched shifts' gate domains.
+   */
+  sectorFromGateDomain: boolean;
+  /** Unique measures matched to this TEF (not activity-shift rows). */
   hitCount: number;
   municipalityCount: number;
   weightedStrength: number;
+  /** Raw match rows (one per activity shift × TEF match); detail UI groups by measure. */
   hits: TefHitWithPlace[];
+  /** Dominant hit source for badge / filter affordances. */
+  source: TefHitSource;
 }
 
 export interface TefFrameworkSectorColumn {
@@ -92,7 +105,10 @@ const TE_INDEX_RE = /\b(T-\d[A-Za-z0-9]*-TE-\d+)\b/i;
 
 export function parseTefIndex(shortLabel: string): string | null {
   const match = shortLabel.match(TE_INDEX_RE);
-  return match ? match[1] : null;
+  if (match) return match[1];
+  // Catalogue shadow proposals use STE-NNN instead of T-…-TE-N.
+  const ste = shortLabel.match(/\b(STE-\d+)\b/i);
+  return ste ? ste[1].toUpperCase() : null;
 }
 
 /** Prefer the human title after "T-… - ", else the whole short_label. */
@@ -129,6 +145,49 @@ export function sectorIdFromIndex(index: string | null): TefSectorId | "other" {
     default:
       return "other";
   }
+}
+
+/** Map pipeline gate-domain strings ("Waste", "T-6", "transport") to a TEF sector. */
+export function tefSectorFromGateDomain(
+  value: string | null | undefined,
+): TefSectorId | null {
+  if (value == null) return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+
+  const indexMatch = trimmed.match(/^T-(\d)/i);
+  if (indexMatch) {
+    const id = sectorIdFromIndex(`T-${indexMatch[1]}`);
+    return id === "other" ? null : id;
+  }
+
+  const fromGroup = sectorIdFromGroup(trimmed);
+  return fromGroup === "other" ? null : fromGroup;
+}
+
+/**
+ * Sector for an extended / shadow TEF whose catalogue entry has no sector yet:
+ * the most common pipeline gate domain among the activity shifts that matched
+ * it. Ties go to TEF_SECTORS order. Returns "other" when no hit has a domain.
+ */
+export function sectorIdFromGateDomains(
+  hits: Array<{ gateDomain?: string | null }>,
+): TefSectorId | "other" {
+  const counts = new Map<TefSectorId, number>();
+  for (const hit of hits) {
+    const sector = tefSectorFromGateDomain(hit.gateDomain);
+    if (sector) counts.set(sector, (counts.get(sector) ?? 0) + 1);
+  }
+  let best: TefSectorId | "other" = "other";
+  let bestCount = 0;
+  for (const sector of TEF_SECTORS) {
+    const count = counts.get(sector.id) ?? 0;
+    if (count > bestCount) {
+      best = sector.id;
+      bestCount = count;
+    }
+  }
+  return best;
 }
 
 export function collectHitsWithPlace(
@@ -181,8 +240,14 @@ export function buildTefFrameworkCells(
       const sample = groupHits[0];
       const index = parseTefIndex(sample.shortLabel);
       const fromIndex = sectorIdFromIndex(index);
-      const sectorId =
+      const fromCatalogue =
         fromIndex !== "other" ? fromIndex : sectorIdFromGroup(sample.group);
+      const fromGateDomain =
+        fromCatalogue === "other" && sample.source !== "official"
+          ? sectorIdFromGateDomains(groupHits)
+          : "other";
+      const sectorId =
+        fromCatalogue !== "other" ? fromCatalogue : fromGateDomain;
       const sector =
         TEF_SECTORS.find((s) => s.id === sectorId) ??
         ({
@@ -191,11 +256,6 @@ export function buildTefFrameworkCells(
           label: "Other",
           rgb: [107, 114, 128] as const,
         } as const);
-      const weightSum = groupHits.reduce(
-        (sum, hit) => sum + CONFIDENCE_WEIGHT[hit.confidence],
-        0,
-      );
-      const maxWeight = groupHits.length * CONFIDENCE_WEIGHT.high;
       return {
         stableId,
         index,
@@ -204,10 +264,13 @@ export function buildTefFrameworkCells(
         sectorPath: sample.sectorPath,
         sectorId: sector.id as TefSectorId | "other",
         sectorLabel: sector.label,
-        hitCount: groupHits.length,
+        sectorFromGateDomain:
+          fromCatalogue === "other" && fromGateDomain !== "other",
+        hitCount: uniqueTefMeasureCount(groupHits),
         municipalityCount: new Set(groupHits.map((h) => h.municipalityId)).size,
-        weightedStrength: maxWeight === 0 ? 0 : weightSum / maxWeight,
+        weightedStrength: measureWeightedStrength(groupHits),
         hits: groupHits,
+        source: dominantHitSource(groupHits),
       };
     })
     .sort((a, b) => {

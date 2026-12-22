@@ -4,6 +4,7 @@ import { ViewModePills } from "@/ui/view-mode-pills";
 import { MethodologyPanel } from "./MethodologyPanel";
 import { TefDetailPanel } from "./TefDetailPanel";
 import { TefFramework3dView } from "./TefFramework3dView";
+import { TefImpliedFilterControl } from "./TefImpliedFilterControl";
 import type {
   ExploreMunicipalityRecord,
   SectorYearEmissions,
@@ -29,6 +30,19 @@ import {
   type SectorEmissionShare,
   type SectorGateMatchRate,
 } from "../lib/tef-sector-signals";
+import {
+  countImpliedFilterBucketsByMeasure,
+  filterTefHits,
+  hasExplicitJudgment,
+  type TefImpliedFilter,
+} from "../lib/tef-detail-summary";
+import {
+  TEF_SOURCE_DESCRIPTION,
+  TEF_SOURCE_FILTER_OPTIONS,
+  TEF_SOURCE_LABEL,
+  filterHitsBySource,
+  type TefSourceFilter,
+} from "../lib/tef-hit-source";
 
 const COLUMN_COUNTS: Record<string, number> = {
   transport: 3,
@@ -57,6 +71,10 @@ export function TefFrameworkView({
   onHeightModeChange,
   selectedTefId,
   onSelectTefId,
+  tefImplied,
+  onTefImpliedChange,
+  tefSource,
+  onTefSourceChange,
 }: {
   records: ExploreMunicipalityRecord[];
   sectorEmissions: SectorYearEmissions[];
@@ -74,6 +92,10 @@ export function TefFrameworkView({
   onHeightModeChange: (mode: TefFrameworkHeightMode) => void;
   selectedTefId: string | null;
   onSelectTefId: (id: string) => void;
+  tefImplied: TefImpliedFilter;
+  onTefImpliedChange: (value: TefImpliedFilter) => void;
+  tefSource: TefSourceFilter;
+  onTefSourceChange: (value: TefSourceFilter) => void;
 }) {
   const [selectedSectorId, setSelectedSectorId] = useState<
     TefSectorId | "other" | null
@@ -87,11 +109,36 @@ export function TefFrameworkView({
       ? null
       : (places.find((p) => p === placeName) ?? places[0] ?? null);
 
+  const allHits = useMemo(() => collectHitsWithPlace(records), [records]);
+  const showImpliedFilter = hasExplicitJudgment(allHits);
+  const impliedCounts = useMemo(
+    () => countImpliedFilterBucketsByMeasure(allHits),
+    [allHits],
+  );
+
+  const sourceCounts = useMemo(() => {
+    const counts = { official: 0, proposed: 0, "runtime-shadow": 0 };
+    const seen = {
+      official: new Set<string>(),
+      proposed: new Set<string>(),
+      "runtime-shadow": new Set<string>(),
+    };
+    for (const hit of allHits) {
+      const source = hit.source ?? "official";
+      const key = `${hit.municipalityId}::${(hit.measureText ?? "").trim()}`;
+      if (seen[source].has(key)) continue;
+      seen[source].add(key);
+      counts[source] += 1;
+    }
+    return counts;
+  }, [allHits]);
+
   const cells = useMemo(() => {
-    const allHits = collectHitsWithPlace(records);
     const scoped = filterHitsByScope(allHits, scope, effectivePlace);
-    return buildTefFrameworkCells(scoped);
-  }, [records, scope, effectivePlace]);
+    const bySource = filterHitsBySource(scoped, tefSource);
+    const filtered = filterTefHits(bySource, tefImplied);
+    return buildTefFrameworkCells(filtered);
+  }, [allHits, scope, effectivePlace, tefImplied, tefSource]);
 
   const columns = useMemo(() => groupCellsBySector(cells), [cells]);
 
@@ -121,9 +168,9 @@ export function TefFrameworkView({
   return (
     <div className="space-y-4">
       <MethodologyPanel
-        data="transition_element_matches on scored measures (stable_id, short_label, sector_path, match_confidence, optional explicit). Gate domain from activity_shifts.transition_element_gate_domain (pipeline). Sector emissions from Unearth / SMHI territorial series. Sector columns follow the Transition Element Framework (T-1 Transport … T-6 Waste)."
-        calculation="Each cell is one TEF (stable_id). Hits = match rows in the selected scope. Strength = Σ confidence weights (high=3, mid=2, low=1) / (3 × hits). Municipalities = distinct municipalities with at least one match. Colour intensity is that metric scaled to the max cell in the current scope. Match rate on a header = gated shifts with ≥1 confirmed match in the same top domain / shifts gated to that domain. Optional emission bars = sector tonnes / sum of mapped buckets (transport→transport, industry→industry, afolu→agriculture, buildings→heating, energy→energy, waste→waste) using each place’s latest year; machinery/product/other are excluded. 3D layout: SVG isometric pillars (height = emission share or relative tonnes); TEF cubes under each sector (click a sector to expand with named cubes). Cube size is fixed until we can attribute reduction effectiveness."
-        extra="Scope mirrors the KPI map: all extracts, one region, or one municipality. Empty cells with a low match rate mean the domain appears in plans but TEF matching struggled — not that the topic is absent. Click a catalogue cell or a 3D TEF cube for a gist then expand places for quotes. Detail evidence can filter All / Only implied / Exclude implied when tePicker recorded explicit vs implied judgments; older pipeline runs may lack that field."
+        data="Pipeline path: measure (plan statement) → activity_shifts[] (from/to/need) → transition_element_matches[] (TEF stable_id, confidence, optional explicit) including catalogue proposed STE-* shadows; runtime ShadowTransitionElement gaps attach after weak-match review. Gate domain from activity_shifts.transition_element_gate_domain. Sector emissions from Unearth / SMHI territorial series. Sector columns follow T-1 Transport … T-6 Waste. Extended and shadow TEFs without a catalogue sector are placed by the most common gate domain of the activity shifts that matched them; only those with no gate domain at all land in Other."
+        calculation="Each cell is one TEF (stable_id) or runtime-shadow:<id>. Count = unique measures in scope that match this TEF (municipality + measure text) — not one row per activity shift. A measure with walking + cycling shifts that both match still counts once; the detail panel lists those activity shifts under the measure. Strength = Σ best confidence weight per measure (high=3, mid=2, low=1) / (3 × measures); runtime shadows default to mid. Places = distinct municipalities with ≥1 matching measure. Colour intensity scales the selected metric to the max cell in scope. Match rate on a header = gated shifts with ≥1 confirmed match in the same top domain / shifts gated to that domain. Optional emission bars = sector tonnes / sum of mapped buckets using each place’s latest year; machinery/product/other are excluded. 3D layout: SVG isometric pillars (height = emission share or relative tonnes); TEF cubes under each sector."
+        extra="Source filter: Official TEFs (official Transition Elements catalogue, T-…-TE-…) · Extended TEFs (our STE-… additions to the catalogue, matched like official TEFs) · Shadow TEFs (runtime gaps from the weak-match review, before promotion). Scope mirrors the KPI map. When tePicker recorded explicit vs implied judgments, use All / Implied / Exclude implied; older runs may lack that field."
       />
 
       <div className="flex flex-wrap gap-2 items-center">
@@ -185,7 +232,7 @@ export function TefFrameworkView({
           onChange={(e) => onMetricChange(e.target.value as TefFrameworkMetric)}
           className="text-sm bg-gray-04 border border-gray-03/50 text-gray-01 rounded px-3 py-2"
         >
-          <option value="hits">Colour by hit count</option>
+          <option value="hits">Colour by measure count</option>
           <option value="strength">Colour by match strength</option>
           <option value="municipalities">Colour by municipality count</option>
         </select>
@@ -213,11 +260,42 @@ export function TefFrameworkView({
           </label>
         )}
 
+        <select
+          value={tefSource}
+          onChange={(e) => onTefSourceChange(e.target.value as TefSourceFilter)}
+          className="text-sm bg-gray-04 border border-gray-03/50 text-gray-01 rounded px-3 py-2"
+          aria-label="TEF source filter"
+        >
+          {TEF_SOURCE_FILTER_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+              {option.value === "official"
+                ? ` (${sourceCounts.official})`
+                : option.value === "proposed"
+                  ? ` (${sourceCounts.proposed})`
+                  : option.value === "runtime-shadow"
+                    ? ` (${sourceCounts["runtime-shadow"]})`
+                    : ` (${allHits.length})`}
+            </option>
+          ))}
+        </select>
+
+        {showImpliedFilter ? (
+          <TefImpliedFilterControl
+            value={tefImplied}
+            onChange={onTefImpliedChange}
+            counts={impliedCounts}
+          />
+        ) : null}
+
         <span className="text-sm text-gray-02">
-          {cells.length} TEFs · {cells.reduce((s, c) => s + c.hitCount, 0)} hits
+          {cells.length} TEFs · {cells.reduce((s, c) => s + c.hitCount, 0)}{" "}
+          measures
           {scope !== "all" && effectivePlace ? ` · ${effectivePlace}` : ""}
         </span>
       </div>
+
+      <TefSourceLegend />
 
       {cells.length === 0 && !gateRates.hasAnyGateData ? (
         <p className="text-sm text-gray-02 rounded-lg border border-gray-03/30 bg-gray-04/40 p-4">
@@ -291,13 +369,17 @@ export function TefFrameworkView({
                               <button
                                 key={cell.stableId}
                                 type="button"
-                                title={`${cell.index ?? cell.stableId}: ${cell.title}`}
+                                title={`${cell.index ?? cell.stableId}: ${cell.title} (${TEF_SOURCE_LABEL[cell.source]}${cell.sectorFromGateDomain ? ", sector from gate domain" : ""})`}
                                 onClick={() => onSelectTefId(cell.stableId)}
                                 className={cn(
-                                  "w-14 h-14 rounded-md border text-left p-1 flex flex-col justify-between transition-transform hover:scale-[1.03]",
+                                  "w-14 h-14 rounded-md border text-left p-1 flex flex-col justify-between transition-transform hover:scale-[1.03] relative",
                                   isSelected
                                     ? "border-gray-01 ring-2 ring-gray-01/40"
-                                    : "border-black/20",
+                                    : cell.source === "proposed"
+                                      ? "border-dashed border-orange-03/70"
+                                      : cell.source === "runtime-shadow"
+                                        ? "border-dashed border-pink-03/70"
+                                        : "border-black/20",
                                 )}
                                 style={{
                                   backgroundColor: tefCellFill(
@@ -308,7 +390,9 @@ export function TefFrameworkView({
                               >
                                 <span className="text-[9px] leading-tight font-mono text-white/90 line-clamp-2">
                                   {cell.index?.replace(/^T-\d/, "") ??
-                                    cell.stableId.slice(0, 8)}
+                                    (cell.source === "runtime-shadow"
+                                      ? "SH"
+                                      : cell.stableId.slice(0, 8))}
                                 </span>
                                 <span className="text-[10px] font-semibold tabular-nums text-white">
                                   {metric === "strength"
@@ -351,12 +435,54 @@ export function TefFrameworkView({
       )}
 
       {selected ? (
-        <TefDetailPanel key={selected.stableId} cell={selected} />
+        <TefDetailPanel
+          key={selected.stableId}
+          cell={selected}
+          impliedFilter={tefImplied}
+          onImpliedFilterChange={onTefImpliedChange}
+        />
       ) : cells.length > 0 ? (
         <p className="text-sm text-gray-02 rounded-lg border border-gray-03/30 bg-gray-04/40 p-4">
           Click a TEF cell to see which municipalities and measures matched it.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+const SOURCE_SWATCH_CLASS = {
+  official: "border-black/20 bg-gray-03/60",
+  proposed: "border-dashed border-orange-03 bg-gray-03/30",
+  "runtime-shadow": "border-dashed border-pink-03 bg-gray-03/30",
+} as const;
+
+/**
+ * Explains the three TEF kinds. Catalogue cells use a dashed orange / pink
+ * border, 3D cubes a dot of the same colour.
+ */
+function TefSourceLegend() {
+  return (
+    <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-02">
+      {(["official", "proposed", "runtime-shadow"] as const).map((source) => (
+        <span
+          key={source}
+          className="inline-flex items-center gap-2"
+          title={TEF_SOURCE_DESCRIPTION[source]}
+        >
+          <span
+            className={cn(
+              "inline-block w-3.5 h-3.5 rounded-sm border-2",
+              SOURCE_SWATCH_CLASS[source],
+            )}
+          />
+          <span>
+            <span className="text-gray-01 font-medium">
+              {TEF_SOURCE_LABEL[source]}
+            </span>{" "}
+            · {TEF_SOURCE_DESCRIPTION[source]}
+          </span>
+        </span>
+      ))}
     </div>
   );
 }

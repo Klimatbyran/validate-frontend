@@ -5,7 +5,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist"] },
+  { ignores: ["dist", "src/site-mirror/vendor"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -18,7 +18,12 @@ export default tseslint.config(
       "react-refresh": reactRefresh,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // eslint-plugin-react-hooks v7 folded the React Compiler rules
+      // (set-state-in-effect, refs, immutability, preserve-manual-memoization…)
+      // into its "recommended" preset. Keep the two classic hook rules we had
+      // under v5; adopting the compiler rules is a separate code clean-up.
+      "react-hooks/rules-of-hooks": "error",
+      "react-hooks/exhaustive-deps": "warn",
       // typescript-eslint's "recommended" preset enables this rule without
       // providing options, which crashes the rule in our ESLint runtime.
       // Override with explicit defaults so lint can run.

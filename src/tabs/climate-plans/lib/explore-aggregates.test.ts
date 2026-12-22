@@ -84,8 +84,11 @@ function record(
     adaptationCommitmentCount: 1,
     ownCommitmentCount: 3,
     companionReferenceCount: 1,
+    climateTargetCount: null,
+    quantifiedClimateTargetCount: null,
     markdownChars: 12000,
     tefHits: [],
+    goals: [],
     documentTitle: "Strategi",
     adoptedYear: 2024,
     sourceUrl: "https://example.test",
@@ -162,15 +165,37 @@ describe("map detail quality helpers", () => {
     expect(interventionSpecificityShare([])).toBeNull();
   });
 
-  it("ranks top TEFs by hit count", () => {
+  it("ranks top TEFs by unique measure count", () => {
     const [sample] = collectTefHits([
       measureWithTef("Transport > Road", "high"),
     ]);
     const ranked = topTefsByHitCount(
       [
-        { ...sample!, stableId: "a", shortLabel: "T-1 - Rail" },
-        { ...sample!, stableId: "a", shortLabel: "T-1 - Rail" },
-        { ...sample!, stableId: "b", shortLabel: "T-2 - Steel" },
+        {
+          ...sample!,
+          stableId: "a",
+          shortLabel: "T-1 - Rail",
+          measureText: "one",
+        },
+        {
+          ...sample!,
+          stableId: "a",
+          shortLabel: "T-1 - Rail",
+          measureText: "one",
+          shiftTo: "cycling",
+        },
+        {
+          ...sample!,
+          stableId: "a",
+          shortLabel: "T-1 - Rail",
+          measureText: "two",
+        },
+        {
+          ...sample!,
+          stableId: "b",
+          shortLabel: "T-2 - Steel",
+          measureText: "three",
+        },
       ],
       2,
     );
@@ -178,6 +203,30 @@ describe("map detail quality helpers", () => {
       { stableId: "a", shortLabel: "T-1 - Rail", hitCount: 2 },
       { stableId: "b", shortLabel: "T-2 - Steel", hitCount: 1 },
     ]);
+  });
+
+  it("does not inflate TEF group strength when one measure has many shifts", () => {
+    const [sample] = collectTefHits([
+      measureWithTef("Transport > Road", "high"),
+    ]);
+    const strengths = tefGroupStrengths([
+      {
+        ...sample!,
+        measureText: "same",
+        shiftTo: "walking",
+        confidence: "high",
+      },
+      {
+        ...sample!,
+        measureText: "same",
+        shiftTo: "cycling",
+        confidence: "mid",
+      },
+    ]);
+    expect(strengths[0]?.hitCount).toBe(1);
+    expect(strengths[0]?.uniqueMeasureCount).toBe(1);
+    expect(strengths[0]?.weightedStrength).toBe(1);
+    expect(strengths[0]?.highShare).toBe(1);
   });
 });
 
@@ -300,6 +349,30 @@ describe("map KPIs", () => {
     );
     expect(mapKpiValue(row, "companionReferenceCount", null).numeric).toBe(1);
     expect(mapKpiValue(row, "shadowHitCount", null).numeric).toBe(1);
+
+    const hits = collectTefHits(measures);
+    expect(hits.some((h) => h.source === "runtime-shadow")).toBe(true);
+    expect(
+      collectTefHits([
+        {
+          ...filled,
+          activity_shifts: [
+            {
+              ...filled.activity_shifts[0]!,
+              transition_element_matches: [
+                {
+                  stable_id: "shadow_ste002_biogas",
+                  short_label: "STE-002 - Biogas production",
+                  description: "Producing biogas.",
+                  sector_path: "Energy > Energy Supply > Biogas",
+                  match_confidence: "mid",
+                },
+              ],
+            },
+          ],
+        },
+      ])[0]?.source,
+    ).toBe("proposed");
   });
 
   it("counts distinct adaptation and own commitment texts", () => {
@@ -370,5 +443,52 @@ describe("map KPIs", () => {
       "Jönköping",
     );
     expect(merged.companionReferenceCount).toBe(3);
+  });
+
+  it("exposes climate-target map KPIs and merges region counts", () => {
+    const primary = record({
+      climateTargetCount: 2,
+      quantifiedClimateTargetCount: 1,
+      goals: [
+        {
+          id: "g1",
+          description: "−50% by 2030",
+          reductionPercent: 50,
+          baselineYear: 1990,
+          targetYear: 2030,
+          scope: "TERRITORIAL",
+          sector: "",
+          targetType: "ABSOLUTE",
+          targetDirection: "REDUCE_BY",
+          targetValue: 50,
+          targetUnit: "%",
+          intensityMetric: null,
+          enablingTarget: false,
+          historic: false,
+          horizon: "NEAR_TERM",
+          sourceQuote: "−50% by 2030",
+        },
+      ],
+    });
+    expect(mapKpiValue(primary, "climateTargetCount", null).numeric).toBe(2);
+    expect(
+      mapKpiValue(primary, "quantifiedClimateTargetCount", null).numeric,
+    ).toBe(1);
+
+    const merged = mergeRegionRecords(
+      [
+        primary,
+        record({
+          name: "B",
+          climateTargetCount: 3,
+          quantifiedClimateTargetCount: 2,
+          goals: [],
+        }),
+      ],
+      "Jönköping",
+    );
+    expect(merged.climateTargetCount).toBe(5);
+    expect(merged.quantifiedClimateTargetCount).toBe(3);
+    expect(merged.goals).toHaveLength(1);
   });
 });

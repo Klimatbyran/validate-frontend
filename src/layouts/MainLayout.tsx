@@ -55,6 +55,10 @@ function tabLabelKey(tab: TopLevelTabSegment): string {
       return "nav.municipalitySources";
     case "shadow-taxonomy":
       return "nav.shadowTaxonomy";
+    case "shadow-handoff":
+      return "nav.shadowHandoff";
+    case "taxonomy":
+      return "nav.taxonomy";
   }
 }
 

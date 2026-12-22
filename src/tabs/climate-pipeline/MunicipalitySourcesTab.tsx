@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import {
   Loader2,
   Play,
   Plus,
   RefreshCw,
   ExternalLink,
+  FileText,
   Pencil,
   Check,
   X,
+  HelpCircle,
+  ChevronRight,
+  ChevronDown,
+  Search,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/ui/button";
@@ -20,6 +25,8 @@ import {
   DataTableBody,
 } from "@/ui/data-table";
 import { useI18n } from "@/contexts/I18nContext";
+import { useAuth } from "@/hooks/useAuth";
+import { getClimatePlansPipelineApiUrl } from "@/config/api-env";
 import {
   useMunicipalitySources,
   updateMunicipalitySource,
@@ -27,9 +34,46 @@ import {
   runMunicipalitySource,
   runMunicipalityRegion,
   markMunicipalitySourceRun,
+  lastRunTime,
   type MunicipalitySource,
   type MunicipalitySourceEdit,
+  type MunicipalitySourceRunState,
 } from "@/tabs/climate-pipeline/hooks/useMunicipalitySources";
+import {
+  currentPlanRows,
+  earlierPlanIds,
+  groupRegistryRows,
+} from "@/tabs/climate-pipeline/lib/registry-groups";
+
+// Run states "Needs attention" covers: has a url but hasn't produced a
+// finished run -- never started, couldn't start, started but no plan
+// arrived, or a step failed. Rows under "Earlier plans" are left out (see
+// earlierPlanIds).
+const ATTENTION_STATES: MunicipalitySourceRunState[] = [
+  "not_run",
+  "start_failed",
+  "started_no_plan",
+  "failed",
+  "incomplete",
+];
+const RUN_STATE_FILTERS: MunicipalitySourceRunState[] = [
+  "not_run",
+  "start_failed",
+  "started_no_plan",
+  "running",
+  "failed",
+  "incomplete",
+  "done",
+];
+const RUN_STATE_BADGE: Partial<Record<MunicipalitySourceRunState, string>> = {
+  not_run: "border-gray-03 bg-gray-04/40 text-gray-02",
+  start_failed: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  started_no_plan: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  running: "border-blue-03/40 bg-blue-03/10 text-blue-03",
+  failed: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  incomplete: "border-orange-03/40 bg-orange-03/10 text-orange-03",
+  done: "border-green-03/40 bg-green-03/10 text-green-03",
+};
 
 // Stable regardless of what's currently loaded/filtered, so the dropdown
 // always offers every county — including ones with zero rows matching
@@ -123,7 +167,8 @@ function EditableCell({
             "min-w-0 flex-1 text-sm",
             value ? "text-gray-01" : "text-gray-02 italic",
             breakAll ? "break-all" : "break-words",
-            !multiline && "truncate",
+            // Numbers (year) must stay fully visible; truncate turns "2024" into "20…".
+            !multiline && type !== "number" && "truncate",
           )}
         >
           {value || placeholder}
@@ -183,48 +228,98 @@ function EditableCell({
   );
 }
 
+// The seed's badge only shows once a newer plan has taken the municipality's
+// own line (see RowVariant) -- on that line it's simply the municipality's plan.
 const SOURCE_BADGE: Record<
   MunicipalitySource["source"],
-  { labelKey: string; className: string } | null
+  { labelKey: string; className: string; hintKey?: string } | null
 > = {
-  seed: null,
+  seed: {
+    labelKey: "municipalitySources.sourceSeed",
+    className: "border-blue-03/40 bg-blue-03/10 text-blue-03",
+    hintKey: "municipalitySources.sourceSeedHint",
+  },
   companion: {
     labelKey: "municipalitySources.sourceCompanion",
     className: "border-purple-03/40 bg-purple-03/10 text-purple-03",
+    hintKey: "municipalitySources.sourceCompanionHint",
   },
   manual: {
     labelKey: "municipalitySources.sourceManual",
     className: "border-gray-03 bg-gray-03/40 text-gray-02",
+    hintKey: "municipalitySources.sourceManualHint",
   },
 };
 
+/** "head": the municipality's own line -- its current plan (see
+ * groupRegistryRows). "child": a document shown indented under it.
+ * "earlier": an older plan the head replaced, under "Earlier plans". */
+type RowVariant = "head" | "child" | "earlier";
+
 function MunicipalityRow({
   source,
-  showMunicipalityName,
+  variant,
+  isWebsitePlan = false,
+  onAddDocument,
   onChanged,
 }: {
   source: MunicipalitySource;
-  /** False for every row after the first in a municipality's group — the
-   * name only needs to appear once, with the rest distinguished by their
-   * own documentTitle underneath it. */
-  showMunicipalityName: boolean;
+  variant: RowVariant;
+  /** The row Klimatkollen's website shows for the municipality. */
+  isWebsitePlan?: boolean;
+  /** Head only: opens "Add document" for this municipality. */
+  onAddDocument?: () => void;
   onChanged: (next: MunicipalitySource) => void;
 }) {
   const { t } = useI18n();
   const [isRunning, setIsRunning] = useState(false);
   const hasPlan = Boolean(source.url);
-  const badge = SOURCE_BADGE[source.source];
+  const isHead = variant === "head";
+  // On the head line a seed is just "the municipality's plan" -- no badge.
+  const badge =
+    isHead && source.source === "seed" ? null : SOURCE_BADGE[source.source];
 
   const save = async (edit: MunicipalitySourceEdit) => {
     const updated = await updateMunicipalitySource(source.id, edit);
     onChanged(updated);
   };
 
+  // Plan <-> companion, e.g. for an upload that went in as the wrong type.
+  // A companion needs a title (it's what tells it apart from the plan), so
+  // an untitled row asks for one first.
+  const changeType = async (next: "manual" | "companion") => {
+    let documentTitle: string | undefined;
+    if (next === "companion" && !source.documentTitle?.trim()) {
+      const typed = window.prompt(
+        t("municipalitySources.sourceTypeNeedsTitle"),
+      );
+      if (!typed?.trim()) return;
+      documentTitle = typed.trim();
+    }
+    try {
+      await save({ source: next, ...(documentTitle ? { documentTitle } : {}) });
+    } catch (err) {
+      const raw = err instanceof Error ? err.message : "";
+      let message = raw;
+      try {
+        message = (JSON.parse(raw) as { error?: string }).error ?? raw;
+      } catch {
+        // Not JSON: show as is.
+      }
+      toast.error(
+        `${t("municipalitySources.sourceTypeError")}${message ? `: ${message}` : ""}`,
+      );
+    }
+  };
+
   const handleRun = async () => {
     if (!source.url) return;
     setIsRunning(true);
     try {
-      await runMunicipalitySource(source.id, source.url);
+      await runMunicipalitySource(source.id, source.url, {
+        pdfCacheUrl: source.pdfCacheUrl,
+        sha256: source.sha256,
+      });
       toast.success(
         `Started pipeline for ${source.municipality}${source.documentTitle ? ` (${source.documentTitle})` : ""}`,
       );
@@ -262,10 +357,11 @@ function MunicipalityRow({
       className={cn(
         "border-l-2",
         hasPlan ? "border-l-green-03/50" : "border-l-orange-03/40",
+        variant === "earlier" && "opacity-70",
       )}
     >
       <td className="px-3 py-2 text-sm text-gray-01 align-top whitespace-nowrap">
-        {showMunicipalityName ? (
+        {isHead ? (
           <span className="flex items-center gap-2">
             <span
               className={cn(
@@ -275,27 +371,88 @@ function MunicipalityRow({
               title={hasPlan ? "Plan found" : "No plan found yet"}
             />
             {source.municipality}
+            {onAddDocument && (
+              <button
+                type="button"
+                onClick={onAddDocument}
+                className="text-gray-02/60 hover:text-blue-03"
+                title={t("municipalitySources.addDocumentFor", {
+                  municipality: source.municipality,
+                })}
+                aria-label={t("municipalitySources.addDocumentFor", {
+                  municipality: source.municipality,
+                })}
+              >
+                <Plus className="h-3.5 w-3.5" />
+              </button>
+            )}
           </span>
         ) : (
-          <span className="flex items-center gap-1.5 pl-3.5">
+          <span
+            className={cn(
+              "flex items-center gap-1.5",
+              variant === "earlier" ? "pl-7" : "pl-3.5",
+            )}
+          >
             <span className="text-gray-03">↳</span>
             <EditableCell
               value={source.documentTitle ?? ""}
-              placeholder={t("municipalitySources.untitledDocument")}
+              // A seed row has no title of its own: it's the municipality's
+              // original plan, found by auto-discovery.
+              placeholder={t(
+                source.source === "seed"
+                  ? "municipalitySources.originalDocument"
+                  : "municipalitySources.untitledDocument",
+              )}
               className="text-gray-02"
               onSave={(next) => save({ documentTitle: next || null })}
             />
           </span>
         )}
-        {badge && (
-          <span
+        {source.source !== "seed" && badge ? (
+          <select
             className={cn(
-              "ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+              "ml-1.5 rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
               badge.className,
             )}
+            value={source.source}
+            title={`${t("municipalitySources.sourceTypeTitle")}${badge.hintKey ? ` · ${t(badge.hintKey)}` : ""}`}
+            aria-label={t("municipalitySources.sourceTypeTitle")}
+            onChange={(e) =>
+              void changeType(e.target.value as "manual" | "companion")
+            }
           >
-            {t(badge.labelKey)}
-          </span>
+            <option value="manual">
+              {t("municipalitySources.sourceManual")}
+            </option>
+            <option value="companion">
+              {t("municipalitySources.sourceCompanion")}
+            </option>
+          </select>
+        ) : (
+          badge && (
+            <span
+              className={cn(
+                "ml-1.5 inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium",
+                badge.className,
+              )}
+              title={badge.hintKey ? t(badge.hintKey) : undefined}
+            >
+              {t(badge.labelKey)}
+            </span>
+          )
+        )}
+        {/* Own line under the name (lined up with it, past the status
+            dot), so it doesn't widen or wrap the municipality line. */}
+        {isWebsitePlan && (
+          <div className="mt-1 pl-3">
+            <span
+              className="inline-flex items-center rounded-full border border-green-03/40 bg-green-03/10 px-1.5 py-0.5 text-[10px] font-medium text-green-03"
+              title={t("municipalitySources.onWebsiteHint")}
+            >
+              {t("municipalitySources.onWebsite")}
+            </span>
+          </div>
         )}
       </td>
       <td className="px-3 py-2 align-top whitespace-nowrap">
@@ -331,14 +488,66 @@ function MunicipalityRow({
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
           )}
+          {(() => {
+            const cached =
+              source.pdfCacheUrl &&
+              (() => {
+                try {
+                  return (
+                    new URL(source.pdfCacheUrl).hostname ===
+                    "storage.googleapis.com"
+                  );
+                } catch {
+                  return false;
+                }
+              })()
+                ? source.pdfCacheUrl
+                : null;
+            if (cached) {
+              return (
+                <a
+                  href={cached}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 shrink-0 text-blue-03 hover:text-blue-02"
+                  title="Open cached PDF"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                </a>
+              );
+            }
+            if (source.url) {
+              return (
+                <span
+                  className="mt-1.5 shrink-0 text-gray-02/40"
+                  title="No cached PDF yet — set after a successful cache-on-save or Run"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                </span>
+              );
+            }
+            return null;
+          })()}
         </div>
       </td>
-      <td className="px-3 py-2 align-top">
+      <td className="px-3 py-2 align-top text-center">
+        <input
+          type="checkbox"
+          className="accent-blue-03 mt-1.5"
+          checked={Boolean(source.websitePrimary)}
+          title={t("municipalitySources.websitePrimaryTitle")}
+          aria-label={t("municipalitySources.websitePrimaryTitle")}
+          onChange={(e) => {
+            void save({ websitePrimary: e.target.checked });
+          }}
+        />
+      </td>
+      <td className="px-3 py-2 align-top whitespace-nowrap">
         <EditableCell
           value={source.adoptedYear?.toString() ?? ""}
           placeholder="Year"
           type="number"
-          className="max-w-[5rem]"
+          className="min-w-[4.5rem]"
           onSave={(next) => save({ adoptedYear: next ? Number(next) : null })}
         />
       </td>
@@ -351,21 +560,38 @@ function MunicipalityRow({
         />
       </td>
       <td className="px-3 py-2 text-xs text-gray-02 align-top whitespace-nowrap">
-        {source.lastRunAt ? (
-          <span className="flex items-center gap-1.5">
-            {new Date(source.lastRunAt).toLocaleString()}
-            {source.lastRunStatus === "failed" && (
+        <span className="flex items-center gap-1.5">
+          {(() => {
+            const ranAt = lastRunTime(source);
+            return ranAt ? new Date(ranAt).toLocaleString() : "—";
+          })()}
+          {source.runState && RUN_STATE_BADGE[source.runState] ? (
+            <span
+              className={`inline-flex items-center rounded-full border px-1.5 py-0.5 text-[10px] font-medium ${RUN_STATE_BADGE[source.runState]}`}
+              title={t(`municipalitySources.runStateHint.${source.runState}`)}
+            >
+              {t(`municipalitySources.runState.${source.runState}`)}
+            </span>
+          ) : (
+            !source.runState &&
+            source.lastRunStatus === "failed" && (
               <span
                 className="inline-flex items-center rounded-full border border-orange-03/40 bg-orange-03/10 px-1.5 py-0.5 text-[10px] font-medium text-orange-03"
                 title="A run was attempted but did not take -- not the same as never run"
               >
                 failed
               </span>
-            )}
-          </span>
-        ) : (
-          "—"
-        )}
+            )
+          )}
+          {(source.planMatch === "sha256" || source.planMatch === "name") && (
+            <span
+              className="inline-flex items-center rounded-full border border-gray-03/40 px-1.5 py-0.5 text-[10px] font-medium text-gray-02"
+              title={t(`municipalitySources.planMatchHint.${source.planMatch}`)}
+            >
+              {t(`municipalitySources.planMatch.${source.planMatch}`)}
+            </span>
+          )}
+        </span>
       </td>
       <td className="px-3 py-2 align-top">
         <div className="flex justify-center items-center gap-1">
@@ -415,41 +641,136 @@ function MunicipalityRow({
   );
 }
 
+type NewDocumentKind = "plan" | "companion";
+
+const inputClass =
+  "mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03 disabled:opacity-70";
+
+/** Every registry row, for the municipality dropdown and each
+ * municipality's current plan. Fetched when the modal opens rather than
+ * taken from the tab, whose list only holds the selected county. */
+function useAllRegistryRows(open: boolean) {
+  const [rows, setRows] = useState<MunicipalitySource[] | null>(null);
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    fetch(`${getClimatePlansPipelineApiUrl()}/municipality-sources`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+        return res.json() as Promise<MunicipalitySource[]>;
+      })
+      .then((all) => {
+        if (!cancelled) setRows(all);
+      })
+      .catch(() => {
+        if (!cancelled) setRows([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+  return rows;
+}
+
+/** "Add document": a plan (a newer or older version of the municipality's
+ * plan) or a companion document (an attachment to the plan, such as a
+ * handlingsplan). `municipality` set = opened from that municipality's
+ * row, so the dropdown is fixed to it.
+ *
+ * A plan needs a url and a year: the newest year with a url becomes the
+ * website plan (see groupRegistryRows), an older one goes under "Earlier
+ * plans". Both keep their own pipeline data. */
 function AddDocumentModal({
   open,
   onOpenChange,
   onCreated,
+  municipality: fixedMunicipality = null,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onCreated: (created: MunicipalitySource) => void;
+  municipality?: string | null;
 }) {
   const { t } = useI18n();
+  const allRows = useAllRegistryRows(open);
   const [municipality, setMunicipality] = useState("");
+  const [kind, setKind] = useState<NewDocumentKind>("plan");
   const [documentTitle, setDocumentTitle] = useState("");
   const [url, setUrl] = useState("");
+  const [adoptedYear, setAdoptedYear] = useState("");
+  const [runNow, setRunNow] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
-  const reset = () => {
-    setMunicipality("");
+  // Start from a clean form every time the modal opens.
+  useEffect(() => {
+    if (!open) return;
+    setMunicipality(fixedMunicipality ?? "");
+    setKind("plan");
     setDocumentTitle("");
     setUrl("");
-  };
+    setAdoptedYear("");
+    setRunNow(false);
+  }, [open, fixedMunicipality]);
+
+  const groups = allRows ? groupRegistryRows(allRows) : [];
+  const municipalities = groups
+    .map((g) => g.municipality)
+    .sort((a, b) => a.localeCompare(b, "sv"));
+  const currentPlan =
+    groups.find((g) => g.municipality === municipality)?.head ?? null;
+
+  const isPlan = kind === "plan";
+  const yearTrimmed = adoptedYear.trim();
+  const yearNum = yearTrimmed ? Number(yearTrimmed) : null;
+  const yearValid = yearNum != null && Number.isFinite(yearNum);
+  const canSubmit =
+    Boolean(municipality && documentTitle.trim()) &&
+    (!isPlan || (Boolean(url.trim()) && yearValid)) &&
+    !isSaving;
 
   const handleSubmit = async () => {
-    if (!municipality.trim() || !documentTitle.trim()) return;
+    if (!canSubmit) return;
     setIsSaving(true);
     try {
+      const title = documentTitle.trim();
       const createdRow = await createMunicipalitySource({
-        municipality: municipality.trim(),
-        documentTitle: documentTitle.trim(),
+        municipality,
+        documentTitle: title,
         url: url.trim() || null,
+        adoptedYear: yearValid ? yearNum : null,
+        source: isPlan ? "manual" : "companion",
+        // A plan can take over the municipality's line, whose "Plan name"
+        // column is the only place its own title shows.
+        planName: title,
       });
       toast.success(
-        t("municipalitySources.addSuccess", { documentTitle, municipality }),
+        t("municipalitySources.addSuccess", {
+          documentTitle: title,
+          municipality,
+        }),
       );
-      onCreated(createdRow);
-      reset();
+      let row = createdRow;
+      if (runNow && createdRow.url) {
+        try {
+          await runMunicipalitySource(createdRow.id, createdRow.url, {
+            pdfCacheUrl: createdRow.pdfCacheUrl,
+            sha256: createdRow.sha256,
+          });
+          toast.success(
+            `Started pipeline for ${createdRow.municipality} (${title})`,
+          );
+          row = {
+            ...createdRow,
+            lastRunAt: new Date().toISOString(),
+            lastRunStatus: "started",
+          };
+        } catch (err) {
+          toast.error(
+            `Added, but the run didn't start: ${err instanceof Error ? err.message : "unknown error"}. Use the row's Run button.`,
+          );
+        }
+      }
+      onCreated(row);
       onOpenChange(false);
     } catch (err) {
       toast.error(
@@ -465,7 +786,13 @@ function AddDocumentModal({
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
-      title={t("municipalitySources.addModalTitle")}
+      title={
+        fixedMunicipality
+          ? t("municipalitySources.addModalTitleFor", {
+              municipality: fixedMunicipality,
+            })
+          : t("municipalitySources.addModalTitle")
+      }
       description={t("municipalitySources.addModalDescription")}
     >
       <div className="space-y-3 mt-2">
@@ -473,48 +800,190 @@ function AddDocumentModal({
           <span className="text-gray-02">
             {t("municipalitySources.addFieldMunicipality")}
           </span>
-          <input
-            autoFocus
+          <select
+            autoFocus={!fixedMunicipality}
+            disabled={Boolean(fixedMunicipality) || allRows == null}
             value={municipality}
             onChange={(e) => setMunicipality(e.target.value)}
-            placeholder={t("municipalitySources.addFieldMunicipalityPlaceholder")}
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
-          />
+            className={inputClass}
+          >
+            {fixedMunicipality ? (
+              <option value={fixedMunicipality}>{fixedMunicipality}</option>
+            ) : (
+              <>
+                <option value="">
+                  {allRows == null
+                    ? t("municipalitySources.addMunicipalitiesLoading")
+                    : t("municipalitySources.addFieldMunicipalityPick")}
+                </option>
+                {municipalities.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </>
+            )}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="text-gray-02">
+            {t("municipalitySources.addFieldKind")}
+          </span>
+          <select
+            value={kind}
+            onChange={(e) => setKind(e.target.value as NewDocumentKind)}
+            className={inputClass}
+          >
+            <option value="plan">{t("municipalitySources.addKindPlan")}</option>
+            <option value="companion">
+              {t("municipalitySources.addKindCompanion")}
+            </option>
+          </select>
+          <span className="block text-xs text-gray-02/80 mt-1">
+            {isPlan
+              ? t("municipalitySources.addKindPlanHint", {
+                  year: currentPlan?.adoptedYear ?? "—",
+                })
+              : t("municipalitySources.addKindCompanionHint")}
+          </span>
         </label>
         <label className="block text-sm">
           <span className="text-gray-02">
             {t("municipalitySources.addFieldDocumentTitle")}
           </span>
           <input
+            autoFocus={Boolean(fixedMunicipality)}
             value={documentTitle}
             onChange={(e) => setDocumentTitle(e.target.value)}
-            placeholder={t("municipalitySources.addFieldDocumentTitlePlaceholder")}
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+            placeholder={t(
+              isPlan
+                ? "municipalitySources.addPlanTitlePlaceholder"
+                : "municipalitySources.addFieldDocumentTitlePlaceholder",
+            )}
+            className={inputClass}
           />
         </label>
         <label className="block text-sm">
           <span className="text-gray-02">
-            {t("municipalitySources.addFieldUrl")}
+            {t(
+              isPlan
+                ? "municipalitySources.addFieldUrlRequired"
+                : "municipalitySources.addFieldUrl",
+            )}
           </span>
           <input
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             placeholder="https://…"
-            className="mt-1 w-full h-9 rounded-md border border-gray-03 bg-gray-04/40 px-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+            className={inputClass}
           />
         </label>
+        <label className="block text-sm">
+          <span className="text-gray-02">
+            {t(
+              isPlan
+                ? "municipalitySources.addFieldAdoptedYearRequired"
+                : "municipalitySources.addFieldAdoptedYear",
+            )}
+          </span>
+          <input
+            type="number"
+            inputMode="numeric"
+            value={adoptedYear}
+            onChange={(e) => setAdoptedYear(e.target.value)}
+            placeholder={t(
+              "municipalitySources.addFieldAdoptedYearPlaceholder",
+            )}
+            className={inputClass}
+          />
+        </label>
+        <label className="flex items-start gap-2 text-sm text-gray-02">
+          <input
+            type="checkbox"
+            className="accent-green-03 mt-1"
+            checked={runNow}
+            disabled={!url.trim()}
+            onChange={(e) => setRunNow(e.target.checked)}
+          />
+          <span>
+            {t("municipalitySources.addRunNow")}
+            <span className="block text-xs text-gray-02/80">
+              {t("municipalitySources.addRunNowHint")}
+            </span>
+          </span>
+        </label>
         <div className="flex justify-end gap-2 pt-2">
-          <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={() => onOpenChange(false)}
+          >
             {t("municipalitySources.addCancel")}
           </Button>
           <Button
             type="button"
-            disabled={!municipality.trim() || !documentTitle.trim() || isSaving}
+            disabled={!canSubmit}
             onClick={() => void handleSubmit()}
           >
-            {isSaving && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
+            {isSaving && (
+              <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+            )}
             {t("municipalitySources.addSubmit")}
           </Button>
+        </div>
+      </div>
+    </Modal>
+  );
+}
+
+function WebsiteInstructionsModal({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const { t } = useI18n();
+  return (
+    <Modal
+      open={open}
+      onOpenChange={onOpenChange}
+      size="lg"
+      title={t("municipalitySources.instructionsTitle")}
+      footer={
+        <Button type="button" onClick={() => onOpenChange(false)}>
+          {t("municipalitySources.instructionsClose")}
+        </Button>
+      }
+    >
+      <div className="space-y-4 text-sm text-gray-01">
+        <p className="text-gray-02">
+          {t("municipalitySources.instructionsIntro")}
+        </p>
+        <p className="text-gray-02">
+          {t("municipalitySources.instructionsWebsiteVsPipeline")}
+        </p>
+        <div>
+          <h3 className="font-medium text-gray-01 mb-1.5">
+            {t("municipalitySources.instructionsOrderTitle")}
+          </h3>
+          <ol className="list-none space-y-1 text-gray-02">
+            <li>{t("municipalitySources.instructionsOrder1")}</li>
+            <li>{t("municipalitySources.instructionsOrder2")}</li>
+            <li>{t("municipalitySources.instructionsOrder3")}</li>
+            <li>{t("municipalitySources.instructionsOrder4")}</li>
+          </ol>
+        </div>
+        <div>
+          <h3 className="font-medium text-gray-01 mb-1.5">
+            {t("municipalitySources.instructionsTipsTitle")}
+          </h3>
+          <ul className="list-disc pl-5 space-y-1 text-gray-02">
+            <li>{t("municipalitySources.instructionsTip1")}</li>
+            <li>{t("municipalitySources.instructionsTip2")}</li>
+            <li>{t("municipalitySources.instructionsTip3")}</li>
+            <li>{t("municipalitySources.instructionsTip4")}</li>
+          </ul>
         </div>
       </div>
     </Modal>
@@ -530,17 +999,41 @@ export function MunicipalitySourcesTab() {
   );
   const [created, setCreated] = useState<MunicipalitySource[]>([]);
   const [needsUrlOnly, setNeedsUrlOnly] = useState(false);
+  // "" = all, "attention" = ATTENTION_STATES, else one run state.
+  const [search, setSearch] = useState("");
+  const [runStateFilter, setRunStateFilter] = useState<
+    "" | "attention" | MunicipalitySourceRunState
+  >("");
   // A stable set of ids, not a live re-check against current url/source —
   // filling in a row's url while this filter is on would otherwise yank
   // the row out of the list mid-edit, which reads as the edit having
   // failed. Recomputed when the filter is turned on, or when `sources`
   // itself changes (a real refetch — county switch, explicit refresh),
   // but not on every inline edit (those only touch `overrides`).
-  const [needsUrlSnapshot, setNeedsUrlSnapshot] = useState<Set<
-    string
-  > | null>(null);
+  const [needsUrlSnapshot, setNeedsUrlSnapshot] = useState<Set<string> | null>(
+    null,
+  );
   const [isRunningRegion, setIsRunningRegion] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  // Set while "Add document" is open from a municipality's own row.
+  const [addFor, setAddFor] = useState<string | null>(null);
+  // Municipalities whose "Earlier plans" are expanded.
+  const [expandedEarlier, setExpandedEarlier] = useState<Set<string>>(
+    new Set(),
+  );
+  const [isInstructionsOpen, setIsInstructionsOpen] = useState(false);
+  // Saving a document needs a login, so the form only opens for a
+  // logged-in user; anyone else is sent to log in first (and comes back
+  // here), instead of filling in the form and failing on save.
+  const { isAuthenticated, login } = useAuth();
+  const openAddDocument = (municipality: string | null) => {
+    if (!isAuthenticated) {
+      login();
+      return;
+    }
+    if (municipality) setAddFor(municipality);
+    else setIsAddOpen(true);
+  };
 
   const needsUrl = (r: MunicipalitySource) => r.source !== "seed" && !r.url;
 
@@ -559,18 +1052,49 @@ export function MunicipalitySourcesTab() {
     ...sources,
     ...created.filter((c) => !sources.some((s) => s.id === c.id)),
   ];
-  let rows = merged.map((s) => overrides.get(s.id) ?? s);
+  const allRows = merged.map((s) => overrides.get(s.id) ?? s);
+  let rows = allRows;
+  const searchTerm = search.trim().toLocaleLowerCase("sv");
+  if (searchTerm) {
+    rows = rows.filter((r) =>
+      r.municipality.toLocaleLowerCase("sv").includes(searchTerm),
+    );
+  }
   if (needsUrlSnapshot) {
     rows = rows.filter((r) => needsUrlSnapshot.has(r.id));
   }
+  if (runStateFilter) {
+    // An earlier plan (replaced by a newer one) needs no attention even
+    // when its run is missing or its link has died since.
+    const earlier =
+      runStateFilter === "attention" ? earlierPlanIds(allRows) : null;
+    rows = rows.filter((r) =>
+      runStateFilter === "attention"
+        ? !!r.runState &&
+          ATTENTION_STATES.includes(r.runState) &&
+          !earlier!.has(r.id)
+        : r.runState === runStateFilter,
+    );
+  }
   const foundCount = rows.filter((r) => r.url).length;
-  // Companion documents almost never have a url yet (someone has to go
-  // find it), so in practice this is close to foundCount — but once they
-  // do have one, a plain "run all" shouldn't silently sweep them in too;
-  // that's a separate, explicit choice (see the two buttons below).
-  const primaryFoundCount = rows.filter(
-    (r) => r.url && r.source === "seed",
-  ).length;
+  // One current plan per municipality (its website plan -- a newer version
+  // instead of the original it replaced). A plain "run this region" runs
+  // only these; companion documents and earlier plans are a separate,
+  // explicit choice (see the two buttons below).
+  const currentPlans = currentPlanRows(rows);
+  const currentPlanIds = new Set(currentPlans.map((r) => r.id));
+  const primaryFoundCount = currentPlans.length;
+  const groups = groupRegistryRows(rows, allRows);
+  // "On the website" only says something when the municipality has more
+  // than one document to choose between; with a single row it would sit
+  // on nearly every line.
+  const rowCountByMunicipality = new Map<string, number>();
+  for (const r of allRows) {
+    rowCountByMunicipality.set(
+      r.municipality,
+      (rowCountByMunicipality.get(r.municipality) ?? 0) + 1,
+    );
+  }
   // Matches the snapshot while the filter is on, so the count next to the
   // checkbox never disagrees with how many rows are actually showing —
   // live otherwise, so toggling it on reflects the true current count.
@@ -579,7 +1103,23 @@ export function MunicipalitySourcesTab() {
     : merged.filter(needsUrl).length;
 
   const handleChanged = (next: MunicipalitySource) => {
-    setOverrides((prev) => new Map(prev).set(next.id, next));
+    setOverrides((prev) => {
+      const map = new Map(prev);
+      map.set(next.id, next);
+      // Mirror API: only one websitePrimary per municipality in the UI.
+      if (next.websitePrimary) {
+        for (const row of merged) {
+          if (
+            row.municipality === next.municipality &&
+            row.id !== next.id &&
+            row.websitePrimary
+          ) {
+            map.set(row.id, { ...row, websitePrimary: false });
+          }
+        }
+      }
+      return map;
+    });
   };
 
   // Real cost: one real fetch + extraction per municipality with a url,
@@ -589,7 +1129,7 @@ export function MunicipalitySourcesTab() {
   // any companion/manual documents that also have a url.
   const handleRunRegion = async (includeCompanions: boolean) => {
     const toRun = rows.filter(
-      (r) => r.url && (includeCompanions || r.source === "seed"),
+      (r) => r.url && (includeCompanions || currentPlanIds.has(r.id)),
     );
     if (!county || toRun.length === 0) return;
     const confirmed = window.confirm(
@@ -601,7 +1141,12 @@ export function MunicipalitySourcesTab() {
     try {
       const result = await runMunicipalityRegion(
         county,
-        toRun.map((r) => ({ id: r.id, url: r.url! })),
+        toRun.map((r) => ({
+          id: r.id,
+          url: r.url!,
+          pdfCacheUrl: r.pdfCacheUrl,
+          sha256: r.sha256,
+        })),
       );
       const summary =
         `Started ${result.started.length} run(s) in ${county}` +
@@ -653,11 +1198,13 @@ export function MunicipalitySourcesTab() {
     }
   };
 
-  // Groups consecutive rows sharing a municipality (the list is already
-  // sorted by municipality from the API) so the name only renders once
-  // per group — every row after the first shows its own documentTitle
-  // instead.
-  let previousMunicipality: string | null = null;
+  const toggleEarlier = (municipality: string) =>
+    setExpandedEarlier((prev) => {
+      const next = new Set(prev);
+      if (next.has(municipality)) next.delete(municipality);
+      else next.add(municipality);
+      return next;
+    });
 
   return (
     <div className="space-y-4">
@@ -675,11 +1222,24 @@ export function MunicipalitySourcesTab() {
             type="button"
             variant="outline"
             size="icon"
-            onClick={() => setIsAddOpen(true)}
-            aria-label={t("municipalitySources.addDocument")}
-            title={t("municipalitySources.addDocument")}
+            onClick={() => setIsInstructionsOpen(true)}
+            aria-label={t("municipalitySources.instructionsButton")}
+            title={t("municipalitySources.instructionsButton")}
           >
-            <Plus className="w-4 h-4" />
+            <HelpCircle className="w-4 h-4" />
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => openAddDocument(null)}
+            title={
+              isAuthenticated
+                ? undefined
+                : t("municipalitySources.addLoginRequired")
+            }
+          >
+            <Plus className="w-4 h-4 mr-1.5" />
+            {t("municipalitySources.addDocument")}
           </Button>
           <Button
             type="button"
@@ -694,6 +1254,17 @@ export function MunicipalitySourcesTab() {
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
+        <label className="relative flex items-center">
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-gray-02" />
+          <input
+            type="search"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={t("municipalitySources.searchPlaceholder")}
+            aria-label={t("municipalitySources.searchPlaceholder")}
+            className="h-9 w-56 rounded-md border border-gray-03 bg-gray-04/40 pl-8 pr-2.5 text-sm text-gray-01 focus:outline-none focus:border-blue-03"
+          />
+        </label>
         <label className="text-xs text-gray-02 flex items-center gap-2">
           {t("municipalitySources.filterCounty")}
           <select
@@ -705,6 +1276,28 @@ export function MunicipalitySourcesTab() {
             {COUNTIES.map((c) => (
               <option key={c} value={c}>
                 {c}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-xs text-gray-02 flex items-center gap-2">
+          {t("municipalitySources.filterRunState")}
+          <select
+            className="h-9 max-w-[16rem] rounded-md border border-gray-03 bg-gray-04/40 px-2 text-sm text-gray-01"
+            value={runStateFilter}
+            onChange={(e) =>
+              setRunStateFilter(
+                e.target.value as "" | "attention" | MunicipalitySourceRunState,
+              )
+            }
+          >
+            <option value="">{t("municipalitySources.runStateAll")}</option>
+            <option value="attention">
+              {t("municipalitySources.runStateAttention")}
+            </option>
+            {RUN_STATE_FILTERS.map((s) => (
+              <option key={s} value={s}>
+                {t(`municipalitySources.runState.${s}`)}
               </option>
             ))}
           </select>
@@ -765,7 +1358,9 @@ export function MunicipalitySourcesTab() {
             ) : (
               <Play className="h-3.5 w-3.5 mr-1.5" />
             )}
-            {t("municipalitySources.runRegionWithCompanions", { count: foundCount })}
+            {t("municipalitySources.runRegionWithCompanions", {
+              count: foundCount,
+            })}
           </Button>
         )}
       </div>
@@ -785,7 +1380,7 @@ export function MunicipalitySourcesTab() {
       )}
       {!isLoading && rows.length > 0 && (
         <DataTableShell>
-          <DataTable className="table-fixed w-full min-w-[76rem]">
+          <DataTable className="table-fixed w-full min-w-[88rem]">
             <DataTableHead>
               <tr>
                 <th className="px-3 py-2 w-[10%]">
@@ -794,38 +1389,84 @@ export function MunicipalitySourcesTab() {
                 <th className="px-3 py-2 w-[9%]">
                   {t("municipalitySources.colCounty")}
                 </th>
-                <th className="px-3 py-2 w-[15%]">
+                <th className="px-3 py-2 w-[14%]">
                   {t("municipalitySources.colPlanName")}
                 </th>
-                <th className="px-3 py-2 w-[22%]">
+                <th className="px-3 py-2 w-[20%]">
                   {t("municipalitySources.colUrl")}
+                </th>
+                <th className="px-3 py-2 w-[6%] text-center">
+                  {t("municipalitySources.colWebsite")}
                 </th>
                 <th className="px-3 py-2 w-[7%]">
                   {t("municipalitySources.colYear")}
                 </th>
-                <th className="px-3 py-2 w-[18%]">
+                <th className="px-3 py-2 w-[17%]">
                   {t("municipalitySources.colNotes")}
                 </th>
-                <th className="px-3 py-2 w-[11%]">
+                <th className="px-3 py-2 w-[10%]">
                   {t("municipalitySources.colLastRun")}
                 </th>
-                <th className="px-3 py-2 w-[8%] text-center">
+                <th className="px-3 py-2 w-[7%] text-center">
                   {t("municipalitySources.colRun")}
                 </th>
               </tr>
             </DataTableHead>
             <DataTableBody>
-              {rows.map((source) => {
-                const showMunicipalityName =
-                  source.municipality !== previousMunicipality;
-                previousMunicipality = source.municipality;
+              {groups.map((group) => {
+                const isExpanded = expandedEarlier.has(group.municipality);
                 return (
-                  <MunicipalityRow
-                    key={source.id}
-                    source={source}
-                    showMunicipalityName={showMunicipalityName}
-                    onChanged={handleChanged}
-                  />
+                  <Fragment key={group.municipality}>
+                    <MunicipalityRow
+                      source={group.head}
+                      variant="head"
+                      isWebsitePlan={
+                        group.headIsWebsitePlan &&
+                        (rowCountByMunicipality.get(group.municipality) ?? 0) >
+                          1
+                      }
+                      onAddDocument={() => openAddDocument(group.municipality)}
+                      onChanged={handleChanged}
+                    />
+                    {group.current.map((source) => (
+                      <MunicipalityRow
+                        key={source.id}
+                        source={source}
+                        variant="child"
+                        onChanged={handleChanged}
+                      />
+                    ))}
+                    {group.earlier.length > 0 && (
+                      <tr>
+                        <td colSpan={9} className="px-3 py-1">
+                          <button
+                            type="button"
+                            onClick={() => toggleEarlier(group.municipality)}
+                            className="flex items-center gap-1 pl-3.5 text-xs text-gray-02 hover:text-gray-01"
+                            aria-expanded={isExpanded}
+                          >
+                            {isExpanded ? (
+                              <ChevronDown className="h-3.5 w-3.5" />
+                            ) : (
+                              <ChevronRight className="h-3.5 w-3.5" />
+                            )}
+                            {t("municipalitySources.earlierPlans", {
+                              count: group.earlier.length,
+                            })}
+                          </button>
+                        </td>
+                      </tr>
+                    )}
+                    {isExpanded &&
+                      group.earlier.map((source) => (
+                        <MunicipalityRow
+                          key={source.id}
+                          source={source}
+                          variant="earlier"
+                          onChanged={handleChanged}
+                        />
+                      ))}
+                  </Fragment>
                 );
               })}
             </DataTableBody>
@@ -837,6 +1478,18 @@ export function MunicipalitySourcesTab() {
         open={isAddOpen}
         onOpenChange={setIsAddOpen}
         onCreated={(row) => setCreated((prev) => [...prev, row])}
+      />
+      <AddDocumentModal
+        open={addFor != null}
+        onOpenChange={(open) => {
+          if (!open) setAddFor(null);
+        }}
+        municipality={addFor}
+        onCreated={(row) => setCreated((prev) => [...prev, row])}
+      />
+      <WebsiteInstructionsModal
+        open={isInstructionsOpen}
+        onOpenChange={setIsInstructionsOpen}
       />
     </div>
   );

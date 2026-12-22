@@ -37,6 +37,7 @@ server {
     location /api {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass ${BACKEND_API_URL};
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -60,6 +61,7 @@ server {
     location /garbo-api/queue-archive/ {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass ${GARBO_API_URL}/queue-archive/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -101,6 +103,7 @@ server {
     location /unearth-api/ {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass ${UNEARTH_API_URL}/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -125,6 +128,7 @@ server {
     location /pipeline-stage-api/ {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass https://stage-pipeline-api.klimatkollen.se/api/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -146,11 +150,12 @@ server {
     location /garbo-stage-api/queue-archive/ {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
-        proxy_pass https://stage-api.klimatkollen.se/api/queue-archive/;
+        error_page 403 = @staff_login_required;
+        proxy_pass https://stage-clark.unearthdata.ai/api/queue-archive/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
-        proxy_set_header Host stage-api.klimatkollen.se;
+        proxy_set_header Host stage-clark.unearthdata.ai;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
@@ -169,6 +174,7 @@ server {
     location /unearth-stage-api/ {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass https://stage-api.unearthdata.ai/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -191,6 +197,7 @@ server {
     location /unearth-prod-api/ {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass https://api.unearthdata.ai/;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
@@ -211,6 +218,7 @@ server {
     location /api/screenshots {
         auth_request /_staff_api_auth;
         error_page 401 = @staff_login_required;
+        error_page 403 = @staff_login_required;
         proxy_pass ${BACKEND_API_URL};
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
