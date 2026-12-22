@@ -4,6 +4,7 @@ import {
   PIPELINE_COMPANIES_LIST_PATH,
 } from "@/config/api-env";
 import type { ErrorBrowserStageSource } from "@/config/api-env";
+import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 import type { Company } from "@/tabs/errors/types";
 
 /** Error Browser: internal pipeline lists from fixed stage/prod Unearth hosts (X-API-Key via proxy). */
@@ -11,9 +12,8 @@ async function fetchPipelineCompanies(
   label: "Stage" | "Prod",
   url: string,
 ): Promise<Company[]> {
-  const response = await fetch(url, {
+  const response = await garboAuthFetch(url, {
     headers: { Accept: "application/json" },
-    credentials: "omit",
   });
 
   if (response.ok) {

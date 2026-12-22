@@ -12,6 +12,8 @@
  *   - modules listed in SHIMS -> "@/site-mirror/shims/<file>" (hand-written
  *     stand-ins for site-only concerns: SEO, routing params, language)
  *   - "/api..." string literals -> siteApiBase() from shims/site-api.ts
+ *   - fetch(...) calls in files that call the API -> siteFetch() from the same
+ *     shim, which adds the staff JWT Validate's nginx requires
  * Copied .ts/.tsx files get a "// @ts-nocheck" header (the site type-checks them).
  * Never edit files under vendor/ by hand; change the site, or a shim, instead.
  */
@@ -70,6 +72,20 @@ function rewriteApiPaths(text) {
     });
   if (!changed) return text;
   return `import { siteApiBase } from "@/site-mirror/shims/site-api";\n${out}`;
+}
+
+/** Files that call the site API: they build URLs from siteApiBase() or apiUrl(). */
+const CALLS_API_RE = /\b(?:siteApiBase|apiUrl)\(/;
+
+/**
+ * Validate's nginx only proxies /unearth-api for signed-in staff, and the site's
+ * own fetch() calls send no token, so point them at siteFetch() instead.
+ */
+function rewriteApiFetches(text) {
+  if (!CALLS_API_RE.test(text)) return text;
+  const out = text.replace(/(?<![\w$.])fetch\(/g, "siteFetch(");
+  if (out === text) return text;
+  return `import { siteFetch } from "@/site-mirror/shims/site-api";\n${out}`;
 }
 
 const EXTENSIONS = [
@@ -151,7 +167,7 @@ while (stack.length) {
     });
   }
   if (/\.(tsx?|jsx?)$/.test(file) && !file.endsWith("api-types.ts")) {
-    text = rewriteApiPaths(text);
+    text = rewriteApiFetches(rewriteApiPaths(text));
   }
   if (/\.tsx?$/.test(file)) {
     // Type-checked by the frontend's own CI against its tsconfig and package

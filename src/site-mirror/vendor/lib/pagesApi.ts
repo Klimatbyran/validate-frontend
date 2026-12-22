@@ -1,4 +1,5 @@
 // @ts-nocheck -- copied from Klimatbyran/frontend by scripts/sync-site-mirror.mjs
+import { siteFetch } from "@/site-mirror/shims/site-api";
 import { apiUrl } from "./api";
 import type {
   PageCompaniesOverviewQuery,
@@ -38,7 +39,7 @@ async function fetchPageJson<T>(path: string): Promise<T> {
       SERVER_FETCH_TIMEOUT_MS,
     );
     try {
-      const response = await fetch(apiUrl(path), {
+      const response = await siteFetch(apiUrl(path), {
         ...init,
         signal: controller.signal,
       });
@@ -51,7 +52,7 @@ async function fetchPageJson<T>(path: string): Promise<T> {
     }
   }
 
-  const response = await fetch(apiUrl(path), init);
+  const response = await siteFetch(apiUrl(path), init);
   if (!response.ok) {
     throw new Error(`Pages API ${path} failed (${response.status})`);
   }

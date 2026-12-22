@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
 import { SlideshowControls } from "@/ui/slideshow-controls";
 import { SlideshowImage } from "@/ui/slideshow-image";
 
@@ -46,7 +47,7 @@ export const ScreenshotSlideshow: React.FC<ScreenshotSlideshowProps> = ({
         setIsLoading(true);
         setError(null);
 
-        const response = await fetch(
+        const response = await garboAuthFetch(
           `/api/screenshots/screenshots?url=${encodeURIComponent(pdfUrl)}`,
         );
 

@@ -1,4 +1,5 @@
 // @ts-nocheck -- copied from Klimatbyran/frontend by scripts/sync-site-mirror.mjs
+import { siteFetch } from "@/site-mirror/shims/site-api";
 import { siteApiBase } from "@/site-mirror/shims/site-api";
 import createClient from "openapi-fetch";
 import type { paths } from "./api-types";
@@ -45,13 +46,13 @@ const { GET } = createClient<paths>({
     if (typeof window === "undefined" && timeout) {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeout);
-      return fetch(authedRequest.url, {
+      return siteFetch(authedRequest.url, {
         method: authedRequest.method,
         headers: authedRequest.headers,
         signal: controller.signal,
       }).finally(() => clearTimeout(timeoutId));
     }
-    return fetch(authedRequest);
+    return siteFetch(authedRequest);
   },
 });
 // ...existing code above...
@@ -238,7 +239,7 @@ export async function assessEmissions(
 
 export const fetchNewsletters = async () => {
   try {
-    const response = await fetch(apiUrl("/newsletters/"));
+    const response = await siteFetch(apiUrl("/newsletters/"));
 
     if (response.ok) {
       const result = await response.json();
