@@ -3,9 +3,7 @@ import { TOKEN_STORAGE_KEY } from "@/lib/auth-constants";
 import { siteFetch } from "./site-api";
 
 describe("siteFetch", () => {
-  const fetchMock = vi.fn(
-    async (..._args: Parameters<typeof fetch>) => new Response("{}"),
-  );
+  const fetchMock = vi.fn<typeof fetch>(async () => new Response("{}"));
   const sentHeaders = () => new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
 
   beforeEach(() => {
