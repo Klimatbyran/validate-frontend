@@ -168,6 +168,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(false);
   }, []);
 
+  /** Another tab may have renewed the session, so check storage before logging out. */
+  const handleTokenExpired = useCallback(() => {
+    const storedToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    const renewedElsewhere = storedToken !== null && storedToken !== token;
+    if (renewedElsewhere && !isTokenExpired(storedToken)) {
+      setToken(storedToken);
+      setUser(decodeToken(storedToken));
+      return;
+    }
+    logout();
+  }, [token, logout]);
+
   // Set up auto-logout timer when token changes
   useEffect(() => {
     if (!token) {
@@ -177,17 +189,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const timeUntilExpiry = getTimeUntilExpiration(token);
     if (timeUntilExpiry <= 0) {
       // Token already expired
-      logout();
+      handleTokenExpired();
       return;
     }
 
     // Set timer to logout when token expires
     const timer = setTimeout(() => {
-      logout();
+      handleTokenExpired();
     }, timeUntilExpiry);
 
     return () => clearTimeout(timer);
-  }, [token, logout]);
+  }, [token, handleTokenExpired]);
 
   // Note: Backend only validates tokens on write operations (POST/PUT/PATCH/DELETE)
   // GET requests don't validate, so we can't use them for periodic validation, but this may be worth revisiting.
@@ -206,7 +218,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (document.visibilityState === "visible" && token) {
         // Check if token expired while tab was in background
         if (isTokenExpired(token)) {
-          logout();
+          handleTokenExpired();
         }
       }
     };
@@ -216,7 +228,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [token, logout]);
+  }, [token, handleTokenExpired]);
 
   // Listen for token updates from API responses
   useEffect(() => {
