@@ -8,7 +8,11 @@ import { useNavigate } from "react-router-dom";
 import { TOKEN_STORAGE_KEY } from "@/lib/auth-constants";
 import { DEFAULT_TOP_LEVEL_PATH } from "@/lib/top-level-routes";
 import { AuthContextType, TokenPayload, User } from "@/lib/auth-types";
-import { authenticateWithGithub, getGithubAuthUrl } from "@/lib/auth-api";
+import {
+  authenticateWithGithub,
+  cancelToken,
+  getGithubAuthUrl,
+} from "@/lib/auth-api";
 import { AuthContext } from "@/contexts/auth-context";
 
 const POST_LOGIN_REDIRECT_KEY = "postLoginRedirect";
@@ -60,13 +64,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const navigate = useNavigate();
 
-  const logout = useCallback(() => {
+  const clearSession = useCallback(() => {
     setToken(null);
     setUser(null);
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(POST_LOGIN_REDIRECT_KEY);
     // Stay on the current URL; do not redirect to the default tab.
   }, []);
+
+  const logout = useCallback(() => {
+    const currentToken = localStorage.getItem(TOKEN_STORAGE_KEY);
+    clearSession();
+    if (currentToken) void cancelToken(currentToken);
+  }, [clearSession]);
 
   const login = useCallback(() => {
     // Save current location for post-login redirect
@@ -177,17 +187,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const timeUntilExpiry = getTimeUntilExpiration(token);
     if (timeUntilExpiry <= 0) {
       // Token already expired
-      logout();
+      clearSession();
       return;
     }
 
     // Set timer to logout when token expires
     const timer = setTimeout(() => {
-      logout();
+      clearSession();
     }, timeUntilExpiry);
 
     return () => clearTimeout(timer);
-  }, [token, logout]);
+  }, [token, clearSession]);
 
   // Note: Backend only validates tokens on write operations (POST/PUT/PATCH/DELETE)
   // GET requests don't validate, so we can't use them for periodic validation, but this may be worth revisiting.
@@ -206,7 +216,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (document.visibilityState === "visible" && token) {
         // Check if token expired while tab was in background
         if (isTokenExpired(token)) {
-          logout();
+          clearSession();
         }
       }
     };
@@ -216,38 +226,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return () => {
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [token, logout]);
+  }, [token, clearSession]);
 
-  // Listen for token updates from API responses
+  // The server rejected the token, or another tab signed out
   useEffect(() => {
-    const handleTokenUpdate = (event: CustomEvent<string>) => {
-      const newToken = event.detail;
-      if (newToken && !isTokenExpired(newToken)) {
-        setToken(newToken);
-        const decodedUser = decodeToken(newToken);
-        setUser(decodedUser);
-        localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
-      }
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === TOKEN_STORAGE_KEY && !event.newValue) clearSession();
     };
-
-    const handleAuthRequired = () => {
-      logout();
-    };
-
-    window.addEventListener(
-      "token-updated",
-      handleTokenUpdate as EventListener,
-    );
-    window.addEventListener("auth-required", handleAuthRequired);
-
+    window.addEventListener("auth-required", clearSession);
+    window.addEventListener("storage", handleStorage);
     return () => {
-      window.removeEventListener(
-        "token-updated",
-        handleTokenUpdate as EventListener,
-      );
-      window.removeEventListener("auth-required", handleAuthRequired);
+      window.removeEventListener("auth-required", clearSession);
+      window.removeEventListener("storage", handleStorage);
     };
-  }, [logout]);
+  }, [clearSession]);
 
   const value: AuthContextType = {
     token,
