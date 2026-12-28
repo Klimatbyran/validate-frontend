@@ -194,15 +194,6 @@ api.interceptors.request.use(
 // Add response interceptor for logging, retry handling, and auth
 api.interceptors.response.use(
   (response) => {
-    // Update token if server sends new one in response header
-    const newToken = response.headers["x-auth-token"];
-    if (newToken) {
-      localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
-      // Dispatch event to update AuthContext
-      window.dispatchEvent(
-        new CustomEvent("token-updated", { detail: newToken }),
-      );
-    }
     return response;
   },
   async (error) => {

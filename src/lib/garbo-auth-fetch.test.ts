@@ -69,26 +69,4 @@ describe("garboAuthFetch", () => {
     );
     expect(authRequiredEvents).toHaveLength(1);
   });
-
-  it("refreshes token from x-auth-token on success", async () => {
-    const dispatchSpy = vi.spyOn(window, "dispatchEvent");
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(
-        new Response(null, {
-          status: 200,
-          headers: { "x-auth-token": "fresh-jwt" },
-        }),
-      ),
-    );
-
-    await garboAuthFetch("/api/queues/stats");
-    expect(localStorage.getItem(TOKEN_STORAGE_KEY)).toBe("fresh-jwt");
-    expect(
-      dispatchSpy.mock.calls.some(
-        ([event]) =>
-          event instanceof CustomEvent && event.type === "token-updated",
-      ),
-    ).toBe(true);
-  });
 });

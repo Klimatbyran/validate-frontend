@@ -1,6 +1,6 @@
 /**
- * Authenticated fetch for Garbo API. Adds Bearer token from storage and handles
- * x-auth-token response header. Use for any Garbo endpoint that requires auth
+ * Authenticated fetch for Garbo API. Adds Bearer token from storage.
+ * Use for any Garbo endpoint that requires auth
  * (e.g. tag-options, future company-tags PATCH).
  */
 
@@ -22,16 +22,6 @@ let lastAuthRequiredDispatchAt = 0;
 /** @internal Resets module state between Vitest cases. */
 export function resetGarboAuthFetchStateForTests(): void {
   lastAuthRequiredDispatchAt = 0;
-}
-
-function handleAuthResponse(res: Response): void {
-  const newToken = res.headers.get("x-auth-token");
-  if (newToken && typeof localStorage !== "undefined") {
-    localStorage.setItem(TOKEN_STORAGE_KEY, newToken);
-    window.dispatchEvent(
-      new CustomEvent("token-updated", { detail: newToken }),
-    );
-  }
 }
 
 /** Match axios api interceptor: clear stale JWT and signal re-login. */
@@ -63,30 +53,22 @@ export function throwIfAuthError(status: number): void {
   }
 }
 
-export interface GarboAuthFetchOptions extends RequestInit {
-  skipAuthRefresh?: boolean;
-}
-
 /**
  * Fetch with Garbo auth: Bearer token from storage.
  * Uses credentials: "omit" so cross-origin requests (e.g. validate-stage → stage-api)
  * don't require Access-Control-Allow-Credentials: true from the server. Auth is via
  * the Authorization header only; cookies are not used for these API calls.
- * On response, if x-auth-token header is present, updates storage and dispatches token-updated.
  * On 401, clears the token and dispatches auth-required (same as axios GETs).
  */
 export async function garboAuthFetch(
   url: string,
-  options: GarboAuthFetchOptions = {},
+  options: RequestInit = {},
 ): Promise<Response> {
-  const { skipAuthRefresh, ...init } = options;
-  const headers = new Headers(init.headers);
+  const headers = new Headers(options.headers);
   Object.entries(getGarboAuthHeaders()).forEach(([k, v]) => headers.set(k, v));
-  const res = await fetch(url, { ...init, headers, credentials: "omit" });
+  const res = await fetch(url, { ...options, headers, credentials: "omit" });
   if (res.status === 401) {
     handleUnauthorizedResponse();
-  } else if (!skipAuthRefresh) {
-    handleAuthResponse(res);
   }
   return res;
 }

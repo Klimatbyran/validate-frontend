@@ -40,6 +40,20 @@ export async function authenticateWithGithub(
   return response.data;
 }
 
+/**
+ * Cancel the token on the server. Best effort: the browser is already signed
+ * out, and the token still expires by itself if this fails.
+ */
+export async function cancelToken(token: string): Promise<void> {
+  try {
+    await authApi.post("/logout", null, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    console.warn("Could not cancel the session on the server:", error);
+  }
+}
+
 /** OAuth redirect: always current origin so user returns to this app. */
 function getCallbackUrl(): string {
   return `${window.location.origin}/auth/callback`;

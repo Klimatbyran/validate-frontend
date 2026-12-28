@@ -1,6 +1,6 @@
 /**
  * Tag options API (garbo /api/tag-options).
- * All endpoints require auth; uses shared garboAuthFetch (Bearer + x-auth-token).
+ * All endpoints require auth; uses shared garboAuthFetch (Bearer token).
  */
 
 import { garboAuthFetch } from "@/lib/garbo-auth-fetch";
